@@ -30,12 +30,20 @@ and official sources for sport-specific differences:
 
 ## Schedule snapshot and refresh
 
-The [November 17 maintenance ledger](./college-football-2026-11-17.md) records
-38 verified additions and two kickoff corrections, bringing the catalog to
-745 games. Fourteen regular-season fixtures remain withheld: ten unconfirmed
-starts and four Pac-12 flex opponent/start placeholders. Championship, bowl,
-and CFP slots still lack confirmed pairings. The historical snapshot below is
-retained as provenance, not a current omission count.
+The [November 29 maintenance ledger](./college-football-2026-11-29.md) adds
+confirmed American and Big Ten championship matchups, bringing PR #224 to 766 games.
+The Mountain West championship and bowl/CFP pairings remain incomplete.
+The seed version is `2026-11-29.1`.
+
+The [November 27 maintenance ledger](./college-football-2026-11-27.md) adds the
+confirmed Texas Tech–Utah Big 12 championship and corrects Nebraska–Iowa's
+exact kickoff. The catalog has 762 games: 759 regular-season games and three
+confirmed conference championships (ACC, Big 12 and Pac-12). The
+[November 25 ledger](./college-football-2026-11-25.md) records the prior additions
+that closed all fourteen regular-season omissions in the
+[November 17 ledger](./college-football-2026-11-17.md). Five other supported
+championships and bowl/CFP slots still lack complete pairings. The historical
+snapshot below is retained as provenance, not a current omission count.
 
 Fetched 2026-11-14 from ESPN's college-football team schedule endpoint:
 `https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{espnId}/schedule?season=2026`.
@@ -55,9 +63,9 @@ Published starts span August 29 through December 12, 2026; 112 are on or after
 November 14 at 00:00 UTC. This is a snapshot, not a live feed or a completeness
 claim. Later TV selections, postseason pairings, cancellations and rescheduling
 require another reviewed catalog update. There are no postseason placeholders.
-Pac-12 November 28 flex matchups are still provisional and excluded (their
-starts were also unconfirmed); confirm the participants as well as kickoff on
-refresh. Prior confirmed games that become postponed/cancelled must explicitly
+Pac-12 November 28 flex matchups were provisional and excluded in the initial
+snapshot. The November 25 ledger records the confirmed participants and kickoffs.
+Prior confirmed games that become postponed/cancelled must explicitly
 be deactivated; omission from a later seed does not remove existing database rows.
 
 UTC instants are retained verbatim, adding seconds where omitted. For independent
@@ -84,7 +92,7 @@ limit, dashboard, daily reminders, and weekly digest use existing sports paths.
 The generic football emoji is used. NFL's special kickoff headline remains NFL-only.
 
 `SeedCollections` registers the catalog. The initial seed version was
-`2026-11-14.1`; the November 17 schedule refresh uses `2026-11-17.4`.
+`2026-11-14.1`; the November 25 schedule refresh uses `2026-11-25.1`.
 Development subsets and production's historical cutoff apply
 unchanged. No database migration or scheduled task is added. Release schema
 consumers before publishing the new catalog so older workers do not encounter
