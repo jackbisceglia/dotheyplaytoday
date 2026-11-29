@@ -218,13 +218,13 @@ const normalizeName = (name: string) =>
 
 describe("UFC catalog", () => {
   it("links the upcoming lineups to their fighter and coverage feeds", () => {
-    expect(catalog.events).toHaveLength(7);
+    expect(catalog.events).toHaveLength(9);
     expect(catalog.events.map((event) => event.participants.length)).toEqual([
-      24, 26, 28, 24, 27, 21, 22,
+      24, 26, 28, 24, 27, 21, 22, 10, 14,
     ]);
-    expect(catalog.subjects).toHaveLength(310);
+    expect(catalog.subjects).toHaveLength(322);
     expect(new Set(catalog.subjects.map((subject) => subject.id)).size).toBe(
-      310,
+      322,
     );
 
     for (const event of catalog.events) {
@@ -252,6 +252,8 @@ describe("UFC catalog", () => {
   });
 
   it("removes withdrawn appearances while preserving subjects and confirmed opponent slots", () => {
+    const historicalCards = catalog.events.slice(0, 7);
+    const historicalSourceIds = historicalCards.map((card) => card.sourceId);
     for (const name of [
       "Sean Brady",
       "Gabriel Bonfim",
@@ -269,9 +271,11 @@ describe("UFC catalog", () => {
         (subject) => subject.details.display === name,
       );
       expect(fighter).toBeDefined();
-      expect(fighter?.feedIds).toEqual([]);
       expect(
-        catalog.events
+        fighter?.feedIds.filter((id) => historicalSourceIds.includes(id)),
+      ).toEqual([]);
+      expect(
+        historicalCards
           .flatMap((card) => card.participants)
           .some((participant) => participant.details.title === name),
       ).toBe(false);
@@ -480,7 +484,13 @@ describe("UFC catalog", () => {
     const adesanya = fighters.find(
       (subject) => subject.details.display === "Israel Adesanya",
     );
-    expect(adesanya?.feedIds).toEqual([]);
+    expect(adesanya?.feedIds).toEqual(
+      catalog.events
+        .filter((event) =>
+          event.sourceUrl.endsWith("ufc-fight-night-december-05-2026"),
+        )
+        .map((event) => event.sourceId),
+    );
     expect(adesanya?.details.p4p).toBeNull();
     expect(adesanya?.details.profileUrl).toBe(
       "https://www.ufc.com/athlete/israel-adesanya",
@@ -539,6 +549,8 @@ describe("UFC catalog", () => {
       "8:00 PM EST",
       "9:00 PM EST",
       "1:00 PM EST",
+      "1:00 PM EST",
+      "9:00 PM EST",
     ]);
     expect(localStarts).toEqual([
       "5:00 PM EDT",
@@ -548,6 +560,8 @@ describe("UFC catalog", () => {
       "5:00 PM EST",
       "5:00 PM EST",
       "10:00 AM EST",
+      "10:00 AM EST",
+      "5:00 PM EST",
     ]);
   });
 });

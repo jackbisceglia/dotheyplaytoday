@@ -3570,6 +3570,138 @@ export const Fighters = {
     },
     feedIds: getFighterFeedIds("Mickey Gall"),
   },
+  BrunoSilva: {
+    id: "bb490b52-0fa0-41a0-8fde-8b5204cc4ecf",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Bruno Silva",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Bruno Silva"),
+  },
+  JafelFilho: {
+    id: "6dbae52d-5e17-48f4-99a2-cc68d6d26f59",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Jafel Filho",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Jafel Filho"),
+  },
+  UranSatybaldiev: {
+    id: "22e1fff9-10cc-40e0-81bf-9ddf8eb4c5ad",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Uran Satybaldiev",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Uran Satybaldiev"),
+  },
+  IvanGnizditskiy: {
+    id: "334ab6c7-80a5-4a4b-aa1a-0258f6db368c",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Ivan Gnizditskiy",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Ivan Gnizditskiy"),
+  },
+  MarcoTulio: {
+    id: "8714b753-390e-48f3-bab0-9819d874626c",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Marco Tulio",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Marco Tulio"),
+  },
+  JunYongPark: {
+    id: "40387328-5ab5-4f1d-bff2-fa1486abcffc",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Jun Yong Park",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Jun Yong Park"),
+  },
+  CharlesJohnson: {
+    id: "413bbd69-fc97-47b3-91f0-421e688d0872",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Charles Johnson",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Charles Johnson"),
+  },
+  DamianPinas: {
+    id: "9ef46e32-723c-47a4-ac1d-92f2693af1b0",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Damian Pinas",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Damian Pinas"),
+  },
+  QuentinPasley: {
+    id: "b622e620-8dc9-4242-9d59-34b9e0b0f8eb",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Quentin Pasley",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Quentin Pasley"),
+  },
+  JuniorTafa: {
+    id: "34bab39d-e14a-4897-b645-e5d01cebdbb9",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Junior Tafa",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Junior Tafa"),
+  },
+  RoqueConceicao: {
+    id: "f151f476-074f-4dfe-ac57-2d4b65ed4786",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Roque Conceicao",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Roque Conceicao"),
+  },
+  NilsonRojas: {
+    id: "00e82e95-0774-4cd4-8cec-2c70cabba2ac",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Nilson Rojas",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Nilson Rojas"),
+  },
 } as const satisfies Record<string, UfcSubjectSeed>;
 
 export const Tracking = {
