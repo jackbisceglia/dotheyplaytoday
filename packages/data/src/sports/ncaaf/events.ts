@@ -775,6 +775,8 @@ const Schedule: readonly NcaafScheduleEntry[] = [
   ["401858318", "2026-12-05T17:00:00Z", "Miami Hurricanes", "Wake Forest Demon Deacons"],
   ["401869536", "2026-12-05T17:00:00Z", "Buffalo Bulls", "Toledo Rockets"],
   ["401869545", "2026-12-05T21:00:00Z", "Georgia Bulldogs", "Texas Longhorns"],
+  ["401869532", "2026-12-06T01:00:00Z", "UTSA Roadrunners", "North Texas Mean Green"],
+  ["401869534", "2026-12-06T01:00:00Z", "UCLA Bruins", "Indiana Hoosiers"],
   ["401862844", "2026-12-12T20:00:00Z", "Army Black Knights", "Navy Midshipmen"],
 ];
 

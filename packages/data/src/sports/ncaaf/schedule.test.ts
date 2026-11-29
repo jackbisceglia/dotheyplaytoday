@@ -6,7 +6,7 @@ import { events } from "./events.js";
 import { ncaafCollection } from "./index.js";
 import { subjects } from "./subjects.js";
 
-const confirmedEventCount = 764;
+const confirmedEventCount = 766;
 
 describe("2026 college football schedule", () => {
   it("decodes as a sports seed with 112 subjects", () => {
@@ -30,6 +30,8 @@ describe("2026 college football schedule", () => {
       ["401858536", "2026-11-27T17:08:00Z", 12],
       ["401869533", "2026-12-05T01:00:00Z", 20],
       ["401869542", "2026-12-05T01:00:00Z", 20],
+      ["401869532", "2026-12-06T01:00:00Z", 20],
+      ["401869534", "2026-12-06T01:00:00Z", 20],
       ["401858318", "2026-12-05T17:00:00Z", 12],
     ] as const) {
       const event = events.find((event) => event.id.endsWith(espnId));
@@ -45,20 +47,22 @@ describe("2026 college football schedule", () => {
     ).toBe(true);
   });
 
-  it("includes confirmed flex opponents and excludes incomplete championships", () => {
-    const flexGames = [
+  it("includes confirmed flex and championship opponents and excludes incomplete championships", () => {
+    const matchups = [
+      ["401869532", "UTSA Roadrunners", "North Texas Mean Green"],
+      ["401869534", "UCLA Bruins", "Indiana Hoosiers"],
       ["401860926", "Colorado State Rams", "Boise State Broncos"],
       ["401860927", "Fresno State Bulldogs", "Oregon State Beavers"],
       ["401860928", "Utah State Aggies", "Texas State Bobcats"],
       ["401860929", "Washington State Cougars", "San Diego State Aztecs"],
     ] as const;
-    for (const [id, home, away] of flexGames) {
+    for (const [id, home, away] of matchups) {
       const event = events.find((event) => event.id.endsWith(id));
       expect(
         event?.participants.map((participant) => participant.details.title),
       ).toEqual([home, away]);
     }
-    expect(events.some((event) => event.id.endsWith("401869532"))).toBe(false);
+    expect(events.some((event) => event.id.endsWith("401874049"))).toBe(false);
     expect(
       events.every((event) =>
         event.participants.every(

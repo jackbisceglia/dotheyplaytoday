@@ -30,10 +30,10 @@ and official sources for sport-specific differences:
 
 ## Schedule snapshot and refresh
 
-The [November 28 maintenance ledger](./college-football-2026-11-28.md) adds
-confirmed MAC and SEC championship matchups, bringing PR #224 to 764 games.
-Three supported championship pairings and bowl/CFP matchups remain incomplete.
-The seed version is `2026-11-28.1`.
+The [November 29 maintenance ledger](./college-football-2026-11-29.md) adds
+confirmed American and Big Ten championship matchups, bringing PR #224 to 766 games.
+The Mountain West championship and bowl/CFP pairings remain incomplete.
+The seed version is `2026-11-29.1`.
 
 The [November 27 maintenance ledger](./college-football-2026-11-27.md) adds the
 confirmed Texas Tech–Utah Big 12 championship and corrects Nebraska–Iowa's
@@ -63,9 +63,9 @@ Published starts span August 29 through December 12, 2026; 112 are on or after
 November 14 at 00:00 UTC. This is a snapshot, not a live feed or a completeness
 claim. Later TV selections, postseason pairings, cancellations and rescheduling
 require another reviewed catalog update. There are no postseason placeholders.
-Pac-12 November 28 flex matchups are still provisional and excluded (their
-starts were also unconfirmed); confirm the participants as well as kickoff on
-refresh. Prior confirmed games that become postponed/cancelled must explicitly
+Pac-12 November 28 flex matchups were provisional and excluded in the initial
+snapshot. The November 25 ledger records the confirmed participants and kickoffs.
+Prior confirmed games that become postponed/cancelled must explicitly
 be deactivated; omission from a later seed does not remove existing database rows.
 
 UTC instants are retained verbatim, adding seconds where omitted. For independent
