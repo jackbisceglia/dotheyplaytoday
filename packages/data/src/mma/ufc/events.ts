@@ -1658,6 +1658,342 @@ export const events: readonly UfcEventSeed[] = [
           placement: "prelims",
         },
       },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Kyoji Horiguchi",
+          fightId: "fight-5",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Asu Almabayev",
+          fightId: "fight-5",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Aleksandre Topuria",
+          fightId: "fight-9",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Santiago Luna",
+          fightId: "fight-9",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Shamil Gaziev",
+          fightId: "fight-10",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Tallison Teixeira",
+          fightId: "fight-10",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Diyar Nurgozhay",
+          fightId: "fight-11",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Alik Lorenz",
+          fightId: "fight-11",
+          placement: "prelims",
+        },
+      },
+    ],
+  },
+  {
+    _tag: "mma_card",
+    id: "bd0137c3-1f3f-4996-8638-05eab994a92f",
+    sourceId: "mma_card:ufc:bd0137c3-1f3f-4996-8638-05eab994a92f",
+    availability: "active",
+    sourceUrl: "https://www.ufc.com/event/ufc-fight-night-december-05-2026",
+    startsAt: "2026-12-05T15:00:00.000Z",
+    details: {
+      _tag: "mma_card",
+      leagueId: "ufc",
+      title: "UFC Fight Night: Adesanya vs Magomedov",
+      category: "fight_night",
+      venue: {
+        title: "The Venue",
+        location: "Riyadh, Saudi Arabia",
+      },
+      timings: {
+        prelims: "2026-12-05T15:00:00.000Z",
+        main: "2026-12-05T18:00:00.000Z",
+      },
+    },
+    participants: [
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Israel Adesanya",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Shara Magomedov",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Ian Machado Garry",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Yaroslav Amosov",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Bruno Silva",
+          fightId: "fight-3",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Jafel Filho",
+          fightId: "fight-3",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Uran Satybaldiev",
+          fightId: "fight-4",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Ivan Gnizditskiy",
+          fightId: "fight-4",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Marco Tulio",
+          fightId: "fight-5",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Jun Yong Park",
+          fightId: "fight-5",
+          placement: "prelims",
+        },
+      },
+    ],
+  },
+  {
+    _tag: "mma_card",
+    id: "676456a3-0550-4755-a609-9c259b1bd37f",
+    sourceId: "mma_card:ufc:676456a3-0550-4755-a609-9c259b1bd37f",
+    availability: "active",
+    sourceUrl: "https://www.ufc.com/event/ufc-335",
+    startsAt: "2026-12-12T22:00:00.000Z",
+    details: {
+      _tag: "mma_card",
+      leagueId: "ufc",
+      title: "UFC 335: Oliveira vs Lopes",
+      category: "numbered",
+      venue: {
+        title: "T-Mobile Arena",
+        location: "Las Vegas, Nevada, United States",
+      },
+      timings: {
+        prelims: "2026-12-12T22:00:00.000Z",
+        main: "2026-12-13T02:00:00.000Z",
+      },
+    },
+    participants: [
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Charles Oliveira",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Diego Lopes",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Alex Pereira",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Sergei Pavlovich",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Brandon Moreno",
+          fightId: "fight-3",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Charles Johnson",
+          fightId: "fight-3",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Damian Pinas",
+          fightId: "fight-4",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Baisangur Susurkaev",
+          fightId: "fight-4",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Jacqueline Cavalcanti",
+          fightId: "fight-5",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Michelle Montague",
+          fightId: "fight-5",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Quentin Pasley",
+          fightId: "fight-6",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Junior Tafa",
+          fightId: "fight-6",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Roque Conceicao",
+          fightId: "fight-7",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Nilson Rojas",
+          fightId: "fight-7",
+          placement: "prelims",
+        },
+      },
     ],
   },
 ];
