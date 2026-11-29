@@ -347,6 +347,7 @@ export const Teams = {
       Games._824703.sourceId,
       Games._849851.sourceId,
       Games._849848.sourceId,
+      Games._852583.sourceId,
     ],
   },
   ChicagoCubs: {
@@ -781,6 +782,8 @@ export const Teams = {
       Games._824220.sourceId,
       Games._824219.sourceId,
       Games._824217.sourceId,
+      Games._868569.sourceId,
+      Games._853719.sourceId,
     ],
   },
   HoustonAstros: {
@@ -1212,6 +1215,7 @@ export const Teams = {
       Games._822681.sourceId,
       Games._822678.sourceId,
       Games._822679.sourceId,
+      Games._853317.sourceId,
     ],
   },
   Athletics: {
@@ -1559,6 +1563,7 @@ export const Teams = {
       Games._823083.sourceId,
       Games._823084.sourceId,
       Games._868342.sourceId,
+      Games._852583.sourceId,
     ],
   },
   SanFranciscoGiants: {
@@ -1730,6 +1735,7 @@ export const Teams = {
       Games._823733.sourceId,
       Games._823731.sourceId,
       Games._853965.sourceId,
+      Games._868566.sourceId,
     ],
   },
   TampaBayRays: {
@@ -2176,6 +2182,7 @@ export const Teams = {
       Games._849841.sourceId,
       Games._849844.sourceId,
       Games._852187.sourceId,
+      Games._868569.sourceId,
     ],
   },
   AtlantaBraves: {
@@ -2362,6 +2369,7 @@ export const Teams = {
       Games._849832.sourceId,
       Games._849831.sourceId,
       Games._868340.sourceId,
+      Games._853719.sourceId,
     ],
   },
   MiamiMarlins: {
@@ -2446,6 +2454,8 @@ export const Teams = {
       Games._823816.sourceId,
       Games._823813.sourceId,
       Games._823814.sourceId,
+      Games._868566.sourceId,
+      Games._853317.sourceId,
     ],
   },
   NewYorkYankees: {
