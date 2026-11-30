@@ -18,7 +18,7 @@ export const EventsGroupLayer = HttpApiBuilder.group(
   Api,
   "events",
   Effect.fn("EventsHttpApi.group")(function* (handlers) {
-    const getAuth = yield* Auth;
+    const auth = yield* Auth;
 
     const events = yield* Events;
 
@@ -26,7 +26,6 @@ export const EventsGroupLayer = HttpApiBuilder.group(
       "list",
       Effect.fn("EventsHttpApi.list")(
         function* (ctx) {
-          const auth = yield* getAuth;
           const session = yield* auth.getSession(ctx.request.headers);
 
           if (!session) return yield* new HttpApiError.Unauthorized({});

@@ -106,7 +106,7 @@ const makeFixture = async () => {
   const web = HttpRouter.toWebHandler(
     HttpApiLayer.pipe(
       Layer.provide([
-        Layer.succeed(Auth, Effect.succeed(fixture.auth)),
+        Layer.succeed(Auth, fixture.auth),
         Layer.mock(Users, {
           get,
           create,

@@ -1,6 +1,5 @@
 import * as Cloudflare from "alchemy/Cloudflare";
 import { makeExecutionMemo } from "alchemy/Runtime/ExecutionMemo";
-import type { RuntimeContext } from "alchemy/RuntimeContext";
 import { ApiUrl } from "@dtpt/core/lib/config/api";
 import { WebUrl } from "@dtpt/core/lib/config/web";
 import { Id } from "@dtpt/core/lib/id/service";
@@ -75,15 +74,13 @@ export class AuthRequestError extends Schema.TaggedError<AuthRequestError>()(
   { cause: Schema.Defect() },
 ) {}
 
-export class Auth extends Context.Service<Auth>()("@dtpt/api/Auth", {
-  make: Effect.fn("Auth.make")(function* (
-    connectionString: Effect.Effect<string, never, RuntimeContext>,
-  ) {
+const makeAuth = Effect.fn("Auth.make")(
+  function* (connectionString: string) {
     const config = yield* AuthConfig;
     const apiUrl = new URL(yield* ApiUrl);
     const webUrl = new URL("/", yield* WebUrl);
     const homeUrl = new URL("/home", webUrl);
-    const pool = yield* createAuthPool(yield* connectionString);
+    const pool = yield* createAuthPool(connectionString);
     const cloudflare = yield* Cloudflare.WorkerExecutionContext;
     // Preserve runtime config and Id when Better Auth calls back into Effect.
     const runPromise = Effect.runPromiseWith(yield* Effect.context<Id>());
@@ -267,17 +264,40 @@ export class Auth extends Context.Service<Auth>()("@dtpt/api/Auth", {
     );
 
     return { use, client, getSession };
-  }, Effect.orDie, (make) =>
-    Effect.flatMap(Id, (id) =>
-      makeExecutionMemo(make.pipe(Effect.provideService(Id, id))),
-    ),
-  ),
-}) {}
+  },
+);
+
+const makeService = Effect.fn("Auth.createLayerFromHyperdriveResource")(
+  function* (client: Cloudflare.Hyperdrive.ConnectClient) {
+    const id = yield* Id;
+    const getAuth = yield* makeExecutionMemo(
+      client.connectionString.pipe(
+        Effect.map(Redacted.value),
+        Effect.flatMap(makeAuth),
+        Effect.provideService(Id, id),
+        Effect.orDie,
+      ),
+    );
+
+    const use = <A>(
+      f: (client: Effect.Success<ReturnType<typeof makeAuth>>["client"]) => PromiseLike<A>,
+    ) => Effect.flatMap(getAuth, (auth) => auth.use(f));
+    const getSession = Effect.fn("Auth.getSession")((headers: Headers) =>
+      use((auth) => auth.api.getSession({ headers })),
+    );
+
+    return { use, getSession };
+  },
+);
+
+/** @effect-expect-leaking RuntimeContext | Cloudflare.WorkerExecutionContext */
+export class Auth extends Context.Service<
+  Auth,
+  Effect.Success<ReturnType<typeof makeService>>
+>()("@dtpt/api/Auth") {
+  static readonly make = makeAuth;
+}
 
 export const createAuthLayerFromHyperdriveResource = (
   client: Cloudflare.Hyperdrive.ConnectClient,
-) =>
-  Layer.effect(
-    Auth,
-    Auth.make(client.connectionString.pipe(Effect.map(Redacted.value))),
-  );
+) => Layer.effect(Auth, makeService(client));

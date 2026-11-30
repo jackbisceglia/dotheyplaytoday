@@ -69,11 +69,8 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
       Layer.provide([ApiServicesLayer, Platform]),
     );
 
-    const rateLimiter = yield* RateLimiter;
-
-    // Build the router once, on first request (URL bindings resolve at
-    // runtime). HttpApiBuilder captures its build context, so build from
-    // init services rather than the first request's execution context.
+    // Build once when URL bindings resolve, using initialization services.
+    // HttpApiBuilder captures its build context, so exclude request context.
     const context = (yield* Effect.context<RateLimiter>()).pipe(
       Context.omit(Cloudflare.WorkerExecutionContext),
     );
@@ -91,7 +88,7 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
       fetch: Effect.flatMap(
         Effect.uninterruptible(handler),
         (handle) => handle,
-      ).pipe(Effect.provideService(RateLimiter, rateLimiter)),
+      ),
     };
   }).pipe(Effect.provide(WorkerLayer)),
 ) {}
