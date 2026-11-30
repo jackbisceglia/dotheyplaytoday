@@ -1,5 +1,5 @@
 import { Api } from "@dtpt/core/contracts/api";
-import { HttpApiBuilder } from "effect/unstable/httpapi";
+import { HttpApiBuilder } from "effect/http-api";
 import { Effect } from "effect";
 
 export const PingGroupLayer = HttpApiBuilder.group(Api, "ping", (handlers) =>

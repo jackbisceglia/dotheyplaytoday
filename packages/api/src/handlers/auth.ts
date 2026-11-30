@@ -1,8 +1,8 @@
 import { Api } from "@dtpt/core/contracts/api";
 import { Effect } from "effect";
-import * as HttpServerRequest from "effect/unstable/http/HttpServerRequest";
-import * as HttpServerResponse from "effect/unstable/http/HttpServerResponse";
-import { HttpApiBuilder } from "effect/unstable/httpapi";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
+import { HttpApiBuilder } from "effect/http-api";
 
 import { Auth } from "../auth/auth.js";
 

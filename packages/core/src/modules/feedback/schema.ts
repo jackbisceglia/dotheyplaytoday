@@ -19,7 +19,7 @@ export const FeedbackType = Schema.Literals(["new_subject", "general"]);
 
 export type FeedbackRequestText = typeof FeedbackRequestText.Type;
 export const FeedbackRequestText = Schema.String.check(
-  Schema.isLengthBetween(1, FeedbackRequestMaxLength),
+  Schema.isBetweenLength(1, FeedbackRequestMaxLength),
 );
 
 const selectOverrides = {

@@ -33,7 +33,7 @@ export const SportEventSeed = Schema.Struct({
       }),
     ),
   ).check(
-    Schema.isLengthBetween(2, 2),
+    Schema.isBetweenLength(2, 2),
     Schema.makeFilter(function hasValidRoles(participants) {
       const set = HashSet.fromIterable(participants.map((p) => p.details.role));
 

@@ -1,9 +1,9 @@
-import { NodeCrypto } from "@effect/platform-node";
-import * as Cloudflare from "alchemy/Cloudflare";
-import * as Planetscale from "alchemy/Planetscale";
-import * as Test from "alchemy/Test/Vitest";
-import { Crypto, Data, Effect, Layer, Schedule } from "effect";
-import * as HttpClient from "effect/unstable/http/HttpClient";
+import { SecureRandom } from "effect/crypto";
+import * as Cloudflare from "@alchemy.run/cloudflare";
+import * as Planetscale from "@alchemy.run/planetscale";
+import * as Test from "@alchemy.run/test/Vitest";
+import { Data, Effect, Layer, Schedule } from "effect";
+import * as HttpClient from "effect/http/HttpClient";
 import { describe, expect, it } from "vitest";
 
 import AppStack from "../../../../../../../alchemy.run.js";
@@ -26,12 +26,7 @@ const registerTests = () => {
   }
 
   const infraStagePrefix = "infra-postgres-";
-  const stageId = Effect.runSync(
-    Effect.gen(function* () {
-      const crypto = yield* Crypto.Crypto;
-      return yield* crypto.randomUUIDv4;
-    }).pipe(Effect.provide(NodeCrypto.layer)),
-  );
+  const stageId = SecureRandom.uuidV4Unsafe();
   const infraStage =
     process.env.INFRA_TEST_STAGE ?? `${infraStagePrefix}${stageId}`;
 

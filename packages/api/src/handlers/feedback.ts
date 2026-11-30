@@ -5,7 +5,7 @@ import { Database } from "@dtpt/core/lib/database/service";
 import { Id } from "@dtpt/core/lib/id/service";
 import { Feedback, feedbackTable } from "@dtpt/core/modules/feedback/schema";
 import { Effect } from "effect";
-import { HttpApiBuilder, HttpApiError } from "effect/unstable/httpapi";
+import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import { getRateLimitKey, RateLimiter } from "../rate-limit/service.js";
 

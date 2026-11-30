@@ -3,7 +3,7 @@ import { whenSchemaIssue } from "@dtpt/core/lib/effect/index";
 import { Events } from "@dtpt/core/modules/events/service";
 import { UserId } from "@dtpt/core/modules/users/schema";
 import { Effect, SchemaIssue } from "effect";
-import { HttpApiBuilder, HttpApiError } from "effect/unstable/httpapi";
+import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import { Auth } from "../auth/auth.js";
 import { withNoStoreResponse } from "../lib/no-store.js";

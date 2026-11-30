@@ -1,7 +1,7 @@
 import { Api } from "@dtpt/core/contracts/api";
 import { Subjects } from "@dtpt/core/modules/subjects/service";
 import { Effect } from "effect";
-import { HttpApiBuilder, HttpApiError } from "effect/unstable/httpapi";
+import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 const UnexpectedErrorTags = ["DatabaseReadError", "SchemaError"] as const;
 

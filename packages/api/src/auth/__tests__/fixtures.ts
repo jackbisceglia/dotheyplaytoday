@@ -1,5 +1,5 @@
 import { exactOptional } from "@dtpt/core/lib/utils";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Id } from "@dtpt/core/lib/id/service";
 import {
   sendConfirmationCode,
@@ -99,6 +99,7 @@ export const makeAuthFixture = async () => {
     ),
     Layer.mock(Id, {}),
     Layer.mock(Cloudflare.WorkerExecutionContext, {
+      exports: {},
       cache: { purge: () => Effect.die("Cache is not used by auth") },
       raw: {
         waitUntil: (promise) => {

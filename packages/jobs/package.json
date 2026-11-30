@@ -22,6 +22,7 @@
     "test": "pnpm --filter @dtpt/core build && pnpm -w exec vitest run packages/jobs/src"
   },
   "dependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
     "@dtpt/core": "workspace:*",
     "@effect/platform-node": "catalog:",
     "alchemy": "catalog:",

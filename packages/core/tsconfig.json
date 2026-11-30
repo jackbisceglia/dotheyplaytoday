@@ -4,6 +4,7 @@
     "plugins": [
       {
         "name": "@effect/language-service",
+        "diagnosticSeverity": { "unstableApiUsage": "off" },
         "allowedDuplicatedPackages": ["effect"]
       }
     ]

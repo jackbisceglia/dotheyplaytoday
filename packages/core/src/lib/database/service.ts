@@ -1,5 +1,5 @@
-import * as Cloudflare from "alchemy/Cloudflare";
-import { Postgres } from "alchemy/Drizzle/Postgres";
+import * as Cloudflare from "@alchemy.run/cloudflare";
+import { Postgres } from "@alchemy.run/drizzle/Postgres";
 import type { EffectPgDatabase } from "drizzle-orm/effect-postgres";
 import { Context, Layer } from "effect";
 import type * as Effect from "effect/Effect";
@@ -13,7 +13,8 @@ export const Database = Context.Service<Database>("@dtpt/core/Database");
 /**
  * Creates the PostgreSQL database layer from a deferred connection URL.
  *
- * Alchemy's bridge opens and closes the pool in the current execution scope,
+ * Alchemy's bridge acquires the pool on the first query in an execution
+ * and closes it with that execution's scope,
  * so Worker invocations never share a live connection. The resulting
  * EffectPgDatabase retains Drizzle's interactive transaction API.
  */
