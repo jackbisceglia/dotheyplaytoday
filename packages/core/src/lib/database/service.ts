@@ -13,8 +13,7 @@ export const Database = Context.Service<Database>("@dtpt/core/Database");
 /**
  * Creates the PostgreSQL database layer from a deferred connection URL.
  *
- * Alchemy's bridge acquires the pool on the first query in an execution
- * and closes it with that execution's scope,
+ * Alchemy's bridge opens and closes the pool in the current execution scope,
  * so Worker invocations never share a live connection. The resulting
  * EffectPgDatabase retains Drizzle's interactive transaction API.
  */

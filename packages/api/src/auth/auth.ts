@@ -1,9 +1,7 @@
-import type { RuntimeContext } from "alchemy/RuntimeContext";
-import { makeExecutionMemo } from "alchemy/Runtime/ExecutionMemo";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { ApiUrl } from "@dtpt/core/lib/config/api";
 import { WebUrl } from "@dtpt/core/lib/config/web";
-import { Id } from "@dtpt/core/lib/id/service";
+import type { Id } from "@dtpt/core/lib/id/service";
 import {
   sendSignInCode,
   sendSignInLink,
@@ -75,85 +73,106 @@ export class AuthRequestError extends Schema.TaggedError<AuthRequestError>()(
   { cause: Schema.Defect() },
 ) {}
 
-const makeAuth = Effect.fn("Auth.make")(function* (connectionString: string) {
-  const config = yield* AuthConfig;
-  const apiUrl = new URL(yield* ApiUrl);
-  const webUrl = new URL("/", yield* WebUrl);
-  const homeUrl = new URL("/home", webUrl);
-  const pool = yield* createAuthPool(connectionString);
-  const cloudflare = yield* Cloudflare.WorkerExecutionContext;
-  // Preserve runtime config and Id when Better Auth calls back into Effect.
-  const runPromise = Effect.runPromiseWith(yield* Effect.context<Id>());
+export class Auth extends Context.Service<Auth>()("@dtpt/api/Auth", {
+  make: Effect.fn("Auth.make")(function* (connectionString: string) {
+    const config = yield* AuthConfig;
+    const apiUrl = new URL(yield* ApiUrl);
+    const webUrl = new URL("/", yield* WebUrl);
+    const homeUrl = new URL("/home", webUrl);
+    const pool = yield* createAuthPool(connectionString);
+    const cloudflare = yield* Cloudflare.WorkerExecutionContext;
+    // Preserve runtime config and Id when Better Auth calls back into Effect.
+    const runPromise = Effect.runPromiseWith(yield* Effect.context<Id>());
 
-  const client = betterAuth({
-    appName: "dotheyplaytoday",
-    basePath: "/api/auth",
-    baseURL: apiUrl.origin,
-    secret: Redacted.value(config.secret),
-    trustedOrigins: [apiUrl.origin, webUrl.origin],
-    database: drizzleAdapter(drizzle({ client: pool }), {
-      provider: "pg",
-      transaction: true,
-      schema: {
-        user: usersTable,
-        session: authSessionsTable,
-        account: authAccountsTable,
-        verification: authVerificationsTable,
+    const client = betterAuth({
+      appName: "dotheyplaytoday",
+      basePath: "/api/auth",
+      baseURL: apiUrl.origin,
+      secret: Redacted.value(config.secret),
+      trustedOrigins: [apiUrl.origin, webUrl.origin],
+      database: drizzleAdapter(drizzle({ client: pool }), {
+        provider: "pg",
+        transaction: true,
+        schema: {
+          user: usersTable,
+          session: authSessionsTable,
+          account: authAccountsTable,
+          verification: authVerificationsTable,
+        },
+      }),
+      disabledPaths: [
+        "/update-user",
+        "/email-otp/check-verification-otp",
+        "/email-otp/verify-email",
+        "/email-otp/request-password-reset",
+        "/email-otp/reset-password",
+        "/forget-password/email-otp",
+        "/email-otp/request-email-change",
+        "/email-otp/change-email",
+      ],
+      rateLimit: {
+        enabled: true,
+        window: 60,
+        max: 100,
+        customRules: {
+          "/sign-in/magic-link": { window: 60, max: 5 },
+          "/magic-link/verify": { window: 60, max: 10 },
+          "/email-otp/send-verification-otp": { window: 60, max: 5 },
+          "/sign-in/email-otp": { window: 60, max: 10 },
+        },
       },
-    }),
-    disabledPaths: [
-      "/update-user",
-      "/email-otp/check-verification-otp",
-      "/email-otp/verify-email",
-      "/email-otp/request-password-reset",
-      "/email-otp/reset-password",
-      "/forget-password/email-otp",
-      "/email-otp/request-email-change",
-      "/email-otp/change-email",
-    ],
-    rateLimit: {
-      enabled: true,
-      window: 60,
-      max: 100,
-      customRules: {
-        "/sign-in/magic-link": { window: 60, max: 5 },
-        "/magic-link/verify": { window: 60, max: 10 },
-        "/email-otp/send-verification-otp": { window: 60, max: 5 },
-        "/sign-in/email-otp": { window: 60, max: 10 },
+      advanced: {
+        disableOriginCheck: false,
+        useSecureCookies: apiUrl.protocol === "https:",
+        ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
       },
-    },
-    advanced: {
-      disableOriginCheck: false,
-      useSecureCookies: apiUrl.protocol === "https:",
-      ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
-    },
-    hooks: {
-      before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path === "/email-otp/send-verification-otp") {
-          const body = decodeSignInCodeBody(ctx.body);
+      hooks: {
+        before: createAuthMiddleware(async (ctx) => {
+          if (ctx.path === "/email-otp/send-verification-otp") {
+            const body = decodeSignInCodeBody(ctx.body);
 
-          if (Option.isNone(body)) {
-            throw APIError.fromStatus("BAD_REQUEST", {
-              message: "Invalid OTP type",
-            });
+            if (Option.isNone(body)) {
+              throw APIError.fromStatus("BAD_REQUEST", {
+                message: "Invalid OTP type",
+              });
+            }
+
+            const email = body.value.email;
+            const account =
+              await ctx.context.internalAdapter.findUserByEmail(email);
+            const user = account?.user;
+
+            if (!user) return ctx.json({ success: true });
+
+            return {
+              context: {
+                body: { email },
+                context: { user },
+              },
+            };
           }
 
-          const email = body.value.email;
-          const account =
-            await ctx.context.internalAdapter.findUserByEmail(email);
-          const user = account?.user;
+          if (ctx.path === "/sign-in/email-otp") {
+            const body = decodeEmailBody(ctx.body);
 
-          if (!user) return ctx.json({ success: true });
+            if (Option.isNone(body)) return;
 
-          return {
-            context: {
-              body: { email },
-              context: { user },
-            },
-          };
-        }
+            const account = await ctx.context.internalAdapter.findUserByEmail(
+              body.value.email,
+            );
 
-        if (ctx.path === "/sign-in/email-otp") {
+            return {
+              context: {
+                body: { email: body.value.email },
+                context: {
+                  confirmsEmail: account?.user.emailVerified === false,
+                },
+              },
+            };
+          }
+
+          if (ctx.path !== "/sign-in/magic-link") return;
+
           const body = decodeEmailBody(ctx.body);
 
           if (Option.isNone(body)) return;
@@ -162,146 +181,95 @@ const makeAuth = Effect.fn("Auth.make")(function* (connectionString: string) {
             body.value.email,
           );
 
+          const user = account?.user ?? null;
+          const isUserVerified = user?.emailVerified ?? false;
+
           return {
             context: {
-              body: { email: body.value.email },
-              context: {
-                confirmsEmail: account?.user.emailVerified === false,
+              body: {
+                callbackURL: Boolean.match(isUserVerified, {
+                  onTrue: () => homeUrl.href,
+                  onFalse: () => new URL("?confirmation=1", homeUrl).href,
+                }),
+                // TODO: surface the failed-link message as a toast, mirroring the confirmation marker.
+                errorCallbackURL: webUrl.href,
               },
+              context: { user },
             },
           };
-        }
+        }),
+        after: createAuthMiddleware(async (ctx) => {
+          if (ctx.path !== "/sign-in/email-otp") return;
 
-        if (ctx.path !== "/sign-in/magic-link") return;
+          const returned = ctx.context.returned;
 
-        const body = decodeEmailBody(ctx.body);
+          if (!confirmsEmail(ctx.context) || isAPIError(returned)) return;
+          if (typeof returned !== "object" || returned === null) return;
 
-        if (Option.isNone(body)) return;
+          return ctx.json({ ...returned, confirmation: true });
+        }),
+      },
+      plugins: [
+        magicLink({
+          disableSignUp: true,
+          expiresIn: 15 * 60,
+          storeToken: "hashed",
+          sendMagicLink: (options, endpoint) => {
+            if (!endpoint) return;
 
-        const account = await ctx.context.internalAdapter.findUserByEmail(
-          body.value.email,
-        );
+            const recipient = decodeRecipientContext(endpoint.context);
 
-        const user = account?.user ?? null;
-        const isUserVerified = user?.emailVerified ?? false;
+            if (Option.isNone(recipient)) return;
 
-        return {
-          context: {
-            body: {
-              callbackURL: Boolean.match(isUserVerified, {
-                onTrue: () => homeUrl.href,
-                onFalse: () => new URL("?confirmation=1", homeUrl).href,
-              }),
-              // TODO: surface the failed-link message as a toast, mirroring the confirmation marker.
-              errorCallbackURL: webUrl.href,
-            },
-            context: { user },
-          },
-        };
-      }),
-      after: createAuthMiddleware(async (ctx) => {
-        if (ctx.path !== "/sign-in/email-otp") return;
-
-        const returned = ctx.context.returned;
-
-        if (!confirmsEmail(ctx.context) || isAPIError(returned)) return;
-        if (typeof returned !== "object" || returned === null) return;
-
-        return ctx.json({ ...returned, confirmation: true });
-      }),
-    },
-    plugins: [
-      magicLink({
-        disableSignUp: true,
-        expiresIn: 15 * 60,
-        storeToken: "hashed",
-        sendMagicLink: (options, endpoint) => {
-          if (!endpoint) return;
-
-          const recipient = decodeRecipientContext(endpoint.context);
-
-          if (Option.isNone(recipient)) return;
-
-          const { email, emailVerified } = recipient.value.user;
-          const send = emailVerified
-            ? sendSignInLink(email, options.url)
-            : sendConfirmationLink(email, options.url);
-
-          cloudflare.raw.waitUntil(runPromise(send.pipe(Effect.ignore)));
-        },
-      }),
-      emailOTP({
-        disableSignUp: true,
-        expiresIn: 10 * 60,
-        storeOTP: "hashed",
-        allowedAttempts: 3,
-        sendVerificationOTP: ({ otp }, endpoint) => {
-          const recipient = decodeRecipientContext(endpoint?.context);
-
-          if (Option.isSome(recipient)) {
             const { email, emailVerified } = recipient.value.user;
             const send = emailVerified
-              ? sendSignInCode(email, otp)
-              : sendConfirmationCode(email, otp);
+              ? sendSignInLink(email, options.url)
+              : sendConfirmationLink(email, options.url);
 
             cloudflare.raw.waitUntil(runPromise(send.pipe(Effect.ignore)));
-          }
+          },
+        }),
+        emailOTP({
+          disableSignUp: true,
+          expiresIn: 10 * 60,
+          storeOTP: "hashed",
+          allowedAttempts: 3,
+          sendVerificationOTP: ({ otp }, endpoint) => {
+            const recipient = decodeRecipientContext(endpoint?.context);
 
-          return Promise.resolve();
-        },
-      }),
-    ],
-  });
+            if (Option.isSome(recipient)) {
+              const { email, emailVerified } = recipient.value.user;
+              const send = emailVerified
+                ? sendSignInCode(email, otp)
+                : sendConfirmationCode(email, otp);
 
-  const use = <A>(f: (auth: typeof client) => PromiseLike<A>) =>
-    Effect.tryPromise({
-      try: () => f(client),
-      catch: (cause) => new AuthRequestError({ cause }),
+              cloudflare.raw.waitUntil(runPromise(send.pipe(Effect.ignore)));
+            }
+
+            return Promise.resolve();
+          },
+        }),
+      ],
     });
 
-  const getSession = Effect.fn("Auth.getSession")((headers: Headers) =>
-    use((client) => client.api.getSession({ headers })),
-  );
+    const use = <A>(f: (auth: typeof client) => PromiseLike<A>) =>
+      Effect.tryPromise({
+        try: () => f(client),
+        catch: (cause) => new AuthRequestError({ cause }),
+      });
 
-  return { use, client, getSession };
-});
+    const getSession = Effect.fn("Auth.getSession")((headers: Headers) =>
+      use((client) => client.api.getSession({ headers })),
+    );
 
-type AuthInstance = Effect.Success<ReturnType<typeof makeAuth>>;
-
-type AuthService = {
-  readonly use: <A>(
-    f: (client: AuthInstance["client"]) => PromiseLike<A>,
-  ) => Effect.Effect<A, AuthRequestError, RuntimeContext>;
-  readonly getSession: (
-    headers: Headers,
-  ) => Effect.Effect<
-    Effect.Success<ReturnType<AuthInstance["getSession"]>>,
-    AuthRequestError,
-    RuntimeContext
-  >;
-};
-
-export class Auth extends Context.Service<Auth, AuthService>()(
-  "@dtpt/api/Auth",
-) {
-  static make = makeAuth;
-}
+    return { use, client, getSession };
+  }),
+}) {}
 
 export const createAuthLayerFromHyperdriveResource = Effect.fn(
   "Auth.createLayerFromHyperdriveResource",
 )(function* (client: Cloudflare.Hyperdrive.ConnectClient) {
-  const id = yield* Id;
-  // Better Auth holds its pool and email callbacks for the current execution.
-  const acquire = yield* makeExecutionMemo(
-    client.connectionString.pipe(
-      Effect.flatMap((connection) => Auth.make(Redacted.value(connection))),
-      Effect.provideService(Id, id),
-      Effect.orDie,
-    ),
-  );
-  return Auth.of({
-    use: (f) => Effect.flatMap(acquire, (auth) => auth.use(f)),
-    getSession: (headers) =>
-      Effect.flatMap(acquire, (auth) => auth.getSession(headers)),
-  });
+  // Hyperdrive credentials are only available during a Worker invocation.
+  const connection = yield* client.connectionString;
+  return yield* Auth.make(Redacted.value(connection));
 }, Layer.effect(Auth));

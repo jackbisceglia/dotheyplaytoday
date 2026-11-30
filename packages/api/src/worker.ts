@@ -1,5 +1,5 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
-import { ALCHEMY_PHASE, Stack } from "alchemy";
+import { Stack } from "alchemy";
 import { getManagedServiceDomain } from "@dtpt/core/lib/alchemy/domain";
 import { DatabaseHyperdrive } from "@dtpt/core/lib/database/clients/postgres/resource";
 import { createDatabaseLayerFromHyperdriveResource } from "@dtpt/core/lib/database/service";
@@ -13,11 +13,11 @@ import { SubjectsLayer } from "@dtpt/core/modules/subjects/service";
 import { SubscriptionsLayer } from "@dtpt/core/modules/subscriptions/service";
 import { UsersLayer } from "@dtpt/core/modules/users/service";
 import { Effect, Layer, pipe } from "effect";
-import { HttpRouter, HttpServerResponse } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
 import { createAuthLayerFromHyperdriveResource } from "./auth/auth.js";
 import { AuthConfig } from "./auth/config.js";
 import { HttpApiLayer } from "./index.js";
-import { RateLimiterLayer } from "./rate-limit/service.js";
+import { RateLimiter, RateLimiterLayer } from "./rate-limit/service.js";
 
 const ApiBaseLayer = pipe(
   EventsLayer,
@@ -57,10 +57,8 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
     yield* EmailConfig;
     yield* ResendConfig;
 
-    // The Stack binds the Web URL after the API Worker is declared.
-    if ((yield* ALCHEMY_PHASE) === "plan") {
-      return { fetch: Effect.succeed(HttpServerResponse.empty()) };
-    }
+    // HttpApiLayer reads WebConfig at runtime from the Stack's late binding.
+    // Layers
     const DatabaseLayer = createDatabaseLayerFromHyperdriveResource(hyperdrive);
     const AuthLayer = createAuthLayerFromHyperdriveResource(hyperdrive);
     const ApiServicesLayer = AuthLayer.pipe(
@@ -71,9 +69,17 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
       Layer.provide([ApiServicesLayer, Platform]),
     );
 
-    const fetch = yield* HttpRouter.toHttpEffect(ApiWorkerLayer);
+    const rateLimiter = yield* RateLimiter;
 
-    return { fetch };
+    return {
+      fetch: Effect.gen(function* () {
+        const handler = yield* Effect.orDie(
+          HttpRouter.toHttpEffect(ApiWorkerLayer),
+        );
+
+        return yield* handler;
+      }).pipe(Effect.provideService(RateLimiter, rateLimiter)),
+    };
   }).pipe(Effect.provide(WorkerLayer)),
 ) {}
 
