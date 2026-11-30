@@ -6,7 +6,7 @@ import { events } from "./events.js";
 import { ncaafCollection } from "./index.js";
 import { subjects } from "./subjects.js";
 
-const confirmedEventCount = 766;
+const confirmedEventCount = 767;
 
 describe("2026 college football schedule", () => {
   it("decodes as a sports seed with 112 subjects", () => {
@@ -28,6 +28,7 @@ describe("2026 college football schedule", () => {
       ["401858312", "2026-11-28T20:30:00Z", 15],
       ["401860928", "2026-11-29T02:30:00Z", 21],
       ["401858536", "2026-11-27T17:08:00Z", 12],
+      ["401874049", "2026-12-05T02:00:00Z", 21],
       ["401869533", "2026-12-05T01:00:00Z", 20],
       ["401869542", "2026-12-05T01:00:00Z", 20],
       ["401869532", "2026-12-06T01:00:00Z", 20],
@@ -47,8 +48,9 @@ describe("2026 college football schedule", () => {
     ).toBe(true);
   });
 
-  it("includes confirmed flex and championship opponents and excludes incomplete championships", () => {
+  it("includes confirmed flex and championship opponents without placeholders", () => {
     const matchups = [
+      ["401874049", "New Mexico Lobos", "North Dakota State Bison"],
       ["401869532", "UTSA Roadrunners", "North Texas Mean Green"],
       ["401869534", "UCLA Bruins", "Indiana Hoosiers"],
       ["401860926", "Colorado State Rams", "Boise State Broncos"],
@@ -62,7 +64,6 @@ describe("2026 college football schedule", () => {
         event?.participants.map((participant) => participant.details.title),
       ).toEqual([home, away]);
     }
-    expect(events.some((event) => event.id.endsWith("401874049"))).toBe(false);
     expect(
       events.every((event) =>
         event.participants.every(

@@ -30,6 +30,11 @@ and official sources for sport-specific differences:
 
 ## Schedule snapshot and refresh
 
+The [November 30 maintenance ledger](./college-football-2026-11-30.md) adds
+the confirmed North Dakota State–New Mexico Mountain West championship. The
+catalog now has 767 games, including all eight supported conference title
+games, with seed version `2026-11-30.1`. Bowl/CFP pairings remain incomplete.
+
 The [November 29 maintenance ledger](./college-football-2026-11-29.md) adds
 confirmed American and Big Ten championship matchups, bringing PR #224 to 766 games.
 The Mountain West championship and bowl/CFP pairings remain incomplete.
