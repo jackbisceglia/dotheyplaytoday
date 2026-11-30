@@ -267,7 +267,8 @@ const makeAuth = Effect.fn("Auth.make")(
   },
 );
 
-const makeService = Effect.fn("Auth.createLayerFromHyperdriveResource")(
+// Share one auth client within an execution; acquire nothing until an operation runs.
+const makeRequestAuth = Effect.fn("Auth.makeRequestAuth")(
   function* (client: Cloudflare.Hyperdrive.ConnectClient) {
     const id = yield* Id;
     const getAuth = yield* makeExecutionMemo(
@@ -293,11 +294,11 @@ const makeService = Effect.fn("Auth.createLayerFromHyperdriveResource")(
 /** @effect-expect-leaking RuntimeContext | Cloudflare.WorkerExecutionContext */
 export class Auth extends Context.Service<
   Auth,
-  Effect.Success<ReturnType<typeof makeService>>
+  Effect.Success<ReturnType<typeof makeRequestAuth>>
 >()("@dtpt/api/Auth") {
   static readonly make = makeAuth;
 }
 
 export const createAuthLayerFromHyperdriveResource = (
   client: Cloudflare.Hyperdrive.ConnectClient,
-) => Layer.effect(Auth, makeService(client));
+) => Layer.effect(Auth, makeRequestAuth(client));

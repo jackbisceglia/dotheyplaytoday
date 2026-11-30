@@ -104,9 +104,11 @@ Auth also has signup disabled, so an unknown address cannot create a row missing
 timezone or unsubscribe identity. Both known and unknown requests receive
 Better Auth's ordinary success response.
 
-The API Worker reuses its router without capturing request execution context.
-Its Auth layer defers `Auth.make` with Alchemy's `makeExecutionMemo`, sharing
-one client and pool per execution scope. Public routes never acquire them.
+The API Worker delegates service composition and router reuse to `makeApiRuntime`
+in `packages/api/src/runtime.ts`, which excludes request execution context from
+router construction. Auth's private `makeRequestAuth` adapter owns lazy SDK
+acquisition and per-execution pooling through Alchemy's `makeExecutionMemo`.
+Public routes never acquire an auth client or pool.
 
 `Auth.make` reads runtime configuration, opens a scoped Promise-native
 `pg.Pool` through Hyperdrive, and constructs Better Auth with its Drizzle adapter.
