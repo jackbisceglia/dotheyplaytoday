@@ -1844,6 +1844,114 @@ export const events: readonly UfcEventSeed[] = [
           placement: "prelims",
         },
       },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Mairon Santos",
+          fightId: "fight-6",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Akbar Abdullaev",
+          fightId: "fight-6",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Magomed Tuchalov",
+          fightId: "fight-7",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Ion Cutelaba",
+          fightId: "fight-7",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Pavel Andrusca",
+          fightId: "fight-8",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Mahammadali Osmanli",
+          fightId: "fight-8",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Modestino Rodrigues",
+          fightId: "fight-9",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Matthieu Duclos",
+          fightId: "fight-9",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Abdul Hussein",
+          fightId: "fight-10",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Hecher Sosa",
+          fightId: "fight-10",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Mateusz Rebecki",
+          fightId: "fight-11",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Elves Brener",
+          fightId: "fight-11",
+          placement: "prelims",
+        },
+      },
     ],
   },
   {
