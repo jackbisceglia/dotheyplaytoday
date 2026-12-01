@@ -11,8 +11,8 @@ type NcaamScheduleEntry = readonly [
 ];
 
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-11-30.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-11-30.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-01.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-01.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -927,7 +927,7 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401917557", "2026-12-05T03:00:00Z", "Loyola Marymount Lions", "Hawai'i Rainbow Warriors"],
   ["401917562", "2026-12-08T00:30:00Z", "Loyola Marymount Lions", "Florida Gulf Coast Eagles"],
   ["401917581", "2026-12-20T02:00:00Z", "Loyola Marymount Lions", "Cal State Bakersfield Roadrunners"],
-  ["401917588", "2026-12-23T03:00:00Z", "Loyola Marymount Lions", "Wyoming Cowboys"],
+  ["401917588", "2026-12-22T23:00:00Z", "Loyola Marymount Lions", "Wyoming Cowboys"],
   ["401917594", "2026-12-30T03:00:00Z", "Loyola Marymount Lions", "Pepperdine Waves"],
   ["401917604", "2027-01-07T03:00:00Z", "Loyola Marymount Lions", "San Diego Toreros"],
   ["401921647", "2026-12-03T00:15:00Z", "Notre Dame Fighting Irish", "Vanderbilt Commodores"],
@@ -1918,6 +1918,19 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401920801", "2026-12-13T21:00:00Z", "Auburn Tigers", "Alabama State Hornets"],
   ["401929360", "2026-12-13T22:00:00Z", "Arkansas Razorbacks", "UT Arlington Mavericks"],
   ["401920725", "2026-12-23T03:00:00Z", "Eastern Washington Eagles", "Washington State Cougars"],
+
+  // Confirmed December 1; see docs/catalogs/ncaam-maintenance-2026-12-01.md.
+  ["401921750", "2026-12-15T00:00:00Z", "Cincinnati Bearcats", "Stetson Hatters"],
+  ["401919036", "2026-12-15T00:30:00Z", "Wichita State Shockers", "Cameron Aggies"],
+  ["401924924", "2026-12-15T01:30:00Z", "Wyoming Cowboys", "Winthrop Eagles"],
+  ["401911527", "2026-12-15T02:00:00Z", "UC Davis Aggies", "California Baptist Lancers"],
+  ["401921737", "2026-12-15T03:00:00Z", "Oregon State Beavers", "Arizona State Sun Devils"],
+  ["401921730", "2026-12-15T03:00:00Z", "Stanford Cardinal", "Northern Colorado Bears"],
+  ["401929194", "2026-12-22T01:00:00Z", "Oregon State Beavers", "New Mexico Lobos"],
+  ["401921751", "2026-12-23T00:00:00Z", "Cincinnati Bearcats", "Marist Red Foxes"],
+  ["401920854", "2026-12-23T01:00:00Z", "Stanford Cardinal", "St. Thomas Tommies"],
+  ["401929173", "2026-12-23T20:30:00Z", "Boise State Broncos", "New Mexico Lobos"],
+  ["401921752", "2026-12-29T22:00:00Z", "Cincinnati Bearcats", "Bethune-Cookman Wildcats"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
