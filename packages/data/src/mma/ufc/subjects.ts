@@ -13,6 +13,139 @@ type UfcSubjectSeed = MmaSeedEncoded["subjects"][number];
 
 // Champions, divisional top 15, and P4P: https://www.ufc.com/rankings (October 6, 2026).
 export const Fighters = {
+  MaironSantos: {
+    id: "7f37592b-c606-431c-b354-552d4f200cb1",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Mairon Santos",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Mairon Santos"),
+  },
+  AkbarAbdullaev: {
+    id: "fd303129-dc6b-4d5b-952d-732fbbb90dd6",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Akbar Abdullaev",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Akbar Abdullaev"),
+  },
+  MagomedTuchalov: {
+    id: "b27f540e-6380-4037-886e-3d8ff6f45cae",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Magomed Tuchalov",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Magomed Tuchalov"),
+  },
+  IonCutelaba: {
+    id: "ddc9b975-559e-43fe-a89b-21961e6ea473",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Ion Cutelaba",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Ion Cutelaba"),
+  },
+  PavelAndrusca: {
+    id: "cde6a50f-c6ba-4e27-b68c-3072121851aa",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Pavel Andrusca",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Pavel Andrusca"),
+  },
+  MahammadaliOsmanli: {
+    id: "25b5c0a7-0e97-492c-8722-2b428247c7d2",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Mahammadali Osmanli",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Mahammadali Osmanli"),
+  },
+  ModestinoRodrigues: {
+    id: "8f724af0-82a9-465d-aca3-e30a8f596c26",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Modestino Rodrigues",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Modestino Rodrigues"),
+  },
+  MatthieuDuclos: {
+    id: "7ad03d8f-c86e-4365-a9bd-5ba853503ff2",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Matthieu Duclos",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Matthieu Duclos"),
+  },
+  AbdulHussein: {
+    id: "d6f27838-ef2e-453b-a9f9-a9f56cdfda47",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Abdul Hussein",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Abdul Hussein"),
+  },
+  HecherSosa: {
+    id: "6dd65604-393d-46bf-8150-ea7c6eb3780d",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Hecher Sosa",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Hecher Sosa"),
+  },
+  MateuszRebecki: {
+    id: "e2b094ef-c7a1-4833-aed1-419edec85c29",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Mateusz Rebecki",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Mateusz Rebecki"),
+  },
+  ElvesBrener: {
+    id: "3706e7a0-7f64-46ff-bcb8-24b9559d96c5",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Elves Brener",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Elves Brener"),
+  },
+
   AleksandreTopuria: {
     id: "5b2fc959-b9c0-4b9c-94a7-a3acd2ea8e72",
     _tag: "mma_fighter",
