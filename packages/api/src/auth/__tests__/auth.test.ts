@@ -5,7 +5,7 @@ import { Effect, Layer, Redacted } from "effect";
 import { Pool } from "pg";
 import { EmailResponseError } from "@dtpt/core/modules/email/errors";
 import { WebUrl } from "@dtpt/core/lib/config/web";
-import { Auth, createAuthLayer } from "../auth.js";
+import { Auth, createAuthLayerFromHyperdriveResource } from "../auth.js";
 import { RuntimeContext } from "alchemy/RuntimeContext";
 
 describe("authentication boundaries", () => {
@@ -131,9 +131,9 @@ describe("authentication boundaries", () => {
     const connectionString = vi.fn(() =>
       Redacted.make("postgres://user:password@localhost:5432/database"),
     );
-    const layer = createAuthLayer(Effect.sync(connectionString)).pipe(
-      Layer.provide(f.layer),
-    );
+    const layer = createAuthLayerFromHyperdriveResource({
+      connectionString: Effect.sync(connectionString),
+    }).pipe(Layer.provide(f.layer));
     const auth = await Effect.runPromise(Effect.provide(Auth, layer));
     expect(connectionString).not.toHaveBeenCalled();
     const end = vi.spyOn(Pool.prototype, "end");

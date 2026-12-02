@@ -307,8 +307,8 @@ export class Auth extends Context.Service<
   });
 }
 
-export function createAuthLayer(
-  connectionString: Cloudflare.Hyperdrive.ConnectClient["connectionString"],
+export function createAuthLayerFromHyperdriveResource(
+  client: Pick<Cloudflare.Hyperdrive.ConnectClient, "connectionString">,
 ) {
-  return Layer.effect(Auth, Auth.make(connectionString));
+  return Layer.effect(Auth, Auth.make(client.connectionString));
 }
