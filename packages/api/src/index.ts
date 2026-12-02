@@ -1,8 +1,8 @@
 import { Api } from "@dtpt/core/contracts/api";
 import { WebUrl } from "@dtpt/core/lib/config/web";
 import { Effect, Layer } from "effect";
-import { HttpRouter } from "effect/unstable/http";
-import { HttpApiBuilder } from "effect/unstable/httpapi";
+import { HttpRouter } from "effect/http";
+import { HttpApiBuilder } from "effect/http-api";
 
 import { EventsGroupLayer } from "./handlers/events.js";
 import { AuthGroupLayer } from "./handlers/auth.js";

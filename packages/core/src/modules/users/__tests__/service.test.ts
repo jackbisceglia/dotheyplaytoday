@@ -2,13 +2,13 @@ import * as PgClient from "@effect/sql-pg/PgClient";
 import { describe, expect, it } from "@effect/vitest";
 import * as Drizzle from "drizzle-orm/effect-postgres";
 import { DateTime, Effect, Layer, Stream } from "effect";
-import { Reactivity } from "effect/unstable/reactivity";
-import type { Connection } from "effect/unstable/sql/SqlConnection";
+import { Reactivity } from "effect/reactivity";
+import type { Connection } from "effect/sql/SqlConnection";
 import {
   ConnectionError,
   SqlError,
   UniqueViolation,
-} from "effect/unstable/sql/SqlError";
+} from "effect/sql/SqlError";
 import { vi } from "vitest";
 
 import { makeTestPgClient } from "../../../lib/database/__tests__/fixtures.js";

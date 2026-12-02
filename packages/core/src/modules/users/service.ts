@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { Array, Cause, Context, Effect, Layer, Option, Schema } from "effect";
-import { isSqlError } from "effect/unstable/sql/SqlError";
+import { isSqlError } from "effect/sql/SqlError";
 
 import {
   DatabaseDeleteError,

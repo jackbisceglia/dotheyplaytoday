@@ -1,5 +1,5 @@
 import { exactOptional } from "@dtpt/core/lib/utils";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Id } from "@dtpt/core/lib/id/service";
 import {
   sendConfirmationCode,

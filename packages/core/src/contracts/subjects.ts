@@ -4,7 +4,7 @@ import {
   HttpApiEndpoint,
   HttpApiError,
   HttpApiGroup,
-} from "effect/unstable/httpapi";
+} from "effect/http-api";
 
 import { Subject } from "../modules/subjects/schema.js";
 

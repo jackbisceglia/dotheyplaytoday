@@ -2,7 +2,7 @@ import ApiWorker from "@dtpt/api/worker";
 import { getManagedServiceDomain } from "@dtpt/core/lib/alchemy/domain";
 import { exactOptional } from "@dtpt/core/lib/utils";
 import { Stage } from "alchemy";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Effect } from "effect";
 import { fileURLToPath } from "node:url";
 

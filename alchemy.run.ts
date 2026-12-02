@@ -1,8 +1,8 @@
 import * as Alchemy from "alchemy";
 import { AlchemyContext, Stage } from "alchemy";
 import * as Output from "alchemy/Output";
-import * as Cloudflare from "alchemy/Cloudflare";
-import * as AlchemyPlanetscale from "alchemy/Planetscale";
+import * as Cloudflare from "@alchemy.run/cloudflare";
+import * as AlchemyPlanetscale from "@alchemy.run/planetscale";
 import { Effect, Layer } from "effect";
 
 import ApiWorker, { bindApiUrl } from "./packages/api/dist/worker.js";

@@ -11,8 +11,8 @@ import { Subscriptions } from "@dtpt/core/modules/subscriptions/service";
 import { type EmailAddress, UserId } from "@dtpt/core/modules/users/schema";
 import { Users } from "@dtpt/core/modules/users/service";
 import { Effect, Match, Option, SchemaIssue } from "effect";
-import { type Headers } from "effect/unstable/http";
-import { HttpApiBuilder, HttpApiError } from "effect/unstable/httpapi";
+import { type Headers } from "effect/http";
+import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import { Auth } from "../auth/auth.js";
 import { getRateLimitKey, RateLimiter } from "../rate-limit/service.js";

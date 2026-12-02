@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { HttpEffect, HttpServerResponse } from "effect/unstable/http";
+import { HttpEffect, HttpServerResponse } from "effect/http";
 
 export const withNoStoreResponse = HttpEffect.withPreResponseHandler(
   (_request, response) =>

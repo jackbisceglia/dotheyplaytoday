@@ -1,8 +1,4 @@
-import {
-  HttpApi,
-  HttpApiEndpoint,
-  HttpApiGroup,
-} from "effect/unstable/httpapi";
+import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 
 export const AuthApi = HttpApi.make("auth").add(
   HttpApiGroup.make("auth")

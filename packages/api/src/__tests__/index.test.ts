@@ -6,7 +6,7 @@ import {
   DatabaseReadError,
   DatabaseWriteError,
 } from "@dtpt/core/lib/database/errors";
-import { Platform } from "alchemy/Http/Platform";
+import { Platform } from "alchemy/Http";
 import {
   Events,
   EventWithParticipants,
@@ -26,7 +26,7 @@ import {
   Users,
 } from "@dtpt/core/modules/users/service";
 import { Context, Effect, Layer, Schema } from "effect";
-import { HttpRouter } from "effect/unstable/http";
+import { HttpRouter } from "effect/http";
 import { Pool } from "pg";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 

@@ -2,7 +2,7 @@ import * as PgClient from "@effect/sql-pg/PgClient";
 import { makeTestPgClient } from "@dtpt/core/lib/database/__tests__/fixtures";
 import * as Drizzle from "drizzle-orm/effect-postgres";
 import { Effect, Exit, Layer, Stream } from "effect";
-import { Reactivity } from "effect/unstable/reactivity";
+import { Reactivity } from "effect/reactivity";
 import type { Pool } from "pg";
 import { vi } from "vitest";
 
