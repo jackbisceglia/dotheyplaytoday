@@ -13,7 +13,7 @@ import {
   IdLayer,
 } from "@dtpt/core";
 import { createDatabaseLayer } from "@dtpt/core/lib/database/service";
-import { CloudflareCryptoLayer } from "@dtpt/core/lib/effect/crypto/cloudflare";
+import { SecureRandom } from "effect/crypto";
 import { EventId, EventSourceId } from "@dtpt/core/modules/events/schema";
 import { MmaEvent } from "@dtpt/core/modules/events/variants/mma.schema";
 import { SubjectId } from "@dtpt/core/modules/subjects/schema";
@@ -228,7 +228,7 @@ describe("UFC PostgreSQL integration", () => {
       const services = Layer.merge(EventsLayer, SubjectsLayer).pipe(
         Layer.provideMerge(Layer.merge(UsersLayer, SubscriptionsLayer)),
         Layer.provide(IdLayer),
-        Layer.provide(CloudflareCryptoLayer),
+        Layer.provide(SecureRandom.layerWebCrypto),
         Layer.provideMerge(databaseLayer),
       );
       return Effect.gen(function* () {

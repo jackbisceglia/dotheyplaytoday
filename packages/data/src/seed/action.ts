@@ -7,7 +7,7 @@ import {
 } from "@dtpt/core";
 import { Planetscale } from "@dtpt/core/lib/database/clients/postgres/resource";
 import { createDatabaseLayer } from "@dtpt/core/lib/database/service";
-import { CloudflareCryptoLayer } from "@dtpt/core/lib/effect/crypto/cloudflare";
+import { SecureRandom } from "effect/crypto";
 import { Action } from "alchemy";
 import { Effect, Layer, pipe } from "effect";
 
@@ -25,14 +25,14 @@ const SeedDevLayer = pipe(
   Layer.mergeAll(SubjectsLayer, EventsLayer),
   Layer.provideMerge(Layer.mergeAll(UsersLayer, SubscriptionsLayer)),
   Layer.provide(IdLayer),
-  Layer.provide(CloudflareCryptoLayer),
+  Layer.provide(SecureRandom.layerWebCrypto),
 );
 
 const SeedProductionLayer = pipe(
   Layer.mergeAll(SubjectsLayer, EventsLayer),
   Layer.provide(Layer.mergeAll(UsersLayer, SubscriptionsLayer)),
   Layer.provide(IdLayer),
-  Layer.provide(CloudflareCryptoLayer),
+  Layer.provide(SecureRandom.layerWebCrypto),
 );
 
 export const SeedDev = Action(
