@@ -28,6 +28,8 @@
     "prepare": "pnpm exec effect-tsgo patch --typescript --tsrs"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
+    "@alchemy.run/planetscale": "catalog:",
     "@cloudflare/workers-types": "4.20260626.1",
     "@effect/platform-node": "catalog:",
     "@effect/tsgo": "catalog:",
@@ -49,10 +51,11 @@
   },
   "pnpm": {
     "overrides": {
-      "effect": "4.0.0-rc.117",
-      "@effect/platform-node-shared": "4.0.0-rc.117",
+      "effect": "4.1.7",
+      "@effect/platform-node-shared": "4.1.7",
       "vite": "8.2.1",
-      "vitest": "5.0.3"
+      "vitest": "5.0.3",
+      "ws": "8.22.0"
     },
     "onlyBuiltDependencies": [
       "esbuild"

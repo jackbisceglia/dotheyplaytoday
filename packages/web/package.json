@@ -12,6 +12,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
     "@dtpt/core": "workspace:*",
     "@solidjs/router": "2.0.0-next.16",
     "@solidjs/web": "2.0.0-rc.0",
@@ -22,7 +23,7 @@
     "transliteration": "^2.6.1"
   },
   "devDependencies": {
-    "@alchemy.run/cloudflare-runtime": "2.0.0-beta.78",
+    "@alchemy.run/cloudflare-runtime": "catalog:",
     "@dtpt/api": "workspace:*",
     "@dtpt/data": "workspace:*",
     "@resvg/resvg-js": "^2.6.2",
