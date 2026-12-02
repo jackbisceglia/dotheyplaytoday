@@ -52,7 +52,7 @@ describe("2026 college football schedule", () => {
     const matchups = [
       ["401874049", "New Mexico Lobos", "North Dakota State Bison"],
       ["401869532", "UTSA Roadrunners", "North Texas Mean Green"],
-      ["401869534", "UCLA Bruins", "Indiana Hoosiers"],
+      ["401869534", "Indiana Hoosiers", "UCLA Bruins"],
       ["401860926", "Colorado State Rams", "Boise State Broncos"],
       ["401860927", "Fresno State Bulldogs", "Oregon State Beavers"],
       ["401860928", "Utah State Aggies", "Texas State Bobcats"],

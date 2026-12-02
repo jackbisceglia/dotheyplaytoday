@@ -30,6 +30,10 @@ and official sources for sport-specific differences:
 
 ## Schedule snapshot and refresh
 
+The [December 2 maintenance ledger](./college-football-2026-12-02.md) corrects
+the Big Ten championship designation to UCLA at Indiana, preserving the kickoff
+and both feeds. There remain 767 games; bowl/CFP matchups are still incomplete.
+
 The [November 30 maintenance ledger](./college-football-2026-11-30.md) adds
 the confirmed North Dakota State–New Mexico Mountain West championship. The
 catalog now has 767 games, including all eight supported conference title
