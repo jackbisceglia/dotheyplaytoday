@@ -13,7 +13,7 @@ import {
   UsersLayer,
 } from "@dtpt/core";
 import { createDatabaseLayer } from "@dtpt/core/lib/database/service";
-import { CloudflareCryptoLayer } from "@dtpt/core/lib/effect/crypto/cloudflare";
+import { SecureRandom } from "effect/crypto";
 import { EventId, EventSourceId } from "@dtpt/core/modules/events/schema";
 import { SubjectId } from "@dtpt/core/modules/subjects/schema";
 import { EmailAddressFromString } from "@dtpt/core/modules/users/schema";
@@ -103,7 +103,7 @@ describe("subject league SQL migration", () => {
       const services = Layer.merge(EventsLayer, SubjectsLayer).pipe(
         Layer.provideMerge(Layer.merge(UsersLayer, SubscriptionsLayer)),
         Layer.provide(IdLayer),
-        Layer.provide(CloudflareCryptoLayer),
+        Layer.provide(SecureRandom.layerWebCrypto),
         Layer.provideMerge(
           createDatabaseLayer(
             Effect.succeed(

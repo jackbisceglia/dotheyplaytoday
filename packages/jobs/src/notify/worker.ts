@@ -8,7 +8,6 @@ import { isDevStage } from "@dtpt/core/lib/alchemy/stage";
 import { getManagedServiceDomain } from "@dtpt/core/lib/alchemy/domain";
 import { DatabaseHyperdrive } from "@dtpt/core/lib/database/clients/postgres/resource";
 import { createDatabaseLayerFromHyperdriveResource } from "@dtpt/core/lib/database/service";
-import { CloudflareCryptoLayer } from "@dtpt/core/lib/effect/crypto/cloudflare";
 import { IdLayer } from "@dtpt/core/lib/id/service";
 import { exactOptional } from "@dtpt/core/lib/utils";
 import { EmailConfig, ResendConfig } from "@dtpt/core/modules/email/config";
@@ -45,7 +44,6 @@ const NotifyDomainsLayer = pipe(
   EventsLayer,
   Layer.provideMerge(Layer.mergeAll(UsersLayer, SubscriptionsLayer)),
   Layer.provide(IdLayer),
-  Layer.provide(CloudflareCryptoLayer),
 );
 
 const getJobsDomain = (stage: string) => getManagedServiceDomain("jobs", stage);
