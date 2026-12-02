@@ -3,7 +3,6 @@ import { Stack } from "alchemy";
 import { getManagedServiceDomain } from "@dtpt/core/lib/alchemy/domain";
 import { DatabaseHyperdrive } from "@dtpt/core/lib/database/clients/postgres/resource";
 import { createDatabaseLayerFromHyperdriveResource } from "@dtpt/core/lib/database/service";
-import { CloudflareCryptoLayer } from "@dtpt/core/lib/effect/crypto/cloudflare";
 import { Platform } from "alchemy/Http";
 import { IdLayer } from "@dtpt/core/lib/id/service";
 import { exactOptional } from "@dtpt/core/lib/utils";
@@ -25,7 +24,6 @@ const ApiBaseLayer = pipe(
     Layer.mergeAll(SubjectsLayer, SubscriptionsLayer, UsersLayer),
   ),
   Layer.provideMerge(IdLayer),
-  Layer.provide(CloudflareCryptoLayer),
 );
 
 const WorkerLayer = Layer.merge(
