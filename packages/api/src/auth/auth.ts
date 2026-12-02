@@ -268,22 +268,21 @@ const makeAuth = Effect.fn("Auth.make")(function* (connectionString: string) {
 
 type AuthInstance = Effect.Success<ReturnType<typeof makeAuth>>;
 
-type AuthService = {
-  readonly use: <A>(
-    f: (client: AuthInstance["client"]) => PromiseLike<A>,
-  ) => Effect.Effect<A, AuthRequestError, RuntimeContext>;
-  readonly getSession: (
-    headers: Headers,
-  ) => Effect.Effect<
-    Effect.Success<ReturnType<AuthInstance["getSession"]>>,
-    AuthRequestError,
-    RuntimeContext
-  >;
-};
-
-export class Auth extends Context.Service<Auth, AuthService>()(
-  "@dtpt/api/Auth",
-) {
+export class Auth extends Context.Service<
+  Auth,
+  {
+    readonly use: <A>(
+      f: (client: AuthInstance["client"]) => PromiseLike<A>,
+    ) => Effect.Effect<A, AuthRequestError, RuntimeContext>;
+    readonly getSession: (
+      headers: Headers,
+    ) => Effect.Effect<
+      Effect.Success<ReturnType<AuthInstance["getSession"]>>,
+      AuthRequestError,
+      RuntimeContext
+    >;
+  }
+>()("@dtpt/api/Auth") {
   static make = makeAuth;
 }
 
