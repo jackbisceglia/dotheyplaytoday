@@ -5921,7 +5921,7 @@ export const Games = {
       id: "00000000-0000-4000-8000-000401873119",
       _tag: "sports_game",
       sourceId: "sports_game:espn:00000000-0000-4000-8000-000401873119",
-      startsAt: "2026-12-13T21:25:00Z",
+      startsAt: "2026-12-13T18:00:00Z",
       availability: "active",
       details: {
         _tag: "sports_game",
