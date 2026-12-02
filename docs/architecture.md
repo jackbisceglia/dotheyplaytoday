@@ -121,16 +121,19 @@ user, session, account, and verification table definitions. Drizzle owns the SQL
 column names; auth no longer repeats column mappings. Adapter transactions are
 enabled. Application persistence remains on Effect + Drizzle. Better Auth awaits
 its database work before returning; its optional background-task handler is not
-enabled. `Auth.make(connectionString)` accepts a resolved string; the Worker
-resolves Hyperdrive credentials when building that layer during an invocation.
-The pool has one connection and closes with the Worker execution scope.
+enabled. The API builds its router once during Worker runtime initialization.
+Alchemy supplies the live execution context and scope to each fetch. On the
+first auth operation in an execution, the Auth adapter uses Alchemy’s
+`makeExecutionMemo` to resolve Hyperdrive credentials and construct the SDK.
+The adapter reuses the SDK within that execution. Its one-connection pool
+closes with the execution scope.
 
 Magic-link email uses the existing transactional Email/Resend workflow. After
 eligibility is checked, delivery is registered directly with the Worker's
 `waitUntil`; it needs no further database access and does not delay the response.
 There is no separate auth task queue. Protected reads use
 `auth.use(client => client.api.getSession({ headers }))`; the adapter maps SDK
-rejections to `AuthRequestError` and also exposes the underlying `auth.client`.
+rejections to `AuthRequestError`.
 Both reads validate the session user ID through `UserId.makeEffect` and delegate
 persistence and decoding to `Users.get` and `Subscriptions.listForUser`.
 Responses, including errors, set `Cache-Control: no-store`.

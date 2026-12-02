@@ -1,8 +1,12 @@
 import { makeAuthFixture } from "./fixtures.js";
-import { describe, expect, it, vi } from "vitest";
-import { Effect } from "effect";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import * as Cloudflare from "@alchemy.run/cloudflare";
+import { Effect, Layer, Redacted } from "effect";
+import { Pool } from "pg";
 import { EmailResponseError } from "@dtpt/core/modules/email/errors";
 import { WebUrl } from "@dtpt/core/lib/config/web";
+import { Auth, createAuthLayerFromHyperdriveResource } from "../auth.js";
+import { RuntimeContext } from "alchemy/RuntimeContext";
 
 describe("authentication boundaries", () => {
   it.each([false, true])(
@@ -120,6 +124,73 @@ describe("authentication boundaries", () => {
         "https://www.example.com/",
       );
     }
+  });
+
+  it("gives each invocation its own client and email context", async () => {
+    const f = await makeAuthFixture();
+    const connectionString = vi.fn(() =>
+      Redacted.make("postgres://user:password@localhost:5432/database"),
+    );
+    const layer = createAuthLayerFromHyperdriveResource({
+      connectionString: Effect.sync(connectionString),
+      raw: Effect.die("Unused binding"),
+      host: Effect.die("Unused binding"),
+      port: Effect.die("Unused binding"),
+      user: Effect.die("Unused binding"),
+      password: Effect.die("Unused binding"),
+      database: Effect.die("Unused binding"),
+    }).pipe(Layer.provide(f.layer));
+    const auth = await Effect.runPromise(Effect.provide(Auth, layer));
+    expect(connectionString).not.toHaveBeenCalled();
+    const end = vi.spyOn(Pool.prototype, "end");
+    onTestFinished(end.mockRestore.bind(end));
+    const invoke = async () => {
+      const pending: Promise<unknown>[] = [];
+      const client = await Effect.runPromise(
+        Effect.gen(function* () {
+          const client = yield* auth.use((client) => Promise.resolve(client));
+          yield* auth.use((client) =>
+            client.api.signInMagicLink({
+              headers: f.request("/sign-in/magic-link").headers,
+              body: { email: "user@example.com" },
+            }),
+          );
+          return client;
+        }).pipe(
+          Effect.provide([
+            f.layer,
+            Layer.mock(RuntimeContext, {
+              Type: "test",
+              id: "auth-test",
+              env: {},
+            }),
+            Layer.mock(Cloudflare.WorkerExecutionContext, {
+              exports: {},
+              cache: { purge: () => Effect.die("Cache is not used by auth") },
+              raw: {
+                waitUntil: (promise) => {
+                  pending.push(promise);
+                },
+                passThroughOnException: () => undefined,
+                props: {},
+                get tracing(): never {
+                  throw new Error("Tracing is not used by auth");
+                },
+              },
+            }),
+          ]),
+          Effect.scoped,
+        ),
+      );
+      return { client, pending };
+    };
+    const [a, b] = await Promise.all([invoke(), invoke()]);
+    await Promise.all([...a.pending, ...b.pending]);
+    expect(a.client).not.toBe(b.client);
+    expect(connectionString).toHaveBeenCalledTimes(2);
+    expect(end).toHaveBeenCalledTimes(2);
+    expect([a.pending.length, b.pending.length]).toEqual([1, 1]);
+    expect(f.pending).toHaveLength(0);
   });
 
   it("uses the same verification snapshot for the callback and email copy", async () => {
