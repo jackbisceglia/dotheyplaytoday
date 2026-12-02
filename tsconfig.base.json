@@ -11,6 +11,7 @@
     "plugins": [
       {
         "name": "@effect/language-service",
+        "diagnosticSeverity": { "unstableApiUsage": "off" },
         // TODO: Remove after docs/todo/unify-alchemy-dependencies.md is resolved.
         "allowedDuplicatedPackages": ["@distilled.cloud/core"]
       }

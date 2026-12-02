@@ -550,16 +550,16 @@ new endpoint; no legacy API alias is needed.
 
 ## Infrastructure dependencies
 
-The infrastructure uses Alchemy beta.78, Effect rc.117,
-and Drizzle rc.5. Platform and SQL packages share the same Effect version.
-Effect rc.118 and stable 4.0 require a newer Drizzle build: the currently
-supported build still references the removed SQL import paths and Schema APIs.
-The Node platform's shared package is pinned to rc.117 because its dependency
-range otherwise accepts the incompatible stable release.
-Alchemy's PostgreSQL bridge uses the `Drizzle/Postgres` entrypoint; the
-production migration ledger retains its existing table name. Standalone Vite
-uses the matching `@alchemy.run/cloudflare-runtime` package. The API uses
-Alchemy's `Http.Platform` layer for its fileless HTTP platform services.
+The infrastructure uses Alchemy beta.87, Effect 4.1.7, and Drizzle
+`1.0.0-rc.5`. The Alchemy Drizzle bridge declares an exact peer on the
+final Drizzle release candidate. Effect's platform and SQL packages share
+the same Effect version. The workspace pins `ws` to keep a single Alchemy
+peer resolution across the providers and their transitive dependencies.
+
+The Cloudflare and PlanetScale providers ship as `@alchemy.run` packages.
+The PostgreSQL bridge uses `@alchemy.run/drizzle/Postgres`, standalone Vite
+uses `@alchemy.run/cloudflare-runtime`, and the API uses `Platform` from
+`alchemy/Http` for its fileless HTTP services.
 
 ### UFC variants and catalog reconciliation
 
