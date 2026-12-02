@@ -1952,6 +1952,24 @@ export const events: readonly UfcEventSeed[] = [
           placement: "prelims",
         },
       },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Luke Riley",
+          fightId: "fight-12",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Gabriel Santos",
+          fightId: "fight-12",
+          placement: "main",
+        },
+      },
     ],
   },
   {
