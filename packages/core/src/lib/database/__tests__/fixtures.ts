@@ -7,6 +7,7 @@ import type { Connection } from "effect/sql/SqlConnection";
 export const makeTestPgClient = (connection: Connection) =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.make({
+      driver: "pg",
       acquirer: Effect.succeed(connection),
       transactionAcquirer: Effect.succeed(connection),
       compiler: PgClient.makeCompiler(),
@@ -20,6 +21,8 @@ export const makeTestPgClient = (connection: Connection) =>
           throw new Error("Unexpected JSON helper");
         },
         listen: () => Effect.die("Unexpected LISTEN"),
+        poolStats: Effect.die("Unexpected poolStats"),
+        queryTextValues: () => Effect.die("Unexpected queryTextValues"),
         notify: () => Effect.die("Unexpected NOTIFY"),
       }),
     );

@@ -1,3 +1,3 @@
-import { BrowserCrypto } from "@effect/platform-browser";
+import { SecureRandom } from "effect/crypto";
 
-export const CloudflareCryptoLayer = BrowserCrypto.layer;
+export const CloudflareCryptoLayer = SecureRandom.layerWebCrypto;

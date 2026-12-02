@@ -18,7 +18,7 @@ const decodeSubdomainLabel = Schema.decodeUnknownSync(
         encode: Function.identity,
       }),
     ),
-    Schema.decodeTo(Schema.String.check(Schema.isLengthBetween(1, 63))),
+    Schema.decodeTo(Schema.String.check(Schema.isBetweenLength(1, 63))),
   ),
 );
 

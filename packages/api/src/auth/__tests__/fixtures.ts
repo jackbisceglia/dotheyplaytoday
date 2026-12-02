@@ -99,6 +99,7 @@ export const makeAuthFixture = async () => {
     ),
     Layer.mock(Id, {}),
     Layer.mock(Cloudflare.WorkerExecutionContext, {
+      exports: {},
       cache: { purge: () => Effect.die("Cache is not used by auth") },
       raw: {
         waitUntil: (promise) => {
