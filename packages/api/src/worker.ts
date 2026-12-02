@@ -69,9 +69,13 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
       Layer.provide([ApiServicesLayer, Platform]),
     );
 
-    const fetch = yield* HttpRouter.toHttpEffect(ApiWorkerLayer);
+    const handler = yield* Effect.orDie(
+      HttpRouter.toHttpEffect(ApiWorkerLayer),
+    );
 
-    return { fetch };
+    return {
+      fetch: handler,
+    };
   }).pipe(Effect.provide(WorkerLayer)),
 ) {}
 
