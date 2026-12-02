@@ -305,10 +305,10 @@ export class Auth extends Context.Service<
         Effect.flatMap(acquire, (auth) => auth.getSession(headers)),
     });
   });
+}
 
-  static makeLayer(
-    connectionString: Cloudflare.Hyperdrive.ConnectClient["connectionString"],
-  ) {
-    return Layer.effect(Auth, Auth.make(connectionString));
-  }
+export function createAuthLayer(
+  connectionString: Cloudflare.Hyperdrive.ConnectClient["connectionString"],
+) {
+  return Layer.effect(Auth, Auth.make(connectionString));
 }

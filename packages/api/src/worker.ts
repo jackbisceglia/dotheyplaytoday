@@ -13,7 +13,7 @@ import { SubscriptionsLayer } from "@dtpt/core/modules/subscriptions/service";
 import { UsersLayer } from "@dtpt/core/modules/users/service";
 import { Effect, Layer, pipe } from "effect";
 import { HttpRouter, HttpServerResponse } from "effect/http";
-import { Auth } from "./auth/auth.js";
+import { createAuthLayer } from "./auth/auth.js";
 import { AuthConfig } from "./auth/config.js";
 import { HttpApiLayer } from "./index.js";
 import { RateLimiterLayer } from "./rate-limit/service.js";
@@ -60,7 +60,7 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
       return { fetch: Effect.succeed(HttpServerResponse.empty()) };
     }
     const DatabaseLayer = createDatabaseLayerFromHyperdriveResource(hyperdrive);
-    const AuthLayer = Auth.makeLayer(hyperdrive.connectionString);
+    const AuthLayer = createAuthLayer(hyperdrive.connectionString);
     const ApiServicesLayer = AuthLayer.pipe(
       Layer.provideMerge(ApiBaseLayer.pipe(Layer.provideMerge(DatabaseLayer))),
     );
