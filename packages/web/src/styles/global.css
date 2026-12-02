@@ -11,6 +11,9 @@
   --muted: rgba(19, 23, 17, 0.72);
   --rule: rgba(19, 23, 17, 0.5);
   --shadow: 4px 4px 0 var(--kelly);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 *,
@@ -78,13 +81,21 @@ button {
   bottom: 16px;
   z-index: 100;
   max-width: 320px;
-  padding: 10px 12px;
+  padding: 10px 44px 10px 12px;
   border: 2px solid var(--ink);
   background: var(--kelly-wash);
   box-shadow: 3px 3px 0 var(--ink);
   font-size: 0.78rem;
   font-weight: 800;
   line-height: 1.35;
+}
+
+.dev-catalog-notice .modal-close {
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  font-size: 1.1rem;
 }
 
 /* Header */
@@ -138,7 +149,7 @@ button {
 }
 
 .mascot-pupil {
-  transition: transform 0.12s ease-out;
+  transition: transform 140ms var(--ease-out);
 }
 
 .wordmark em {
@@ -162,8 +173,14 @@ button {
   padding: 8px 16px;
   border: 2px solid var(--ink);
   transition:
-    background 0.15s,
-    color 0.15s;
+    background 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.header-cta:active {
+  transform: scale(0.97);
 }
 
 /* Login */
@@ -190,6 +207,14 @@ button {
 
 .modal-backdrop::backdrop {
   background: rgba(10, 13, 9, 0.84);
+  opacity: 1;
+  transition: opacity 180ms var(--ease-out);
+}
+
+@starting-style {
+  .modal-backdrop[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 .login-modal {
@@ -199,13 +224,33 @@ button {
   border: 3px solid var(--ink);
   background: var(--paper);
   box-shadow: 10px 10px 0 var(--kelly);
-  animation: modal-rise 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transform-origin: center;
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
 }
 
-@keyframes modal-rise {
-  from {
+@starting-style {
+  .login-modal {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+.login-step {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+@starting-style {
+  .login-step {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 
@@ -223,13 +268,20 @@ button {
   font-weight: 700;
   line-height: 1;
   transition:
-    background 0.15s,
-    color 0.15s;
+    background 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
 }
 
-.modal-close:hover {
-  background: var(--ink);
-  color: var(--paper);
+.modal-close:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .modal-close:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 
 .login-title {
@@ -237,7 +289,7 @@ button {
   font-weight: 900;
   font-stretch: 65%;
   line-height: 0.92;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
@@ -310,6 +362,18 @@ button {
   border: 2px solid var(--kelly-deep);
   background: var(--kelly-wash);
   font-weight: 800;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+@starting-style {
+  .confirmation-alert {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
 }
 
 .confirmation-alert button {
@@ -317,11 +381,18 @@ button {
   background: transparent;
   font-size: 1.5rem;
   line-height: 1;
+  transition: transform 160ms var(--ease-out);
 }
 
-.header-cta:hover {
-  background: var(--ink);
-  color: var(--paper);
+.confirmation-alert button:active {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-cta:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 
 /* Ranked pair: the quiet action reads as a link so the solid one carries the
@@ -332,9 +403,11 @@ button {
   padding-right: 12px;
 }
 
-.header-cta-quiet:hover {
-  background: transparent;
-  color: var(--kelly-deep);
+@media (hover: hover) and (pointer: fine) {
+  .header-cta-quiet:hover {
+    background: transparent;
+    color: var(--kelly-deep);
+  }
 }
 
 .header-cta-solid {
@@ -352,16 +425,18 @@ button {
   letter-spacing: 0.16em;
 }
 
-.header-cta-link:hover {
-  background: transparent;
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
+@media (hover: hover) and (pointer: fine) {
+  .header-cta-link:hover {
+    background: transparent;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 
-.header-cta-solid:hover {
-  background: var(--kelly-deep);
-  border-color: var(--kelly-deep);
+  .header-cta-solid:hover {
+    background: var(--kelly-deep);
+    border-color: var(--kelly-deep);
+  }
 }
 
 .wordmark:focus-visible,
@@ -376,6 +451,7 @@ button {
 .btn:focus-visible,
 .league-pill:focus-visible,
 .group-select:focus-visible,
+.selection-summary-pick:focus-visible,
 .signup-success-title:focus-visible,
 .unsubscribe-title:focus-visible {
   outline: 3px solid var(--kelly);
@@ -398,7 +474,8 @@ button {
   font-size: clamp(3.6rem, 9.5vw, 7.25rem);
   line-height: 0.92;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  animation: hero-enter 420ms var(--ease-out) both;
 }
 
 .hero-headline em {
@@ -411,6 +488,7 @@ button {
   font-size: 1.2rem;
   line-height: 1.55;
   color: var(--muted);
+  animation: hero-enter 360ms var(--ease-out) 65ms both;
 }
 
 .hero-actions {
@@ -418,6 +496,18 @@ button {
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
+  animation: hero-enter 360ms var(--ease-out) 65ms both;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Buttons */
@@ -432,10 +522,10 @@ button {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   transition:
-    transform 0.12s,
-    box-shadow 0.12s,
-    background 0.15s,
-    color 0.15s;
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    background 150ms ease,
+    color 150ms ease;
 }
 
 .btn-primary {
@@ -444,9 +534,11 @@ button {
   box-shadow: var(--shadow);
 }
 
-.btn-primary:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--kelly);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--kelly);
+  }
 }
 
 .btn-primary:active {
@@ -466,8 +558,14 @@ button {
   color: var(--ink);
 }
 
-.btn-secondary:hover {
-  background: var(--kelly-wash);
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--kelly-wash);
+  }
 }
 
 /* Ticker */
@@ -488,8 +586,26 @@ button {
   animation: ticker-scroll 28s linear infinite;
 }
 
-.ticker:hover .ticker-track {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Eased edge fade on the inner mask so the ink borders stay razor-sharp. */
+.ticker-mask {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 2%,
+    rgba(0, 0, 0, 0.65) 4%,
+    #000 7%,
+    #000 93%,
+    rgba(0, 0, 0, 0.65) 96%,
+    rgba(0, 0, 0, 0.25) 98%,
+    transparent 100%
+  );
 }
 
 .ticker-item {
@@ -499,6 +615,7 @@ button {
   font-weight: 800;
   font-stretch: 75%;
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -539,6 +656,7 @@ button {
   font-weight: 900;
   font-stretch: 65%;
   font-size: clamp(2.4rem, 5vw, 3.6rem);
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
@@ -607,6 +725,23 @@ button {
   border: 2px solid var(--ink);
   background: var(--paper);
   color: var(--ink);
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    box-shadow 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.league-pill:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .league-pill[aria-pressed="false"]:not(:disabled):not(
+      [aria-disabled="true"]
+    ):hover {
+    background: var(--kelly-wash);
+  }
 }
 
 .league-pill[aria-pressed="true"] {
@@ -620,6 +755,26 @@ button {
   cursor: help;
   opacity: 0.38;
   box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  /* Eased right-edge fade signals horizontal scroll without a hard pill clip. */
+  .league-row {
+    padding-right: 28px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      #000 0%,
+      #000 84%,
+      rgba(0, 0, 0, 0.72) 90%,
+      rgba(0, 0, 0, 0.3) 96%,
+      transparent 100%
+    );
+  }
+
+  .league-row::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .coming-soon {
@@ -689,7 +844,8 @@ button {
   width: max-content;
   max-width: min(220px, 80vw);
   padding: 6px 9px;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(-4px) scale(0.95);
+  transform-origin: top center;
   pointer-events: none;
   border: 2px solid var(--ink);
   background: var(--ink);
@@ -702,13 +858,15 @@ button {
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.12s,
-    visibility 0.12s;
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out),
+    visibility 150ms;
 }
 
 .coming-soon-tooltip[data-visible="true"] {
   opacity: 1;
   visibility: visible;
+  transform: translateX(-50%) translateY(0) scale(1);
 }
 
 /* Selection summary */
@@ -727,11 +885,9 @@ button {
 
 .selection-summary-count {
   white-space: nowrap;
-}
-
-.selection-summary-count {
   margin-left: auto;
   color: var(--kelly-deep);
+  font-variant-numeric: tabular-nums;
 }
 
 .selection-summary-list {
@@ -746,12 +902,54 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 1 76px;
+  flex: 0 1 92px;
   gap: 6px;
-  min-width: 56px;
+  min-width: 60px;
   min-height: 34px;
-  padding: 5px 16px;
+  padding: 5px 12px;
+  border: 0;
+  background: transparent;
   font-size: 0.76rem;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    background 150ms ease,
+    color 150ms ease;
+}
+
+@starting-style {
+  .selection-summary-pick {
+    opacity: 0;
+    transform: translateY(3px) scale(0.92);
+  }
+}
+
+.selection-summary-pick:active {
+  transform: scale(0.95);
+}
+
+.selection-summary-remove {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.65;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .selection-summary-pick:hover {
+    background: rgba(22, 155, 77, 0.12);
+  }
+
+  .selection-summary-pick:hover .selection-summary-remove {
+    opacity: 1;
+    color: var(--ink);
+  }
 }
 
 .selection-summary-pick + .selection-summary-pick {
@@ -794,10 +992,10 @@ button {
   background: #fff;
   text-align: left;
   transition:
-    border-color 0.12s,
-    background 0.12s,
-    transform 0.12s,
-    box-shadow 0.12s;
+    border-color 150ms ease,
+    background 150ms ease,
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
 }
 
 /* Top 25 rank, in the corner so ranked cards keep the standard layout. */
@@ -812,9 +1010,15 @@ button {
   color: var(--muted);
 }
 
-.team-card:hover {
-  border-color: var(--ink);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .team-card:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+}
+
+.team-card:active {
+  transform: scale(0.97);
 }
 
 .team-card[aria-pressed="true"] {
@@ -897,7 +1101,13 @@ button {
   background: #fff;
   color: var(--ink);
   text-align: left;
-  transition: background 0.12s;
+  transition:
+    background 150ms ease,
+    transform 150ms var(--ease-out);
+}
+
+.ufc-fighter-row:active {
+  transform: scale(0.99);
 }
 
 .ufc-fighter-row[data-rejected="true"] {
@@ -914,8 +1124,10 @@ button {
   border-bottom: none;
 }
 
-.ufc-fighter-row:hover {
-  background: var(--kelly-wash);
+@media (hover: hover) and (pointer: fine) {
+  .ufc-fighter-row:hover {
+    background: var(--kelly-wash);
+  }
 }
 
 .ufc-fighter-row[aria-pressed="true"] {
@@ -1055,13 +1267,17 @@ select.form-input {
   font-size: 0.84rem;
   font-weight: 800;
   line-height: 1.35;
-  animation: app-toast-in 160ms ease-out;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
 }
 
-@keyframes app-toast-in {
-  from {
+@starting-style {
+  .app-toast {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(24%) scale(0.98);
   }
 }
 
@@ -1076,6 +1292,18 @@ select.form-input {
   border: 3px solid var(--ink);
   background: var(--kelly-wash);
   box-shadow: 6px 6px 0 var(--kelly);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+@starting-style {
+  .signup-success {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
 }
 
 .signup-success-mark {
@@ -1091,10 +1319,31 @@ select.form-input {
   font-weight: 900;
 }
 
+.signup-success-check {
+  width: 26px;
+  height: 26px;
+}
+
+.signup-success-check path {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 0;
+  animation: check-draw 280ms var(--ease-out) 80ms both;
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .signup-success-title {
   font-weight: 900;
   font-stretch: 65%;
   font-size: 2.2rem;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
@@ -1128,7 +1377,7 @@ select.form-input {
   font-size: clamp(2.75rem, 5.1vw, 4.5rem);
   line-height: 0.96;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .feedback-title em {
@@ -1208,31 +1457,31 @@ select.form-input {
 .unsubscribe-confirm > *,
 .unsubscribe-success > * {
   opacity: 0;
-  transform: translateY(10px);
-  animation: unsubscribe-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  transform: translateY(8px);
+  animation: unsubscribe-rise 240ms var(--ease-out) both;
 }
 
 .unsubscribe-confirm > *:nth-child(1) {
-  animation-delay: 0.05s;
+  animation-delay: 0ms;
 }
 .unsubscribe-confirm > *:nth-child(2) {
-  animation-delay: 0.13s;
+  animation-delay: 45ms;
 }
 .unsubscribe-confirm > *:nth-child(3) {
-  animation-delay: 0.21s;
+  animation-delay: 80ms;
 }
 
 .unsubscribe-success > *:nth-child(1) {
-  animation-delay: 0.05s;
+  animation-delay: 0ms;
 }
 .unsubscribe-success > *:nth-child(2) {
-  animation-delay: 0.13s;
+  animation-delay: 45ms;
 }
 .unsubscribe-success > *:nth-child(3) {
-  animation-delay: 0.21s;
+  animation-delay: 80ms;
 }
 .unsubscribe-success > *:nth-child(4) {
-  animation-delay: 0.29s;
+  animation-delay: 110ms;
 }
 
 @keyframes unsubscribe-rise {
@@ -1257,7 +1506,7 @@ select.form-input {
   font-size: clamp(2.6rem, 6.5vw, 5rem);
   line-height: 0.92;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .unsubscribe-title em {
@@ -1338,10 +1587,12 @@ select.form-input {
   gap: 20px;
 }
 
-.footer-link:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .footer-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 /* Responsive + motion */
@@ -1473,6 +1724,15 @@ select.form-input {
   }
 }
 
+@keyframes reduced-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1482,30 +1742,65 @@ select.form-input {
     animation: none;
   }
 
-  .btn,
-  .header-cta,
-  .skip-link,
-  .team-card,
-  .ufc-fighter-row,
-  .coming-soon-tooltip {
-    transition: none;
-  }
-
+  /* Collapse choreography and movement, keeping gentle opacity feedback. */
+  .hero-headline,
+  .hero-copy,
+  .hero-actions,
   .unsubscribe-confirm > *,
   .unsubscribe-success > * {
-    opacity: 1;
+    animation: reduced-fade 180ms ease both;
+    animation-delay: 0ms;
     transform: none;
-    animation: none;
   }
 
+  .signup-success-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .btn,
+  .header-cta,
+  .modal-close,
+  .league-pill,
+  .team-card,
+  .ufc-fighter-row,
+  .selection-summary-pick,
+  .coming-soon-tooltip,
+  .login-modal,
+  .login-step,
+  .app-toast,
+  .signup-success,
+  .confirmation-alert,
+  .dashboard-actions,
+  .roster-team,
+  .roster-slot {
+    transition:
+      opacity 160ms ease,
+      background 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
+    transform: none;
+  }
+
+  .btn:active,
+  .header-cta:active,
+  .modal-close:active,
+  .league-pill:active,
+  .team-card:active,
+  .ufc-fighter-row:active,
+  .selection-summary-pick:active,
+  button.roster-team:active,
+  button.roster-slot:active {
+    transform: none;
+  }
+
+  .skip-link,
   .mascot-pupil {
     transition: none;
   }
 
   .team-card[data-rejected="true"],
-  .ufc-fighter-row[data-rejected="true"],
-  .app-toast,
-  .login-modal {
+  .ufc-fighter-row[data-rejected="true"] {
     animation: none;
   }
 }
@@ -1589,7 +1884,7 @@ body:has(.dashboard-form[data-editing="true"]) .dev-catalog-notice {
   font-size: clamp(1.7rem, 4.5vw, 2.5rem);
   line-height: 0.92;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .dashboard-title em {
@@ -1637,6 +1932,7 @@ body:has(.dashboard-form[data-editing="true"]) .dev-catalog-notice {
 .dashboard-lede strong {
   color: var(--ink);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* While editing, the send time in the sentence becomes the control. Its box
@@ -1703,9 +1999,20 @@ body:has(.dashboard-form[data-editing="true"]) .dev-catalog-notice {
   padding: 0 12px;
   border: 2px solid var(--rule);
   background: #fff;
+  opacity: 1;
+  transform: scale(1);
   transition:
-    border-color 0.16s,
-    background 0.16s;
+    border-color 150ms ease,
+    background 150ms ease,
+    opacity 180ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.dashboard-form[data-editing="true"] .roster-team {
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 .roster-team-text {
@@ -1738,6 +2045,10 @@ button.roster-team {
   text-align: left;
 }
 
+button.roster-team:active {
+  transform: scale(0.98);
+}
+
 button.roster-team:focus-visible {
   outline: 3px solid var(--kelly);
   outline-offset: 2px;
@@ -1761,13 +2072,20 @@ button.roster-team:focus-visible {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   transition:
-    border-color 0.12s,
-    color 0.12s;
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
 }
 
-button.roster-slot:hover {
-  border-color: var(--ink);
-  color: var(--ink);
+button.roster-slot:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.roster-slot:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
 }
 
 button.roster-slot:focus-visible {
@@ -1877,6 +2195,18 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   padding: 0 32px env(safe-area-inset-bottom);
   border-top: 2px solid var(--ink);
   background: var(--paper);
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    transform 240ms var(--ease-drawer),
+    opacity 180ms var(--ease-out);
+}
+
+@starting-style {
+  .dashboard-actions {
+    opacity: 0;
+    transform: translateY(100%);
+  }
 }
 
 .dashboard-actions-inner {
@@ -1896,9 +2226,13 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
 }
 
 .dashboard-actions .btn-primary,
-.dashboard-actions .btn-primary:hover,
-.dashboard-actions .btn-primary:active {
+.dashboard-actions .btn-primary:hover {
   transform: none;
+  box-shadow: none;
+}
+
+.dashboard-actions .btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
   box-shadow: none;
 }
 
@@ -2004,19 +2338,19 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
    here animates layout, and only a preview greys rows out, since repainting
    them through a filter as they leave is slow in WebKit. */
 .dashboard-schedule-row {
-  --ripple: calc(min(var(--row-index), 12) * 14ms);
+  --ripple: calc(min(var(--row-index), 6) * 12ms);
   transition:
-    opacity 0.2s ease-out var(--ripple),
-    filter 0.2s ease-out var(--ripple),
-    border-color 0.2s ease-out,
-    visibility 0.2s var(--ripple);
+    opacity 180ms var(--ease-out) var(--ripple),
+    filter 180ms var(--ease-out) var(--ripple),
+    border-color 180ms var(--ease-out),
+    visibility 180ms var(--ripple);
 }
 
 .dashboard-schedule-day {
   background: var(--paper);
   transition:
-    opacity 0.2s ease-out,
-    visibility 0.2s;
+    opacity 180ms var(--ease-out),
+    visibility 180ms;
 }
 
 /* The paper backing would grey too, and faded rows don't slide over anything. */
@@ -2119,6 +2453,27 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   display: none;
 }
 
+.ufc-card-summary .dashboard-schedule-league {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ufc-card-summary .dashboard-schedule-league::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 180ms var(--ease-out);
+}
+
+.ufc-card-details[open] .ufc-card-summary .dashboard-schedule-league::after {
+  transform: rotate(45deg);
+}
+
 .ufc-card-summary:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
@@ -2129,6 +2484,18 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
 .ufc-card-content {
   padding: 8px 0;
   color: var(--muted);
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+@starting-style {
+  .ufc-card-details[open] .ufc-card-content {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
 .ufc-card-section {
@@ -2240,12 +2607,21 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
 @media (prefers-reduced-motion: reduce) {
   .dashboard-schedule-row,
   .dashboard-schedule-day,
-  .dashboard-schedule-league {
+  .dashboard-schedule-league,
+  .ufc-card-content {
+    transition:
+      opacity 150ms ease,
+      background 150ms ease,
+      color 150ms ease;
+    transform: none;
+  }
+
+  .ufc-card-summary .dashboard-schedule-league::after {
     transition: none;
   }
 
   .dashboard-schedule[data-focus="pin"] .dashboard-schedule-empty {
-    animation: none;
+    animation: reduced-fade 160ms ease both;
   }
 }
 

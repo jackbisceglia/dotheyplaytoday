@@ -88,8 +88,8 @@ export function Feedback() {
             </span>
           </h1>
           <p class="feedback-copy">
-            Request a league, team, or sport, or let us know if something is
-            not working.
+            Request a league, team, or sport, or let us know if something is not
+            working.
           </p>
         </div>
 
@@ -98,7 +98,20 @@ export function Feedback() {
           fallback={
             <div class="signup-success feedback-success">
               <span class="signup-success-mark" aria-hidden="true">
-                ✓
+                <svg
+                  class="signup-success-check"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5 12.5L9.5 17L19 7.5"
+                    stroke="currentColor"
+                    stroke-width="3.2"
+                    stroke-linecap="square"
+                    stroke-linejoin="miter"
+                  />
+                </svg>
               </span>
               <h2 class="signup-success-title" tabindex="-1" ref={successTitle}>
                 Request received

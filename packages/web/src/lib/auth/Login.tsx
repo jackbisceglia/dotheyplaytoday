@@ -169,7 +169,7 @@ export function Login() {
         <Show
           when={sentTo()}
           fallback={
-            <>
+            <div class="login-step">
               <h2 class="login-title" id="login-title">
                 Welcome <em>back.</em>
               </h2>
@@ -202,11 +202,11 @@ export function Login() {
                 </button>
                 <FormError message={error()} />
               </form>
-            </>
+            </div>
           }
         >
           {(address) => (
-            <>
+            <div class="login-step">
               <h2 class="login-title" id="login-title">
                 Check your <em>inbox.</em>
               </h2>
@@ -270,7 +270,7 @@ export function Login() {
                   Use a different email
                 </button>
               </div>
-            </>
+            </div>
           )}
         </Show>
       </section>
