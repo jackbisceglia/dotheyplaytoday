@@ -75,7 +75,9 @@ export class AuthRequestError extends Schema.TaggedError<AuthRequestError>()(
   { cause: Schema.Defect() },
 ) {}
 
-const makeAuth = Effect.fn("Auth.make")(function* (connectionString: string) {
+export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
+  connectionString: string,
+) {
   const config = yield* AuthConfig;
   const apiUrl = new URL(yield* ApiUrl);
   const webUrl = new URL("/", yield* WebUrl);
@@ -266,7 +268,7 @@ const makeAuth = Effect.fn("Auth.make")(function* (connectionString: string) {
   return { use, client, getSession };
 });
 
-type AuthInstance = Effect.Success<ReturnType<typeof makeAuth>>;
+type AuthInstance = Effect.Success<ReturnType<typeof makeAuthInstance>>;
 
 export class Auth extends Context.Service<
   Auth,
@@ -283,24 +285,30 @@ export class Auth extends Context.Service<
     >;
   }
 >()("@dtpt/api/Auth") {
-  static make = makeAuth;
-}
-
-export const createAuthLayerFromHyperdriveResource = Effect.fn(
-  "Auth.createLayerFromHyperdriveResource",
-)(function* (client: Cloudflare.Hyperdrive.ConnectClient) {
-  const id = yield* Id;
-  // Better Auth holds its pool and email callbacks for the current execution.
-  const acquire = yield* makeExecutionMemo(
-    client.connectionString.pipe(
-      Effect.flatMap((connection) => Auth.make(Redacted.value(connection))),
-      Effect.provideService(Id, id),
-      Effect.orDie,
-    ),
-  );
-  return Auth.of({
-    use: (f) => Effect.flatMap(acquire, (auth) => auth.use(f)),
-    getSession: (headers) =>
-      Effect.flatMap(acquire, (auth) => auth.getSession(headers)),
+  static make = Effect.fn("Auth.make")(function* (
+    connectionString: Cloudflare.Hyperdrive.ConnectClient["connectionString"],
+  ) {
+    const id = yield* Id;
+    // Better Auth holds its pool and email callbacks for the current execution.
+    const acquire = yield* makeExecutionMemo(
+      connectionString.pipe(
+        Effect.flatMap((connection) =>
+          makeAuthInstance(Redacted.value(connection)),
+        ),
+        Effect.provideService(Id, id),
+        Effect.orDie,
+      ),
+    );
+    return Auth.of({
+      use: (f) => Effect.flatMap(acquire, (auth) => auth.use(f)),
+      getSession: (headers) =>
+        Effect.flatMap(acquire, (auth) => auth.getSession(headers)),
+    });
   });
-}, Layer.effect(Auth));
+
+  static makeLayer(
+    connectionString: Cloudflare.Hyperdrive.ConnectClient["connectionString"],
+  ) {
+    return Layer.effect(Auth, Auth.make(connectionString));
+  }
+}
