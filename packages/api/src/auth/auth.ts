@@ -1,4 +1,4 @@
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import { ApiUrl } from "@dtpt/core/lib/config/api";
 import { WebUrl } from "@dtpt/core/lib/config/web";
 import type { Id } from "@dtpt/core/lib/id/service";
@@ -33,7 +33,7 @@ import {
   Redacted,
   Schema,
 } from "effect";
-import type { Headers } from "effect/unstable/http/Headers";
+import type { Headers } from "effect/http/Headers";
 import { Pool } from "pg";
 
 import { AuthConfig } from "./config.js";

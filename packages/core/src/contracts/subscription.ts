@@ -1,9 +1,5 @@
 import { Schema } from "effect";
-import {
-  HttpApiEndpoint,
-  HttpApiError,
-  HttpApiGroup,
-} from "effect/unstable/httpapi";
+import { HttpApiEndpoint, HttpApiError, HttpApiGroup } from "effect/http-api";
 
 import { SubjectId } from "../modules/subjects/schema.js";
 import { SubscriptionPolicy } from "../modules/subscriptions/policy.js";

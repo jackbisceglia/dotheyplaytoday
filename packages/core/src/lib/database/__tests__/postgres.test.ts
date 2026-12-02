@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Cause, Effect, Exit, Redacted } from "effect";
-import * as SqlError from "effect/unstable/sql/SqlError";
+import * as SqlError from "effect/sql/SqlError";
 
 import { DatabaseTransactionError, mapToTransactionError } from "../errors.js";
 import { createDatabaseLayer, Database } from "../service.js";

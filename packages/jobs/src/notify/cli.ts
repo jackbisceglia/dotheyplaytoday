@@ -1,6 +1,6 @@
 import { Effect, Option } from "effect";
-import { Command, Flag } from "effect/unstable/cli";
-import { HttpClient, HttpClientRequest } from "effect/unstable/http";
+import { Command, Flag } from "effect/cli";
+import { HttpClient, HttpClientRequest } from "effect/http";
 import { exactOptional } from "@dtpt/core/lib/utils";
 
 import { JobsCliRuntime } from "../runtime.js";

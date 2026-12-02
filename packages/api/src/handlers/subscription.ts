@@ -5,7 +5,7 @@ import { Subscriptions } from "@dtpt/core/modules/subscriptions/service";
 import { UserId } from "@dtpt/core/modules/users/schema";
 import { Users } from "@dtpt/core/modules/users/service";
 import { Effect, SchemaIssue } from "effect";
-import { HttpApiBuilder, HttpApiError } from "effect/unstable/httpapi";
+import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import { Auth } from "../auth/auth.js";
 import { withNoStoreResponse } from "../lib/no-store.js";

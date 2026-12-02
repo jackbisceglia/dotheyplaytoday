@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect";
-import * as SqlError from "effect/unstable/sql/SqlError";
+import * as SqlError from "effect/sql/SqlError";
 
 import { StringParts } from "../string.js";
 import { serialize } from "../utils.js";

@@ -7,7 +7,7 @@ import {
   Layer,
   Option,
 } from "effect";
-import { HttpServerRequest } from "effect/unstable/http";
+import { HttpServerRequest } from "effect/http";
 
 import {
   RateLimitConfig,

@@ -1,8 +1,8 @@
 import { ALCHEMY_PHASE, type AlchemyPhase, Stack } from "alchemy";
 import { adopt } from "alchemy/AdoptPolicy";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import { retain } from "alchemy/RemovalPolicy";
-import * as AlchemyPlanetscale from "alchemy/Planetscale";
+import * as AlchemyPlanetscale from "@alchemy.run/planetscale";
 import { Effect } from "effect";
 import { Path } from "effect/Path";
 

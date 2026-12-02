@@ -1,5 +1,5 @@
-import * as Cloudflare from "alchemy/Cloudflare";
-import { Postgres } from "alchemy/Drizzle/Postgres";
+import * as Cloudflare from "@alchemy.run/cloudflare";
+import { Postgres } from "@alchemy.run/drizzle/Postgres";
 import type { EffectPgDatabase } from "drizzle-orm/effect-postgres";
 import { Context, Layer } from "effect";
 import type * as Effect from "effect/Effect";

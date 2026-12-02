@@ -4,7 +4,7 @@ import {
   HttpApiEndpoint,
   HttpApiError,
   HttpApiGroup,
-} from "effect/unstable/httpapi";
+} from "effect/http-api";
 
 import { FixedSchedule } from "../modules/subscriptions/schema.js";
 import {

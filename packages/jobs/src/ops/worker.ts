@@ -1,4 +1,4 @@
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Effect, Layer } from "effect";
 
 import { DatabaseHyperdrive } from "@dtpt/core/lib/database/clients/postgres/resource";

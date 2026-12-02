@@ -1,7 +1,7 @@
 import * as PgClient from "@effect/sql-pg/PgClient";
 import { Effect } from "effect";
-import * as SqlClient from "effect/unstable/sql/SqlClient";
-import type { Connection } from "effect/unstable/sql/SqlConnection";
+import * as SqlClient from "effect/sql/SqlClient";
+import type { Connection } from "effect/sql/SqlConnection";
 
 // Exercise real SQL compilation and transactions with a controlled driver.
 export const makeTestPgClient = (connection: Connection) =>

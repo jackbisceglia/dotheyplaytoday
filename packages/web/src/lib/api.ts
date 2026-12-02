@@ -2,8 +2,8 @@ import { Api } from "@dtpt/core/contracts/api";
 import { ApiUrl } from "@dtpt/core/lib/config/api";
 import { Effect } from "effect";
 import type { Duration } from "effect";
-import { FetchHttpClient, HttpClient } from "effect/unstable/http";
-import { HttpApiClient } from "effect/unstable/httpapi";
+import { FetchHttpClient, HttpClient } from "effect/http";
+import { HttpApiClient } from "effect/http-api";
 
 import { RuntimeClient } from "./platform.js";
 

@@ -1,8 +1,8 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { Command } from "effect/unstable/cli";
-import { HttpClient, HttpClientResponse } from "effect/unstable/http";
+import { Command } from "effect/cli";
+import { HttpClient, HttpClientResponse } from "effect/http";
 
 import { NotifyCommand } from "../cli.js";
 
