@@ -62,18 +62,18 @@ const computeScheduleSendAtUtc = (input: {
   readonly timezone: User["timezone"];
   readonly nowUtc: DateTime.Utc;
 }) => {
-  const localDayStart = DateTime.setParts(
+  const { hours, minutes, seconds } = Duration.parts(
+    Duration.seconds(input.schedule.sendAtSecondsLocal),
+  );
+  const sendAtLocal = DateTime.setParts(
     DateTime.setZone(input.nowUtc, input.timezone),
     {
-      hour: 0,
-      minute: 0,
-      second: 0,
+      hour: hours,
+      minute: minutes,
+      second: seconds,
       millisecond: 0,
     },
   );
-  const sendAtLocal = DateTime.add(localDayStart, {
-    seconds: input.schedule.sendAtSecondsLocal,
-  });
 
   return DateTime.toUtc(sendAtLocal);
 };
