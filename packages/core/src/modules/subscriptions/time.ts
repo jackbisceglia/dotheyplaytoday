@@ -62,13 +62,15 @@ const computeScheduleSendAtUtc = (input: {
   readonly timezone: User["timezone"];
   readonly nowUtc: DateTime.Utc;
 }) => {
-  const seconds = input.schedule.sendAtSecondsLocal;
+  const { hours, minutes, seconds } = Duration.parts(
+    Duration.seconds(input.schedule.sendAtSecondsLocal),
+  );
   const sendAtLocal = DateTime.setParts(
     DateTime.setZone(input.nowUtc, input.timezone),
     {
-      hour: Math.floor(seconds / 3600),
-      minute: Math.floor(seconds / 60) % 60,
-      second: seconds % 60,
+      hour: hours,
+      minute: minutes,
+      second: seconds,
       millisecond: 0,
     },
   );
