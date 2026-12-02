@@ -224,9 +224,14 @@ export function Form(props: FormProps) {
                 >
                   <For each={selectedSubjects()}>
                     {(subject) => (
-                      <span
+                      <button
+                        type="button"
                         class="selection-summary-pick"
-                        title={subject.details.display}
+                        title={`Remove ${subject.details.display}`}
+                        aria-label={`Remove ${subject.details.display}`}
+                        onClick={() => {
+                          toggleSubject(subject);
+                        }}
                       >
                         <span class="selection-summary-logo" aria-hidden="true">
                           {getSubjectLogo(subject.details)}
@@ -234,10 +239,13 @@ export function Form(props: FormProps) {
                         <strong aria-hidden="true">
                           {getSubjectAbbreviation(subject.details)}
                         </strong>
-                        <span class="visually-hidden">
-                          {subject.details.display}
+                        <span
+                          class="selection-summary-remove"
+                          aria-hidden="true"
+                        >
+                          ×
                         </span>
-                      </span>
+                      </button>
                     )}
                   </For>
                 </Show>

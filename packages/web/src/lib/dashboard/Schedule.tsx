@@ -19,7 +19,10 @@ import type { ScheduleDay, ScheduleRow } from "./schedule.js";
 // once, then slides the ones still in it from where they were. Leaving ones
 // hold still as they fade, so they don't pile up where the gaps close. Only
 // transforms and opacity animate, since animating layout stutters in WebKit.
-const slide = { duration: 270, easing: "ease-out" };
+const slide = {
+  duration: 240,
+  easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+};
 
 type Spot = { readonly top: number; readonly inFlow: boolean };
 
