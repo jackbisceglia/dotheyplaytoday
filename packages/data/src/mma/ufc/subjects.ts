@@ -3835,6 +3835,28 @@ export const Fighters = {
     },
     feedIds: getFighterFeedIds("Nilson Rojas"),
   },
+  LukeRiley: {
+    id: "e2e11269-03a3-415c-9ebf-4c53a50e246d",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Luke Riley",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Luke Riley"),
+  },
+  GabrielSantos: {
+    id: "acf51409-6614-41db-84eb-43d91e2cac94",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Gabriel Santos",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Gabriel Santos"),
+  },
 } as const satisfies Record<string, UfcSubjectSeed>;
 
 export const Tracking = {
