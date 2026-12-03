@@ -34,6 +34,11 @@ window need no football-specific service or migration. Generated headline assets
 are checked for all sports subjects. See the [football catalog](./catalogs/college-football.md)
 for membership differences, provenance, time checks, release ordering, and refresh limitations.
 
+The `cdl` league uses one membership group and the existing sports-team and
+two-participant event schemas. The catalog follows the official schedule and
+uses the league's match IDs to derive stable event IDs. CDL matchups display
+`vs` for either side. See [Kickoff Classic coverage and refresh instructions](./catalogs/cdl-kickoff.md).
+
 SQL migration `0006_subject_league_membership.sql` adds nested membership to existing subjects before new workers activate, including a hand-authored conference backfill for all 124 professional team IDs. It retains legacy fields so old workers can read rows during deployment, and fails atomically for invalid/unmapped membership. Public schemas and writes remain nested-only; no application compatibility decoder is needed. The first release keeps `CatalogSeedVersion` at `2026-10-14.1`. After that deploy and retirement of old workers, migration `0007_remove_legacy_subject_membership.sql` removes the flat subject fields, including on noncatalog rows; catalog revision `2026-10-15.1` triggers the NCAA catalog refresh. Event `leagueId` fields are unchanged. Follow the [two-stage rollout](./runbooks/subject-league-rollout.md); do not combine or force the second-stage cleanup/seed into the first deployment.
 
 ## Runtime and infrastructure

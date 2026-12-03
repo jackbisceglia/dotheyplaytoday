@@ -291,7 +291,7 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
 
               return {
                 leading: leading.details.title,
-                separator,
+                separator: game.details.leagueId === "cdl" ? "vs." : separator,
                 trailing: trailing.details.title,
                 detail: formatStartTime(game.startsAt, timezone),
               } satisfies EmailMatchup;

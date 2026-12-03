@@ -87,6 +87,7 @@ describe("Subject model", () => {
       "nfl",
       "mlb",
       "nhl",
+      "cdl",
       "ncaam",
       "ncaaf",
     ]);

@@ -62,6 +62,17 @@ export const collegeFootball = team(
   315,
 );
 
+const houston = team("Empire", { id: "cdl", conferenceId: "league" }, 316);
+export const empire = {
+  ...houston,
+  details: {
+    ...houston.details,
+    display: "Houston Empire",
+    location: "Houston",
+    abbreviation: "HOU",
+  },
+};
+
 export const makeGame = (
   subject: ReturnType<typeof team>,
   opponent: string,
@@ -129,3 +140,9 @@ export const digest = WeeklyDigest.make({
     { subject: rangers, events: [] },
   ],
 });
+
+// Fictional same-day rematch across two bracket rounds.
+export const cdlRematch = [
+  makeGame(empire, "Miami Heretics", "2026-12-04T19:00:00Z", 760, false),
+  makeGame(empire, "Miami Heretics", "2026-12-05T00:30:00Z", 761),
+] as const;

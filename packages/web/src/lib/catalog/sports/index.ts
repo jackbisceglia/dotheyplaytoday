@@ -21,6 +21,7 @@ export const leagues = [
   { id: "nhl", label: "NHL" },
   { id: "ncaam", label: "NCAAM" },
   { id: "ncaaf", label: "NCAAF" },
+  { id: "cdl", label: "CDL" },
 ] as const satisfies readonly League[];
 
 export const getSportsLogo = (details: SportTeamSubject) =>
@@ -31,6 +32,7 @@ export const getSportsLogo = (details: SportTeamSubject) =>
     Match.when("nhl", () => getNhlLogo(details.abbreviation)),
     Match.when("ncaaf", () => getNcaafLogo(details.abbreviation)),
     Match.when("ncaam", () => getNcaamLogo(details.abbreviation)),
+    Match.when("cdl", () => "🎮"),
     Match.exhaustive,
   );
 

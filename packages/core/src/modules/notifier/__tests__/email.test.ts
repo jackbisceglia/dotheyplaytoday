@@ -1,3 +1,4 @@
+import { cdlRematch, empire } from "../../weekly-digest/__tests__/fixtures.js";
 import { describe, expect, it } from "@effect/vitest";
 import { Cause, ConfigProvider, DateTime, Effect, Exit, Layer } from "effect";
 import type { CreateEmailOptions, CreateEmailResponse } from "resend";
@@ -302,6 +303,21 @@ describe("email rendering", () => {
         }
         expect(resendMock.send).not.toHaveBeenCalled();
       }),
+  );
+
+  it.effect("renders both CDL rounds in one daily email", () =>
+    Effect.gen(function* () {
+      yield* send({ ...notification, subject: empire, events: cdlRematch });
+
+      expect(resendMock.send).toHaveBeenCalledOnce();
+      const payload = lastPayload();
+      expect(payload.text).toContain(
+        "2:00 PM EST - Houston Empire vs. Miami Heretics",
+      );
+      expect(payload.text).toContain(
+        "7:30 PM EST - Houston Empire vs. Miami Heretics",
+      );
+    }),
   );
 
   it.effect(

@@ -5,7 +5,9 @@ import { EventWithParticipants } from "@dtpt/core/modules/events/joined";
 import { SubscriptionWithSubject } from "@dtpt/core/modules/subscriptions/schema";
 
 import {
+  cdlRematch,
   collegeFootball,
+  empire,
   makeGame,
 } from "@dtpt/core/modules/weekly-digest/__tests__/fixtures";
 
@@ -91,6 +93,29 @@ const rows = (
   );
 
 describe("dashboard schedule", () => {
+  it("deduplicates shared CDL matches by event ID and keeps same-day rematches", () => {
+    const miami = {
+      ...knicks,
+      details: {
+        ...empire.details,
+        display: "Miami Heretics",
+        name: "Heretics",
+      },
+    };
+    const result = scheduleRows(
+      [
+        subscription(empire, cdlRematch),
+        subscription(miami, [...cdlRematch].reverse()),
+      ],
+      timezone,
+      [empire, miami],
+      DateTime.makeUnsafe("2026-12-04T12:00:00Z"),
+    );
+    expect(result).toHaveLength(2);
+    expect(result[0]).toMatchObject({ matchup: "vs", time: "2:00 PM" });
+    expect(result[1]).toMatchObject({ matchup: "vs", time: "7:30 PM" });
+  });
+
   it("uses the sports schedule path and local date for college football", () => {
     const event = makeGame(
       collegeFootball,

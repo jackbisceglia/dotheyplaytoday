@@ -55,7 +55,8 @@ const matchup = Effect.fn("SportsSchedule.matchup")(function* (
     });
   }
 
-  const separator = side.separator === "@" ? "@" : "vs";
+  const separator =
+    side.separator === "@" && event.details.leagueId !== "cdl" ? "@" : "vs";
 
   return `${side.leading.details.title} ${separator} ${side.trailing.details.title}`;
 });

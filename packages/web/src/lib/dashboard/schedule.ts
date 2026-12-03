@@ -340,7 +340,10 @@ export function scheduleRows(
                     : participantName(leading.title),
                 opponent: opponent ? participantName(opponent.title) : "",
                 opponentTeam,
-                matchup: leading?.role === "away" ? "at" : "vs",
+                matchup:
+                  leading?.role === "away" && game.details.leagueId !== "cdl"
+                    ? "at"
+                    : "vs",
               },
             ];
           },

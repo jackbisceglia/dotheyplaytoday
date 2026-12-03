@@ -249,3 +249,7 @@ The November 17 catalog contains 745 confirmed-time games, not a live schedule;
 and provisional Pac-12 final-week matchups require confirmed pairings and starts
 before inclusion.
 See [scope, sources, identity mapping, and refresh limitations](./catalogs/college-football.md).
+
+## Call of Duty League
+
+The CDL teams use the standard team picker, dashboard schedule, daily alerts, and weekly digest. See [Kickoff Classic coverage](catalogs/cdl-kickoff.md).

@@ -22,6 +22,7 @@ const mlb = createLeague({
   id: "mlb",
   conferences: ["al", "nl"],
 });
+const cdl = createLeague({ id: "cdl", conferences: ["league"] });
 const nhl = createLeague({
   id: "nhl",
   conferences: ["east", "west"],
@@ -77,6 +78,7 @@ export const SportLeague = Schema.Union([
   createLeagueSchema(nfl),
   createLeagueSchema(mlb),
   createLeagueSchema(nhl),
+  createLeagueSchema(cdl),
   Schema.Struct({
     ...createLeagueSchema(ncaam).fields,
     apRank: ApRank.pipe(
