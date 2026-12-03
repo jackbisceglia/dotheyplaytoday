@@ -94,7 +94,7 @@ export const makeGame = (
     details: {
       ...base.details,
       leagueId: subject.details.league.id,
-      ...exactOptional(eventName, (eventName) => ({ eventName })),
+      ...exactOptional(eventName, (event) => ({ event })),
     },
     participants: base.participants.map((participant) => ({
       ...participant,

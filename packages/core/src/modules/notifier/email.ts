@@ -299,7 +299,7 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
                 ),
                 trailing: trailing.details.title,
                 detail: formatStartTime(game.startsAt, timezone),
-                ...exactOptional(game.details.eventName, (eventName) => ({
+                ...exactOptional(game.details.event, (eventName) => ({
                   eventName,
                 })),
               } satisfies EmailMatchup;

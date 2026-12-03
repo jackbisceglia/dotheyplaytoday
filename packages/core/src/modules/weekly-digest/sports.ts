@@ -117,7 +117,7 @@ export const sportsSchedule = Effect.fn("SportsSchedule.present")(function* (
           day: "numeric",
         }),
         label: yield* matchup(subject.id, team, game),
-        ...exactOptional(game.details.eventName, (eventName) => ({
+        ...exactOptional(game.details.event, (eventName) => ({
           eventName,
         })),
         time: DateTime.format(start, {

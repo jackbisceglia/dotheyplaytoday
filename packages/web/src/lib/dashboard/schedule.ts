@@ -334,7 +334,7 @@ export function scheduleRows(
               {
                 ...common,
                 _tag: "sports_game",
-                label: game.details.eventName,
+                label: game.details.event,
                 title:
                   own || !leading
                     ? subject.details.name
