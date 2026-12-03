@@ -5,7 +5,9 @@ import { EventWithParticipants } from "@dtpt/core/modules/events/joined";
 import { SubscriptionWithSubject } from "@dtpt/core/modules/subscriptions/schema";
 
 import {
+  cdlRematch,
   collegeFootball,
+  empire,
   makeGame,
 } from "@dtpt/core/modules/weekly-digest/__tests__/fixtures";
 
@@ -91,6 +93,33 @@ const rows = (
   );
 
 describe("dashboard schedule", () => {
+  it("deduplicates shared CDL matches by event ID and keeps same-day rematches", () => {
+    const miami = {
+      ...knicks,
+      details: {
+        ...empire.details,
+        display: "Miami Heretics",
+        name: "Heretics",
+      },
+    };
+    const result = scheduleRows(
+      [
+        subscription(empire, cdlRematch),
+        subscription(miami, [...cdlRematch].reverse()),
+      ],
+      timezone,
+      [empire, miami],
+      DateTime.makeUnsafe("2026-12-04T12:00:00Z"),
+    );
+    expect(result).toHaveLength(2);
+    expect(result[0]).toMatchObject({
+      matchup: "vs",
+      time: "2:00 PM",
+      label: "CDL Kickoff Minor",
+    });
+    expect(result[1]).toMatchObject({ matchup: "vs", time: "7:30 PM" });
+  });
+
   it("uses the sports schedule path and local date for college football", () => {
     const event = makeGame(
       collegeFootball,
@@ -110,7 +139,7 @@ describe("dashboard schedule", () => {
       _tag: "sports_game",
       title: "Football",
       opponent: "Test Opponent",
-      matchup: "at",
+      matchup: "@",
       day: { date: "2026-11-14", name: "Today" },
       time: "7:30 PM",
       subjects: [collegeFootball],
@@ -217,14 +246,14 @@ describe("dashboard schedule", () => {
       {
         subjects: [renamed],
         title: "Knicks",
-        matchup: "at",
+        matchup: "@",
         opponent: "Celtics",
       },
     ]);
     expect(rows(schedule, [])).toMatchObject([
       {
         title: "New York Knicks",
-        matchup: "at",
+        matchup: "@",
         opponent: "Boston Celtics",
       },
     ]);
@@ -254,7 +283,7 @@ describe("dashboard schedule", () => {
       rows([subscription(celtics, [todayGame, tomorrowGame])]),
     ).toHaveLength(2);
     expect(rows([subscription(knicks, [todayGame])])).toMatchObject([
-      { subjects: [knicks], matchup: "at", opponent: "Celtics" },
+      { subjects: [knicks], matchup: "@", opponent: "Celtics" },
     ]);
   });
 

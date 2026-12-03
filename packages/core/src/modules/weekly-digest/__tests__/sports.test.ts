@@ -3,11 +3,33 @@ import { DateTime, Effect } from "effect";
 
 import { fighter, ufcCard } from "../../notifier/__tests__/fixtures.js";
 import { sportsSchedule, SportsScheduleRenderError } from "../sports.js";
-import { mets, makeGame } from "./fixtures.js";
+import { cdlRematch, empire, mets, makeGame } from "./fixtures.js";
 
 const timezone = DateTime.zoneMakeNamedUnsafe("America/New_York");
 
 describe("sports schedule presentation", () => {
+  it.effect("keeps both rounds of a CDL rematch on the same local day", () =>
+    Effect.gen(function* () {
+      const result = yield* sportsSchedule(
+        { subject: empire, events: [...cdlRematch].reverse() },
+        timezone,
+      );
+      expect(result.rows).toEqual([
+        {
+          date: "Fri, Dec 4",
+          label: "Houston Empire vs Miami Heretics",
+          time: "2:00 PM",
+          eventName: "CDL Kickoff Minor",
+        },
+        {
+          date: "Fri, Dec 4",
+          label: "Houston Empire vs Miami Heretics",
+          time: "7:30 PM",
+        },
+      ]);
+    }),
+  );
+
   it.effect(
     "adapts domain games into ordered display rows without email configuration",
     () =>

@@ -26,6 +26,7 @@ export const EmailMatchup = Schema.Struct({
   separator: Schema.String,
   trailing: Schema.String,
   detail: Schema.String,
+  eventName: Schema.optionalKey(Schema.NonEmptyString),
 });
 
 export const Text = Schema.TaggedStruct("text", { value: Schema.String });
@@ -65,6 +66,7 @@ export const ScheduleSection = Schema.TaggedStruct("schedule_section", {
       date: Schema.String,
       label: Schema.String,
       time: Schema.String,
+      eventName: Schema.optionalKey(Schema.NonEmptyString),
     }),
   ),
 });
@@ -122,8 +124,15 @@ const escapeHtml = (value: string) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 
+const eventNameText = (eventName: string | undefined) =>
+  eventName === undefined ? "" : ` (${eventName})`;
+
+const eventDetailHtml = (detail: string, eventName: string | undefined) =>
+  escapeHtml(detail) +
+  (eventName === undefined ? "" : `, ${escapeHtml(eventName)}`);
+
 const matchupText = (matchup: EmailMatchup) =>
-  `${matchup.detail} - ${matchup.leading} ${matchup.separator} ${matchup.trailing}`;
+  `${matchup.detail} - ${matchup.leading} ${matchup.separator} ${matchup.trailing}${eventNameText(matchup.eventName)}`;
 
 const blockPreview = (block: Block): string => {
   switch (block._tag) {
@@ -177,7 +186,7 @@ const blockText = (block: Block): readonly string[] => {
           ? [block.emptyText]
           : block.rows.flatMap((row) => [
               `- ${row.label}`,
-              `  ${row.date}, ${row.time}`,
+              `  ${row.date}, ${row.time}${eventNameText(row.eventName)}`,
             ])),
       ];
     case "code":
@@ -290,7 +299,10 @@ const blockHtml = (block: Block): string => {
     case "matchups":
       return ruled(
         block.items.map((matchup) =>
-          element.matchup(pairingHtml(matchup), escapeHtml(matchup.detail)),
+          element.matchup(
+            pairingHtml(matchup),
+            eventDetailHtml(matchup.detail, matchup.eventName),
+          ),
         ),
       );
     case "event":
@@ -331,7 +343,7 @@ ${
         block.rows.map((row) =>
           element.bullet(
             escapeHtml(row.label),
-            escapeHtml(`${row.date}, ${row.time}`),
+            eventDetailHtml(`${row.date}, ${row.time}`, row.eventName),
           ),
         ),
         12,

@@ -1,7 +1,11 @@
 import { DateTime, Effect, Predicate, Schema } from "effect";
 
+import { exactOptional } from "../../lib/utils.js";
 import { EventId } from "../events/schema.js";
-import { sportsSubjectSide } from "../events/variants/sport.js";
+import {
+  getSeparatorByLeague,
+  sportsSubjectSide,
+} from "../events/variants/sport.js";
 import {
   isEventWithParticipants,
   type NarrowedEventWithParticipants,
@@ -55,7 +59,10 @@ const matchup = Effect.fn("SportsSchedule.matchup")(function* (
     });
   }
 
-  const separator = side.separator === "@" ? "@" : "vs";
+  const separator = getSeparatorByLeague(
+    event.details.leagueId,
+    side.leading.details.role,
+  );
 
   return `${side.leading.details.title} ${separator} ${side.trailing.details.title}`;
 });
@@ -110,6 +117,9 @@ export const sportsSchedule = Effect.fn("SportsSchedule.present")(function* (
           day: "numeric",
         }),
         label: yield* matchup(subject.id, team, game),
+        ...exactOptional(game.details.event, (eventName) => ({
+          eventName,
+        })),
         time: DateTime.format(start, {
           locale: "en-US",
           hour: "numeric",

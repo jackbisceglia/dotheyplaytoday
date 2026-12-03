@@ -1,3 +1,4 @@
+import { cdlCollection } from "../sports/cdl/index.js";
 import { nbaCollection } from "../sports/nba/index.js";
 import { nflCollection } from "../sports/nfl/index.js";
 import { mlbCollection } from "../sports/mlb/index.js";
@@ -15,4 +16,5 @@ export const SeedCollections = [
   ufcCollection,
   ncaamCollection,
   ncaafCollection,
+  cdlCollection,
 ] as const;

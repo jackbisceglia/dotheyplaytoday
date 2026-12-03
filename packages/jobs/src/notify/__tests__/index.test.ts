@@ -1,3 +1,7 @@
+import {
+  cdlRematch,
+  empire,
+} from "@dtpt/core/modules/weekly-digest/__tests__/fixtures";
 import { describe, expect, it } from "@effect/vitest";
 import {
   DatabaseReadError,
@@ -219,6 +223,34 @@ const makeHarness = (opts: HarnessOptions) => {
 };
 
 describe("notify orchestration", () => {
+  it.effect(
+    "sends both same-day CDL matches once for a team subscription",
+    () => {
+      const base = makeRecipient();
+      const recipient = {
+        ...base,
+        subscription: {
+          ...base.subscription,
+          subject: empire,
+          subjectId: empire.id,
+        },
+      };
+      const harness = makeHarness({
+        recipients: [recipient],
+        eventsBySubject: new Map([[empire.id, cdlRematch]]),
+      });
+
+      return Effect.gen(function* () {
+        yield* notify({ now: utc("2026-12-04T14:00:00Z") }).pipe(
+          Effect.provide(harness.layer),
+        );
+        expect(harness.deliveries).toHaveLength(1);
+        expect(harness.deliveries[0]?.events).toEqual(cdlRematch);
+        expect(harness.markSentCalls).toHaveLength(1);
+      });
+    },
+  );
+
   it.effect("sends one due notification and marks sent on success", () => {
     const recipient = makeRecipient();
     const event = makeEvent();

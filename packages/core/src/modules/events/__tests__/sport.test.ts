@@ -18,10 +18,9 @@ describe("sports subject side", () => {
     expect(homeSide).toEqual({
       leading: home,
       trailing: away,
-      separator: "vs.",
     });
     expect(homeSide?.leading).toBe(home);
-    expect(awaySide).toEqual({ leading: away, trailing: home, separator: "@" });
+    expect(awaySide).toEqual({ leading: away, trailing: home });
     expect(awaySide?.leading).toBe(away);
   });
 

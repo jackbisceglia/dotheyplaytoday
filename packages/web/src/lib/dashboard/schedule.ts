@@ -1,3 +1,4 @@
+import { getSeparatorByLeague } from "@dtpt/core/modules/events/variants/sport";
 import type { EventsResponse } from "@dtpt/core/contracts/events";
 import {
   isEventWithParticipants,
@@ -29,7 +30,7 @@ export type ScheduleRow = {
       readonly _tag: "sports_game";
       readonly opponent: string;
       readonly opponentTeam: SportsSubject | undefined;
-      readonly matchup: "at" | "vs";
+      readonly matchup: ReturnType<typeof getSeparatorByLeague>;
     }
   | {
       readonly _tag: "mma_card";
@@ -333,14 +334,17 @@ export function scheduleRows(
               {
                 ...common,
                 _tag: "sports_game",
-                label: undefined,
+                label: game.details.event,
                 title:
                   own || !leading
                     ? subject.details.name
                     : participantName(leading.title),
                 opponent: opponent ? participantName(opponent.title) : "",
                 opponentTeam,
-                matchup: leading?.role === "away" ? "at" : "vs",
+                matchup: getSeparatorByLeague(
+                  game.details.leagueId,
+                  leading?.role,
+                ),
               },
             ];
           },

@@ -10,6 +10,7 @@ import {
 } from "effect";
 
 import { WebUrl } from "../../lib/config/web.js";
+import { exactOptional } from "../../lib/utils.js";
 import { buildUnsubscribeUrl } from "../../lib/unsubscribe.js";
 import { EmailLayerResend } from "../email/resend.js";
 import { Email, type EmailDelivery } from "../email/service.js";
@@ -25,7 +26,10 @@ import {
 } from "../email/render.js";
 import { type MmaFight, mmaFights } from "../mma/fights.js";
 import { EventId } from "../events/schema.js";
-import { sportsSubjectSide } from "../events/variants/sport.js";
+import {
+  getSeparatorByLeague,
+  sportsSubjectSide,
+} from "../events/variants/sport.js";
 import {
   isEventWithParticipants,
   type NarrowedEventWithParticipants,
@@ -103,7 +107,6 @@ const requireSportsParticipantsRoles = Effect.fn(
 type SubjectSide = {
   readonly leading: SportsGameParticipant;
   readonly trailing: SportsGameParticipant;
-  readonly separator: "@" | "vs.";
 };
 
 /**
@@ -145,17 +148,16 @@ const orderBySubject = (
   subjectDisplay: string,
 ): SubjectSide => {
   if (sharedParticipantTitle === home.details.title) {
-    return { leading: home, trailing: away, separator: "vs." };
+    return { leading: home, trailing: away };
   }
   if (sharedParticipantTitle === away.details.title) {
-    return { leading: away, trailing: home, separator: "@" };
+    return { leading: away, trailing: home };
   }
 
   return (
     sportsSubjectSide(home, away, subjectDisplay) ?? {
       leading: away,
       trailing: home,
-      separator: "@",
     }
   );
 };
@@ -282,7 +284,7 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
               const { home, away } =
                 yield* requireSportsParticipantsRoles(game);
 
-              const { leading, trailing, separator } = orderBySubject(
+              const { leading, trailing } = orderBySubject(
                 home,
                 away,
                 sharedParticipantTitle,
@@ -291,9 +293,15 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
 
               return {
                 leading: leading.details.title,
-                separator,
+                separator: getSeparatorByLeague(
+                  game.details.leagueId,
+                  leading.details.role,
+                ),
                 trailing: trailing.details.title,
                 detail: formatStartTime(game.startsAt, timezone),
+                ...exactOptional(game.details.event, (eventName) => ({
+                  eventName,
+                })),
               } satisfies EmailMatchup;
             }),
           );

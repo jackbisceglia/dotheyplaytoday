@@ -58,6 +58,8 @@ const ncaaf = createLeague({
   ],
 });
 
+const cdl = { id: "cdl" } as const;
+
 // The latest AP Top 25 position; null when the team is unranked.
 const ApRank = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 25 }));
 
@@ -77,6 +79,7 @@ export const SportLeague = Schema.Union([
   createLeagueSchema(nfl),
   createLeagueSchema(mlb),
   createLeagueSchema(nhl),
+  Schema.Struct({ id: Schema.Literal(cdl.id) }),
   Schema.Struct({
     ...createLeagueSchema(ncaam).fields,
     apRank: ApRank.pipe(

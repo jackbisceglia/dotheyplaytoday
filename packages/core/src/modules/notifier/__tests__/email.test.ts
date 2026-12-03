@@ -1,3 +1,4 @@
+import { cdlRematch, empire } from "../../weekly-digest/__tests__/fixtures.js";
 import { describe, expect, it } from "@effect/vitest";
 import { Cause, ConfigProvider, DateTime, Effect, Exit, Layer } from "effect";
 import type { CreateEmailOptions, CreateEmailResponse } from "resend";
@@ -304,6 +305,22 @@ describe("email rendering", () => {
       }),
   );
 
+  it.effect("renders both CDL rounds in one daily email", () =>
+    Effect.gen(function* () {
+      yield* send({ ...notification, subject: empire, events: cdlRematch });
+
+      expect(resendMock.send).toHaveBeenCalledOnce();
+      const payload = lastPayload();
+      expect(payload.text).toContain(
+        "2:00 PM EST - Houston Empire vs Miami Heretics (CDL Kickoff Minor)",
+      );
+      expect(payload.html).toContain("2:00 PM EST, CDL Kickoff Minor");
+      expect(payload.text).toContain(
+        "7:30 PM EST - Houston Empire vs Miami Heretics",
+      );
+    }),
+  );
+
   it.effect(
     "renders subject-scoped email content with event-centric sections",
     () =>
@@ -318,7 +335,7 @@ describe("email rendering", () => {
         expect(payload.subject).toBe("Celtics play today");
         // Start time leads: the subject line already names the team.
         expect(payload.text).toContain(
-          "4:00 PM EDT - Boston Celtics vs. New York Knicks",
+          "4:00 PM EDT - Boston Celtics vs New York Knicks",
         );
         expect(payload.text).toContain(
           "8:30 PM EDT - Boston Celtics @ Miami Heat",

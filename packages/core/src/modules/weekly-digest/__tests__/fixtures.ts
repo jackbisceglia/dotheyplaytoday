@@ -1,4 +1,5 @@
 import { DateTime } from "effect";
+import { exactOptional } from "../../../lib/utils.js";
 
 import { EventId } from "../../events/schema.js";
 import {
@@ -62,12 +63,24 @@ export const collegeFootball = team(
   315,
 );
 
+const houston = team("Empire", { id: "cdl" }, 316);
+export const empire = {
+  ...houston,
+  details: {
+    ...houston.details,
+    display: "Houston Empire",
+    location: "Houston",
+    abbreviation: "HOU",
+  },
+};
+
 export const makeGame = (
   subject: ReturnType<typeof team>,
   opponent: string,
   startsAt: string,
   index: number,
   home = true,
+  eventName?: string,
 ) => {
   const base = game;
   const id = EventId.make(
@@ -78,7 +91,11 @@ export const makeGame = (
     ...base,
     id,
     startsAt: DateTime.makeUnsafe(startsAt),
-    details: { ...base.details, leagueId: subject.details.league.id },
+    details: {
+      ...base.details,
+      leagueId: subject.details.league.id,
+      ...exactOptional(eventName, (event) => ({ event })),
+    },
     participants: base.participants.map((participant) => ({
       ...participant,
       eventId: id,
@@ -129,3 +146,16 @@ export const digest = WeeklyDigest.make({
     { subject: rangers, events: [] },
   ],
 });
+
+// Fictional same-day rematch across two bracket rounds.
+export const cdlRematch = [
+  makeGame(
+    empire,
+    "Miami Heretics",
+    "2026-12-04T19:00:00Z",
+    760,
+    false,
+    "CDL Kickoff Minor",
+  ),
+  makeGame(empire, "Miami Heretics", "2026-12-05T00:30:00Z", 761),
+] as const;
