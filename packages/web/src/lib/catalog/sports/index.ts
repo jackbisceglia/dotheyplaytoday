@@ -2,6 +2,7 @@ import type { Subject } from "@dtpt/core/modules/subjects/schema";
 import type { SportTeamSubject } from "@dtpt/core/modules/subjects/variants/sport.schema";
 import { Match, Predicate } from "effect";
 
+import { getCdlLogo } from "./cdl.js";
 import { getMlbLogo } from "./mlb.js";
 import { getNbaLogo } from "./nba.js";
 import { getNcaafLogo } from "./ncaaf.js";
@@ -21,7 +22,6 @@ export const leagues = [
   { id: "nhl", label: "NHL" },
   { id: "ncaam", label: "NCAAM" },
   { id: "ncaaf", label: "NCAAF" },
-  { id: "cdl", label: "CDL" },
 ] as const satisfies readonly League[];
 
 export const getSportsLogo = (details: SportTeamSubject) =>
@@ -32,7 +32,7 @@ export const getSportsLogo = (details: SportTeamSubject) =>
     Match.when("nhl", () => getNhlLogo(details.abbreviation)),
     Match.when("ncaaf", () => getNcaafLogo(details.abbreviation)),
     Match.when("ncaam", () => getNcaamLogo(details.abbreviation)),
-    Match.when("cdl", () => "🎮"),
+    Match.when("cdl", () => getCdlLogo(details.abbreviation)),
     Match.exhaustive,
   );
 

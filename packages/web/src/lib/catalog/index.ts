@@ -3,7 +3,11 @@ import { Match } from "effect";
 
 import { getSportsLogo, leagues as sportsLeagues } from "./sports/index.js";
 
-export const leagues = [...sportsLeagues, { id: "ufc", label: "UFC" }] as const;
+export const leagues = [
+  ...sportsLeagues,
+  { id: "ufc", label: "UFC" },
+  { id: "cdl", label: "CDL" },
+] as const;
 
 export const getSubjectLogo = (details: SubjectDetails) =>
   Match.value(details).pipe(
