@@ -30,6 +30,11 @@ and official sources for sport-specific differences:
 
 ## Schedule snapshot and refresh
 
+The [December 3 maintenance ledger](./college-football-2026-12-03.md) adds the
+confirmed Miami (OH)–Delaware Puerto Rico Bowl on December 22 at 1:30 p.m. EST.
+There are now 768 games and 112 supported teams; Delaware remains an opponent
+only. The nine previously stored future games are unchanged.
+
 The [December 2 maintenance ledger](./college-football-2026-12-02.md) corrects
 the Big Ten championship designation to UCLA at Indiana, preserving the kickoff
 and both feeds. There remain 767 games; bowl/CFP matchups are still incomplete.

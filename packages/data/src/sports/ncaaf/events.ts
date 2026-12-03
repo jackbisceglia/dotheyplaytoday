@@ -9,7 +9,7 @@ type NcaafScheduleEntry = readonly [
 ];
 
 // NCAA FBS football 2026 schedule snapshot from ESPN team feeds.
-// Refreshed 2026-12-02; only confirmed starts. See docs/catalogs/college-football.md.
+// Refreshed 2026-12-03; only confirmed starts. See docs/catalogs/college-football.md.
 // prettier-ignore
 const Schedule: readonly NcaafScheduleEntry[] = [
   ["401856766", "2026-08-29T16:00:00Z", "TCU Horned Frogs", "North Carolina Tar Heels"],
@@ -779,6 +779,7 @@ const Schedule: readonly NcaafScheduleEntry[] = [
   ["401869532", "2026-12-06T01:00:00Z", "UTSA Roadrunners", "North Texas Mean Green"],
   ["401869534", "2026-12-06T01:00:00Z", "Indiana Hoosiers", "UCLA Bruins"],
   ["401862844", "2026-12-12T20:00:00Z", "Army Black Knights", "Navy Midshipmen"],
+  ["401874409", "2026-12-22T18:30:00Z", "Miami (OH) RedHawks", "Delaware Blue Hens"],
 ];
 
 export const events: readonly NcaafSportEventSeed[] = Schedule.map(
