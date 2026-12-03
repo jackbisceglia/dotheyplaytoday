@@ -1,5 +1,6 @@
 import { DateTime, Effect, Predicate, Schema } from "effect";
 
+import { exactOptional } from "../../lib/utils.js";
 import { EventId } from "../events/schema.js";
 import {
   getSeparatorByLeague,
@@ -116,6 +117,9 @@ export const sportsSchedule = Effect.fn("SportsSchedule.present")(function* (
           day: "numeric",
         }),
         label: yield* matchup(subject.id, team, game),
+        ...exactOptional(game.details.eventName, (eventName) => ({
+          eventName,
+        })),
         time: DateTime.format(start, {
           locale: "en-US",
           hour: "numeric",

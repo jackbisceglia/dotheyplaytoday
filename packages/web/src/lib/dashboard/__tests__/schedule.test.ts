@@ -112,7 +112,11 @@ describe("dashboard schedule", () => {
       DateTime.makeUnsafe("2026-12-04T12:00:00Z"),
     );
     expect(result).toHaveLength(2);
-    expect(result[0]).toMatchObject({ matchup: "vs", time: "2:00 PM" });
+    expect(result[0]).toMatchObject({
+      matchup: "vs",
+      time: "2:00 PM",
+      label: "2026-27 CDL Kickoff",
+    });
     expect(result[1]).toMatchObject({ matchup: "vs", time: "7:30 PM" });
   });
 

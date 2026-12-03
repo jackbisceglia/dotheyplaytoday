@@ -10,6 +10,7 @@ import {
 } from "effect";
 
 import { WebUrl } from "../../lib/config/web.js";
+import { exactOptional } from "../../lib/utils.js";
 import { buildUnsubscribeUrl } from "../../lib/unsubscribe.js";
 import { EmailLayerResend } from "../email/resend.js";
 import { Email, type EmailDelivery } from "../email/service.js";
@@ -298,6 +299,9 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
                 ),
                 trailing: trailing.details.title,
                 detail: formatStartTime(game.startsAt, timezone),
+                ...exactOptional(game.details.eventName, (eventName) => ({
+                  eventName,
+                })),
               } satisfies EmailMatchup;
             }),
           );
