@@ -129,7 +129,7 @@ const eventNameText = (eventName: string | undefined) =>
 
 const eventDetailHtml = (detail: string, eventName: string | undefined) =>
   escapeHtml(detail) +
-  (eventName === undefined ? "" : `&nbsp;· ${escapeHtml(eventName)}`);
+  (eventName === undefined ? "" : `, ${escapeHtml(eventName)}`);
 
 const matchupText = (matchup: EmailMatchup) =>
   `${matchup.detail} - ${matchup.leading} ${matchup.separator} ${matchup.trailing}${eventNameText(matchup.eventName)}`;
