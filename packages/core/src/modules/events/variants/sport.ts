@@ -26,7 +26,7 @@ export const sportsSubjectSide = <
     : { leading: away, trailing: home };
 };
 
-export const sportsMatchupSeparator = (
+export const getSeparatorByLeague = (
   leagueId: SportLeagueId,
   leadingRole: SportParticipant["role"] | undefined,
 ) => (leadingRole === "away" && leagueId !== "cdl" ? "@" : "vs");

@@ -26,7 +26,7 @@ import {
 import { type MmaFight, mmaFights } from "../mma/fights.js";
 import { EventId } from "../events/schema.js";
 import {
-  sportsMatchupSeparator,
+  getSeparatorByLeague,
   sportsSubjectSide,
 } from "../events/variants/sport.js";
 import {
@@ -292,7 +292,7 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
 
               return {
                 leading: leading.details.title,
-                separator: sportsMatchupSeparator(
+                separator: getSeparatorByLeague(
                   game.details.leagueId,
                   leading.details.role,
                 ),

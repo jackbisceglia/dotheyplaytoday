@@ -2,7 +2,7 @@ import { DateTime, Effect, Predicate, Schema } from "effect";
 
 import { EventId } from "../events/schema.js";
 import {
-  sportsMatchupSeparator,
+  getSeparatorByLeague,
   sportsSubjectSide,
 } from "../events/variants/sport.js";
 import {
@@ -58,7 +58,7 @@ const matchup = Effect.fn("SportsSchedule.matchup")(function* (
     });
   }
 
-  const separator = sportsMatchupSeparator(
+  const separator = getSeparatorByLeague(
     event.details.leagueId,
     side.leading.details.role,
   );
