@@ -1,7 +1,10 @@
 import { DateTime, Effect, Predicate, Schema } from "effect";
 
 import { EventId } from "../events/schema.js";
-import { sportsSubjectSide } from "../events/variants/sport.js";
+import {
+  sportsMatchupSeparator,
+  sportsSubjectSide,
+} from "../events/variants/sport.js";
 import {
   isEventWithParticipants,
   type NarrowedEventWithParticipants,
@@ -55,8 +58,10 @@ const matchup = Effect.fn("SportsSchedule.matchup")(function* (
     });
   }
 
-  const separator =
-    side.separator === "@" && event.details.leagueId !== "cdl" ? "@" : "vs";
+  const separator = sportsMatchupSeparator(
+    event.details.leagueId,
+    side.leading.details.role,
+  );
 
   return `${side.leading.details.title} ${separator} ${side.trailing.details.title}`;
 });

@@ -62,7 +62,7 @@ export const collegeFootball = team(
   315,
 );
 
-const houston = team("Empire", { id: "cdl", conferenceId: "league" }, 316);
+const houston = team("Empire", { id: "cdl" }, 316);
 export const empire = {
   ...houston,
   details: {

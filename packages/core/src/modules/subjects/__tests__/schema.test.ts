@@ -150,7 +150,7 @@ describe("Subject model", () => {
     };
 
     const decoded = decode(SportTeamSubject)(withConference);
-    expect(decoded.league.conferenceId).toBe("east");
+    expect(decoded.league).toEqual(withConference.league);
     expect(() => encode(SportTeamSubject)(decoded)).not.toThrow();
   });
 
@@ -202,8 +202,12 @@ describe("Subject model", () => {
   it("accepts each league's schema-defined conferences without duplicate IDs", () => {
     expect(SportLeague.discriminants).toEqual(SportLeagueId.literals);
     for (const leagueId of SportLeague.discriminants) {
-      const conferences =
-        SportLeague.cases[leagueId].fields.conferenceId.literals;
+      const { fields } = SportLeague.cases[leagueId];
+      if (!("conferenceId" in fields)) {
+        expect(decode(SportLeague)({ id: leagueId })).toEqual({ id: leagueId });
+        continue;
+      }
+      const conferences = fields.conferenceId.literals;
       expect(new Set(conferences).size).toBe(conferences.length);
       for (const conferenceId of conferences) {
         expect(() =>
@@ -253,7 +257,7 @@ describe("Subject model", () => {
     expectTypeOf<NhlSubject["conferenceId"]>().toEqualTypeOf<"east" | "west">();
     expectTypeOf<NflSubject["conferenceId"]>().toEqualTypeOf<"afc" | "nfc">();
     expectTypeOf<string>().not.toExtend<
-      SportTeamSubject["league"]["conferenceId"]
+      Exclude<SportLeague, { id: "cdl" }>["conferenceId"]
     >();
     expectTypeOf<MlbSubject["conferenceId"]>().toEqualTypeOf<"al" | "nl">();
     expectTypeOf<NcaamSubject["conferenceId"]>().toEqualTypeOf<

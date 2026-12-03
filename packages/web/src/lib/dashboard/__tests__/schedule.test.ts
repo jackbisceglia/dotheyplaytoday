@@ -135,7 +135,7 @@ describe("dashboard schedule", () => {
       _tag: "sports_game",
       title: "Football",
       opponent: "Test Opponent",
-      matchup: "at",
+      matchup: "@",
       day: { date: "2026-11-14", name: "Today" },
       time: "7:30 PM",
       subjects: [collegeFootball],
@@ -242,14 +242,14 @@ describe("dashboard schedule", () => {
       {
         subjects: [renamed],
         title: "Knicks",
-        matchup: "at",
+        matchup: "@",
         opponent: "Celtics",
       },
     ]);
     expect(rows(schedule, [])).toMatchObject([
       {
         title: "New York Knicks",
-        matchup: "at",
+        matchup: "@",
         opponent: "Boston Celtics",
       },
     ]);
@@ -279,7 +279,7 @@ describe("dashboard schedule", () => {
       rows([subscription(celtics, [todayGame, tomorrowGame])]),
     ).toHaveLength(2);
     expect(rows([subscription(knicks, [todayGame])])).toMatchObject([
-      { subjects: [knicks], matchup: "at", opponent: "Celtics" },
+      { subjects: [knicks], matchup: "@", opponent: "Celtics" },
     ]);
   });
 

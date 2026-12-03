@@ -312,10 +312,10 @@ describe("email rendering", () => {
       expect(resendMock.send).toHaveBeenCalledOnce();
       const payload = lastPayload();
       expect(payload.text).toContain(
-        "2:00 PM EST - Houston Empire vs. Miami Heretics",
+        "2:00 PM EST - Houston Empire vs Miami Heretics",
       );
       expect(payload.text).toContain(
-        "7:30 PM EST - Houston Empire vs. Miami Heretics",
+        "7:30 PM EST - Houston Empire vs Miami Heretics",
       );
     }),
   );
@@ -334,7 +334,7 @@ describe("email rendering", () => {
         expect(payload.subject).toBe("Celtics play today");
         // Start time leads: the subject line already names the team.
         expect(payload.text).toContain(
-          "4:00 PM EDT - Boston Celtics vs. New York Knicks",
+          "4:00 PM EDT - Boston Celtics vs New York Knicks",
         );
         expect(payload.text).toContain(
           "8:30 PM EDT - Boston Celtics @ Miami Heat",

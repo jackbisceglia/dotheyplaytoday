@@ -18,7 +18,7 @@ reusable domain behavior.
 
 Dependencies point inward toward `core`. The API, jobs, data, and web packages do not provide domain abstractions for `core` or depend on one another for their primary behavior.
 
-Every subject exposes `details.league.id`. Sports-team details are one tagged struct with a required `league: { id, conferenceId }`. Its league field is a discriminated union keyed by `id`, so conference constraints are enforced by the schema and its inferred TypeScript type. MMA fighter and tracking subjects use `league: { id: "ufc" }` without conferences. `SubjectDetails` uses the ordinary project `TaggedUnion` helper with one sports-team member; no suspended schema, custom grouping, or mixed-subject league accessor is needed. Event details retain their existing `leagueId` fields. Generalizing MMA to CombatSports is deferred to [#185](https://github.com/jackbisceglia/dotheyplaytoday/issues/185).
+Every subject exposes `details.league.id`. Sports-team details are one tagged struct with required `league` membership. Its league field is a discriminated union keyed by `id`, so conference constraints are enforced by the schema and its inferred TypeScript type. MMA fighter and tracking subjects use `league: { id: "ufc" }` without conferences. `SubjectDetails` uses the ordinary project `TaggedUnion` helper with one sports-team member; no suspended schema, custom grouping, or mixed-subject league accessor is needed. Event details retain their existing `leagueId` fields. Generalizing MMA to CombatSports is deferred to [#185](https://github.com/jackbisceglia/dotheyplaytoday/issues/185).
 
 NCAAM and NCAAF league membership contain `apRank`, an integer from 1 to 25 or null for unranked/unavailable. Decoding a missing rank defaults to null, matching the MMA P4P rank convention. No AP poll data is populated or refreshed automatically.
 
@@ -34,10 +34,10 @@ window need no football-specific service or migration. Generated headline assets
 are checked for all sports subjects. See the [football catalog](./catalogs/college-football.md)
 for membership differences, provenance, time checks, release ordering, and refresh limitations.
 
-The `cdl` league uses one membership group and the existing sports-team and
+The `cdl` league has no conference membership and uses the existing sports-team and
 two-participant event schemas. The catalog follows the official schedule and
-uses the league's match IDs to derive stable event IDs. CDL matchups display
-`vs` for either side. See [Kickoff Classic coverage and refresh instructions](./catalogs/cdl-kickoff.md).
+uses the league's match IDs to derive stable event IDs. Sports matchup separators are shared across the dashboard and emails. CDL
+matchups display `vs` for either side. See [Kickoff Classic coverage and refresh instructions](./catalogs/cdl-kickoff.md).
 
 SQL migration `0006_subject_league_membership.sql` adds nested membership to existing subjects before new workers activate, including a hand-authored conference backfill for all 124 professional team IDs. It retains legacy fields so old workers can read rows during deployment, and fails atomically for invalid/unmapped membership. Public schemas and writes remain nested-only; no application compatibility decoder is needed. The first release keeps `CatalogSeedVersion` at `2026-10-14.1`. After that deploy and retirement of old workers, migration `0007_remove_legacy_subject_membership.sql` removes the flat subject fields, including on noncatalog rows; catalog revision `2026-10-15.1` triggers the NCAA catalog refresh. Event `leagueId` fields are unchanged. Follow the [two-stage rollout](./runbooks/subject-league-rollout.md); do not combine or force the second-stage cleanup/seed into the first deployment.
 

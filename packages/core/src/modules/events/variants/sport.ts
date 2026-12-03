@@ -1,9 +1,9 @@
+import type { SportLeagueId } from "../../subjects/variants/sport.schema.js";
 import type { SportParticipant } from "../participants/variants/sport.schema.js";
 
 type SubjectSide<Participant> = {
   readonly leading: Participant;
   readonly trailing: Participant;
-  readonly separator: "@" | "vs.";
 };
 
 const normalize = (value: string) => value.trim().toLowerCase();
@@ -22,6 +22,11 @@ export const sportsSubjectSide = <
   if (!isHome && !isAway) return undefined;
 
   return isHome
-    ? { leading: home, trailing: away, separator: "vs." }
-    : { leading: away, trailing: home, separator: "@" };
+    ? { leading: home, trailing: away }
+    : { leading: away, trailing: home };
 };
+
+export const sportsMatchupSeparator = (
+  leagueId: SportLeagueId,
+  leadingRole: SportParticipant["role"] | undefined,
+) => (leadingRole === "away" && leagueId !== "cdl" ? "@" : "vs");

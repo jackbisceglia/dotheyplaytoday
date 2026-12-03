@@ -25,7 +25,10 @@ import {
 } from "../email/render.js";
 import { type MmaFight, mmaFights } from "../mma/fights.js";
 import { EventId } from "../events/schema.js";
-import { sportsSubjectSide } from "../events/variants/sport.js";
+import {
+  sportsMatchupSeparator,
+  sportsSubjectSide,
+} from "../events/variants/sport.js";
 import {
   isEventWithParticipants,
   type NarrowedEventWithParticipants,
@@ -103,7 +106,6 @@ const requireSportsParticipantsRoles = Effect.fn(
 type SubjectSide = {
   readonly leading: SportsGameParticipant;
   readonly trailing: SportsGameParticipant;
-  readonly separator: "@" | "vs.";
 };
 
 /**
@@ -145,17 +147,16 @@ const orderBySubject = (
   subjectDisplay: string,
 ): SubjectSide => {
   if (sharedParticipantTitle === home.details.title) {
-    return { leading: home, trailing: away, separator: "vs." };
+    return { leading: home, trailing: away };
   }
   if (sharedParticipantTitle === away.details.title) {
-    return { leading: away, trailing: home, separator: "@" };
+    return { leading: away, trailing: home };
   }
 
   return (
     sportsSubjectSide(home, away, subjectDisplay) ?? {
       leading: away,
       trailing: home,
-      separator: "@",
     }
   );
 };
@@ -282,7 +283,7 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
               const { home, away } =
                 yield* requireSportsParticipantsRoles(game);
 
-              const { leading, trailing, separator } = orderBySubject(
+              const { leading, trailing } = orderBySubject(
                 home,
                 away,
                 sharedParticipantTitle,
@@ -291,7 +292,10 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
 
               return {
                 leading: leading.details.title,
-                separator: game.details.leagueId === "cdl" ? "vs." : separator,
+                separator: sportsMatchupSeparator(
+                  game.details.leagueId,
+                  leading.details.role,
+                ),
                 trailing: trailing.details.title,
                 detail: formatStartTime(game.startsAt, timezone),
               } satisfies EmailMatchup;

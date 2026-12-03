@@ -24,7 +24,7 @@ export const subjects: SportsSeedEncoded["subjects"] = Teams.map(
     _tag: "sports_team",
     details: {
       _tag: "sports_team",
-      league: { id: "cdl", conferenceId: "league" },
+      league: { id: "cdl" },
       abbreviation,
       location,
       name,

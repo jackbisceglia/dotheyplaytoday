@@ -69,6 +69,9 @@ const tracking = ufcCollection.subjects.find(
 );
 if (!team || !college || !fighter || !tracking)
   throw new Error("Missing fixtures");
+const professionalLeague = team.details.league;
+if (!("conferenceId" in professionalLeague))
+  throw new Error("Missing conference");
 const fixtures = [...professionalTeams, fighter, tracking];
 
 // Deliberately bypass current write schemas to reproduce the stored legacy JSON.
@@ -262,7 +265,7 @@ describe("subject league SQL migration", () => {
               yield* insertLegacy(uncatalogId, "sports_team", {
                 ...team.details,
                 leagueId: team.details.league.id,
-                conferenceId: team.details.league.conferenceId,
+                conferenceId: professionalLeague.conferenceId,
               });
               const beforeCleanup =
                 yield* database.query.subjectsTable.findMany({

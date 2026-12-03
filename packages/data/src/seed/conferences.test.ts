@@ -16,7 +16,9 @@ type TeamDetail = Pick<
 
 const byConference = (subjects: readonly { details: TeamDetail }[]) =>
   subjects.reduce<Record<string, number>>((counts, subject) => {
-    const conferenceId = subject.details.league.conferenceId;
+    const { league } = subject.details;
+    if (!("conferenceId" in league)) return counts;
+    const { conferenceId } = league;
     counts[conferenceId] = (counts[conferenceId] ?? 0) + 1;
     return counts;
   }, {});
@@ -103,7 +105,11 @@ describe("conference coverage", () => {
     const byDisplay = (collection: typeof nbaCollection) =>
       new Map(
         Array.from(collection.subjects).map((subject) => {
-          return [subject.details.display, subject.details.league.conferenceId];
+          const { display, league } = subject.details;
+          return [
+            display,
+            "conferenceId" in league ? league.conferenceId : undefined,
+          ];
         }),
       );
 
