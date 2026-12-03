@@ -11,8 +11,8 @@ type NcaamScheduleEntry = readonly [
 ];
 
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-02.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-02.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-03.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-03.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -1951,6 +1951,23 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401924900", "2026-12-16T02:00:00Z", "New Mexico Lobos", "Mercer Bears"],
   ["401909767", "2026-12-16T02:00:00Z", "Colorado Buffaloes", "Cal Poly Mustangs"],
   ["401917574", "2026-12-16T03:00:00Z", "Seattle U Redhawks", "Austin Peay Governors"],
+  // Confirmed December 3; see docs/catalogs/ncaam-maintenance-2026-12-03.md.
+  ["401929279", "2026-12-05T21:45:00Z", "Pennsylvania Quakers", "Temple Owls"],
+  ["401929280", "2026-12-06T00:30:00Z", "Saint Joseph's Hawks", "Villanova Wildcats"],
+  ["401920242", "2026-12-16T23:30:00Z", "Temple Owls", "Dartmouth Big Green"],
+  ["401917180", "2026-12-16T23:30:00Z", "Penn State Nittany Lions", "UT Martin Skyhawks"],
+  ["401921725", "2026-12-17T00:00:00Z", "Miami Hurricanes", "Alcorn State Braves"],
+  ["401928816", "2026-12-17T00:00:00Z", "Toledo Rockets", "Oakland Golden Grizzlies"],
+  ["401921770", "2026-12-17T00:00:00Z", "West Virginia Mountaineers", "Northern Arizona Lumberjacks"],
+  ["401921758", "2026-12-17T00:00:00Z", "UCF Knights", "Florida International Panthers"],
+  ["401911267", "2026-12-17T00:00:00Z", "St. Bonaventure Bonnies", "UAlbany Great Danes"],
+  ["401909723", "2026-12-17T00:00:00Z", "Syracuse Orange", "Canisius Golden Griffins"],
+  ["401925834", "2026-12-17T01:00:00Z", "North Texas Mean Green", "Winthrop Eagles"],
+  ["401919834", "2026-12-17T01:00:00Z", "Northwestern Wildcats", "Mercyhurst Lakers"],
+  ["401919044", "2026-12-17T01:00:00Z", "Oklahoma State Cowboys", "Oral Roberts Golden Eagles"],
+  ["401921069", "2026-12-17T01:30:00Z", "Texas State Bobcats", "San Francisco Dons"],
+  ["401920437", "2026-12-17T02:00:00Z", "Boise State Broncos", "Utah Valley Wolverines"],
+  ["401917576", "2026-12-17T02:00:00Z", "Utah Utes", "Portland Pilots"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
