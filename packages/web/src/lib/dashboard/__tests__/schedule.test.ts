@@ -115,7 +115,7 @@ describe("dashboard schedule", () => {
     expect(result[0]).toMatchObject({
       matchup: "vs",
       time: "2:00 PM",
-      label: "2026-27 CDL Kickoff",
+      label: "CDL Kickoff Minor",
     });
     expect(result[1]).toMatchObject({ matchup: "vs", time: "7:30 PM" });
   });

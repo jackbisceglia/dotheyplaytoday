@@ -155,7 +155,7 @@ export const cdlRematch = [
     "2026-12-04T19:00:00Z",
     760,
     false,
-    "2026-27 CDL Kickoff",
+    "CDL Kickoff Minor",
   ),
   makeGame(empire, "Miami Heretics", "2026-12-05T00:30:00Z", 761),
 ] as const;

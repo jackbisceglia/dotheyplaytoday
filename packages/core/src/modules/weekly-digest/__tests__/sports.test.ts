@@ -19,7 +19,7 @@ describe("sports schedule presentation", () => {
           date: "Fri, Dec 4",
           label: "Houston Empire vs Miami Heretics",
           time: "2:00 PM",
-          eventName: "2026-27 CDL Kickoff",
+          eventName: "CDL Kickoff Minor",
         },
         {
           date: "Fri, Dec 4",

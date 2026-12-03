@@ -312,9 +312,9 @@ describe("email rendering", () => {
       expect(resendMock.send).toHaveBeenCalledOnce();
       const payload = lastPayload();
       expect(payload.text).toContain(
-        "2:00 PM EST - Houston Empire vs Miami Heretics (2026-27 CDL Kickoff)",
+        "2:00 PM EST - Houston Empire vs Miami Heretics (CDL Kickoff Minor)",
       );
-      expect(payload.html).toContain("2:00 PM EST, 2026-27 CDL Kickoff");
+      expect(payload.html).toContain("2:00 PM EST, CDL Kickoff Minor");
       expect(payload.text).toContain(
         "7:30 PM EST - Houston Empire vs Miami Heretics",
       );

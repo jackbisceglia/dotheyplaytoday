@@ -34,7 +34,7 @@ export const events: readonly CdlSportEventSeed[] = Schedule.map(
       details: {
         _tag: "sports_game",
         leagueId: "cdl",
-        event: "2026-27 CDL Kickoff",
+        event: "CDL Kickoff Minor",
       },
       participants: [
         {

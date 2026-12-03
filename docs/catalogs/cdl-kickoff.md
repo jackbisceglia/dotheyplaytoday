@@ -27,7 +27,7 @@ Houston Empire, Gentle Pink, and Gentle Green, where a secondary listing differe
    moves. Match franchise display names in `subjects.ts` exactly so both
    subscribed sides get the event through their feeds.
 3. Set the match's `details.event` to its display name, such as
-   `2026-27 CDL Kickoff`. The dashboard and emails show this when present.
+   `CDL Kickoff Minor`. The dashboard and emails show this when present.
    An event can use a more specific name once a round is confirmed. Leave it
    absent for matches that do not need event context.
 4. Bump `CatalogSeedVersion` and run validation. For a cancellation or opponent
