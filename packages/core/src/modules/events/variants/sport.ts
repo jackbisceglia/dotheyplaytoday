@@ -1,3 +1,5 @@
+import { Match } from "effect";
+
 import type { SportLeagueId } from "../../subjects/variants/sport.schema.js";
 import type { SportParticipant } from "../participants/variants/sport.schema.js";
 
@@ -29,4 +31,9 @@ export const sportsSubjectSide = <
 export const getSeparatorByLeague = (
   leagueId: SportLeagueId,
   leadingRole: SportParticipant["role"] | undefined,
-) => (leadingRole === "away" && leagueId !== "cdl" ? "@" : "vs");
+) =>
+  Match.value({ leagueId, leadingRole }).pipe(
+    Match.when({ leagueId: "cdl" }, () => "vs" as const),
+    Match.when({ leadingRole: "away" }, () => "@" as const),
+    Match.orElse(() => "vs" as const),
+  );
