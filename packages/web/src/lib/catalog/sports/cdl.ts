@@ -4,7 +4,7 @@ const logos = new Map(
     C9NY: "☁️",
     CAR: "🐦‍⬛",
     HOU: "👑",
-    LAT: "🥷",
+    LAT: "🗝️",
     MIA: "🔥",
     PAR: "🗼",
     RYD: "🦅",
