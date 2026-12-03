@@ -6,7 +6,7 @@ import { events } from "./events.js";
 import { ncaafCollection } from "./index.js";
 import { subjects } from "./subjects.js";
 
-const confirmedEventCount = 767;
+const confirmedEventCount = 768;
 
 describe("2026 college football schedule", () => {
   it("decodes as a sports seed with 112 subjects", () => {
@@ -22,6 +22,7 @@ describe("2026 college football schedule", () => {
     for (const [espnId, instant, hour] of [
       ["401866408", "2026-08-29T22:30:00Z", 18],
       ["401862844", "2026-12-12T20:00:00Z", 15],
+      ["401874409", "2026-12-22T18:30:00Z", 13],
       ["401858311", "2026-11-28T17:00:00Z", 12],
       ["401856752", "2026-11-21T20:45:00Z", 15],
       ["401866475", "2026-11-28T20:30:00Z", 15],
@@ -135,5 +136,17 @@ describe("2026 college football schedule", () => {
 
     expect(noncatalogEvent).toBeDefined();
     expect(noncatalogEvent?.participants).toHaveLength(2);
+  });
+
+  it("links the Puerto Rico Bowl only to the supported Miami subject", () => {
+    const bowl = events.find((event) => event.id.endsWith("401874409"));
+    expect(
+      bowl?.participants.map((participant) => participant.details.title),
+    ).toEqual(["Miami (OH) RedHawks", "Delaware Blue Hens"]);
+    expect(
+      subjects
+        .filter((subject) => subject.feedIds.includes(bowl?.sourceId ?? ""))
+        .map((subject) => subject.details.display),
+    ).toEqual(["Miami (OH) RedHawks"]);
   });
 });
