@@ -1742,7 +1742,7 @@ export const events: readonly UfcEventSeed[] = [
     details: {
       _tag: "mma_card",
       leagueId: "ufc",
-      title: "UFC Fight Night: Adesanya vs Magomedov",
+      title: "UFC Fight Night: Adesanya vs Kopylov",
       category: "fight_night",
       venue: {
         title: "The Venue",
@@ -1767,7 +1767,7 @@ export const events: readonly UfcEventSeed[] = [
         _tag: "mma_card",
         details: {
           _tag: "mma_card",
-          title: "Shara Magomedov",
+          title: "Roman Kopylov",
           fightId: "fight-1",
           placement: "main",
         },
@@ -1968,6 +1968,42 @@ export const events: readonly UfcEventSeed[] = [
           title: "Gabriel Santos",
           fightId: "fight-12",
           placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Levan Chokheli",
+          fightId: "fight-13",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Islam Dulatov",
+          fightId: "fight-13",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Anvarbek Daniyalbekov",
+          fightId: "fight-14",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Robert Bryczek",
+          fightId: "fight-14",
+          placement: "prelims",
         },
       },
     ],
