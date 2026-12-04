@@ -3857,6 +3857,61 @@ export const Fighters = {
     },
     feedIds: getFighterFeedIds("Gabriel Santos"),
   },
+  RomanKopylov: {
+    id: "f7326f50-133d-44d7-8aa8-606748b0b546",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Roman Kopylov",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Roman Kopylov"),
+  },
+  LevanChokheli: {
+    id: "0a693714-6f7a-45bb-9d1c-858aea90e89b",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Levan Chokheli",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Levan Chokheli"),
+  },
+  IslamDulatov: {
+    id: "7030c227-a993-47b5-91c9-cd75235c1478",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Islam Dulatov",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Islam Dulatov"),
+  },
+  AnvarbekDaniyalbekov: {
+    id: "888c7c2c-f496-4e28-b97f-af0848759ad1",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Anvarbek Daniyalbekov",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Anvarbek Daniyalbekov"),
+  },
+  RobertBryczek: {
+    id: "439e18b4-a134-4929-9374-7d48af7afeb2",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Robert Bryczek",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Robert Bryczek"),
+  },
 } as const satisfies Record<string, UfcSubjectSeed>;
 
 export const Tracking = {
