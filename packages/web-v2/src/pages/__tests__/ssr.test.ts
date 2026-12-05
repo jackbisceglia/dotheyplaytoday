@@ -12,7 +12,9 @@ import {
   type LoginAuthClient,
 } from "../../features/auth/Login.js";
 import { UpdateSubscriptions } from "../../features/dashboard/EditPicks.js";
+import { SubmitFeedback } from "../../features/feedback/FeedbackForm.js";
 import { SubmitSignup } from "../../features/signup/SignupForm.js";
+import { SubmitUnsubscribe } from "../../features/unsubscribe/Confirmation.js";
 import { AuthClient, createWebAuthClient } from "../../lib/auth/client.js";
 import { RefetchSession } from "../../lib/auth/session.js";
 import { GetEvents, RetryEvents } from "../../lib/queries/events.js";
@@ -73,6 +75,11 @@ async function renderPath(
     SignOut.layer.pipe(Layer.provide(Layer.succeed(AuthClient, testWebAuth))),
     RetrySubjects.layer,
     SubmitSignup.layer.pipe(Layer.provide(FetchHttpClient.layer)),
+    SubmitFeedback.layer.pipe(Layer.provide(FetchHttpClient.layer)),
+    SubmitUnsubscribe.layer.pipe(
+      Layer.provide(FetchHttpClient.layer),
+      Layer.provide(Layer.succeed(AuthClient, testWebAuth)),
+    ),
     RefetchSession.toLayer(() => Effect.void),
     makeLoginCommandLayers(fakeAuthClient),
     Layer.succeed(AuthClient, testWebAuth),
@@ -156,15 +163,39 @@ describe("web-v2 SSR routes and hydration payload", () => {
     expect(state).not.toContain("GetEvents");
   });
 
-  it("returns 200 for /?modal=login and /unsubscribe, and 404 for unknown routes and malformed tokens", async () => {
+  it("renders Feedback with metadata and the request form", async () => {
+    const { status, html } = await renderPath("/feedback");
+    expect(status).toBe(200);
+    expect(html).toContain(
+      "<title data-eui>Feedback | dotheyplaytoday</title>",
+    );
+    expect(html).toContain("What should we");
+    expect(html).toContain('class="feedback-form"');
+  });
+
+  it.each([
+    "/unsubscribe",
+    "/unsubscribe/10000000-0000-4000-8000-000000000001",
+  ])("renders the unsubscribe confirmation at %s", async (path) => {
+    const { status, html } = await renderPath(path);
+    expect(status).toBe(200);
+    expect(html).toContain(
+      "<title data-eui>Unsubscribe | dotheyplaytoday</title>",
+    );
+    expect(html).toContain("Take yourself");
+    expect(html).toContain("Stop receiving emails");
+  });
+
+  it("returns 404 with the invalid link view for a malformed unsubscribe token", async () => {
+    const { status, html } = await renderPath("/unsubscribe/not-a-uuid");
+    expect(status).toBe(404);
+    expect(html).toContain("can't be used.");
+    expect(html).not.toContain("Stop receiving emails");
+  });
+
+  it("returns 200 for /?modal=login and 404 for unknown routes", async () => {
     const login = await renderPath("/?modal=login");
     expect(login.status).toBe(200);
-
-    const unsubscribe = await renderPath("/unsubscribe");
-    expect(unsubscribe.status).toBe(200);
-
-    const badToken = await renderPath("/unsubscribe/not-a-uuid");
-    expect(badToken.status).toBe(404);
 
     const missing = await renderPath("/does-not-exist");
     expect(missing.status).toBe(404);
