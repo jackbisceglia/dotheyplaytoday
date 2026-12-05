@@ -5,15 +5,15 @@ import { HtmlServer } from "effect/ui/html";
 import { layerHttp } from "effect/ui/html/HtmlServerHttp";
 import { describe, expect, it } from "vitest";
 
-import { App } from "../App.js";
+import { App } from "../../App.js";
 import {
   makeLoginCommandLayers,
   type LoginAuthClient,
-} from "../features/auth/Login.js";
-import { AuthClient, createWebAuthClient } from "../lib/auth/client.js";
-import { RefetchSession } from "../lib/auth/session.js";
-import { GetSubjects, RetrySubjects } from "../lib/queries/subjects.js";
-import { AppRoute } from "../lib/routes.js";
+} from "../../features/auth/Login.js";
+import { AuthClient, createWebAuthClient } from "../../lib/auth/client.js";
+import { RefetchSession } from "../../lib/auth/session.js";
+import { GetSubjects, RetrySubjects } from "../../lib/queries/subjects.js";
+import { AppRoute } from "../../lib/routes.js";
 
 const isValidUnsubscribeToken = Schema.is(UnsubscribeToken);
 

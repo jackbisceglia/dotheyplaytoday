@@ -10,7 +10,7 @@ import {
 import { Locator, TestHost } from "effect/ui/testing";
 import { expect, it } from "vitest";
 
-import { MOBILE_MODAL_QUERY } from "../../ui/ResponsiveModal.js";
+import { MOBILE_MODAL_QUERY } from "../../../ui/ResponsiveModal.js";
 import {
   Login,
   LoginEvents,
@@ -18,7 +18,7 @@ import {
   makeLoginCommandLayers,
   SendOtpCode,
   VerifyOtpCode,
-} from "./Login.js";
+} from "../Login.js";
 
 const Message = SendOtpCode.success;
 const emailAddress = "fan@example.com";

@@ -1,4 +1,4 @@
-import "./styles/v2.css";
+import "./styles.css";
 
 import { createConfigProviderFromViteEnv } from "@dtpt/core/lib/config/providers";
 import { exactOptional } from "@dtpt/core/lib/utils";
