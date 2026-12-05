@@ -9,6 +9,10 @@
   `src/ops`, grouped by concern.
 - `packages/data` owns catalog, event, and development seed data and writes through `core` domain services, including NCAA Division I men's basketball snapshots.
 - `packages/web` is the Solid 2 Start-mode frontend and consumes shared `core` contracts.
+- `packages/web-v2` is the in-progress Effect UI frontend. Its landing route
+  loads subjects during SSR and renders the signup form with a shared subject
+  picker. After hydration, signup submits through the shared API contract and
+  the picker can be reused by the dashboard.
 
 The feedback write path is intentionally small: its API handler validates the
 shared contract and inserts directly through the `Database` service. The
