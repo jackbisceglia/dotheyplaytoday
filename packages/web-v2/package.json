@@ -1,0 +1,28 @@
+{
+  "name": "@dtpt/web-v2",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "typecheck": "tsrs --noEmit",
+    "lint": "oxlint .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
+    "@dtpt/core": "workspace:*",
+    "alchemy": "catalog:",
+    "better-auth": "catalog:",
+    "effect": "catalog:",
+    "transliteration": "^2.6.1"
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare-runtime": "catalog:",
+    "@dtpt/api": "workspace:*",
+    "@types/node": "^24.19.1",
+    "typescript": "7.0.2",
+    "vite": "8.2.1"
+  }
+}
