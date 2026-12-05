@@ -3912,6 +3912,94 @@ export const Fighters = {
     },
     feedIds: getFighterFeedIds("Robert Bryczek"),
   },
+  ChristopherEwert: {
+    id: "be321661-3a32-4bba-8f7d-2fbc3de13675",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Christopher Ewert",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Christopher Ewert"),
+  },
+  KylerPhillips: {
+    id: "640de565-5e85-4a14-b6db-bbf3a12124d1",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Kyler Phillips",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Kyler Phillips"),
+  },
+  EthynEwing: {
+    id: "0742c7ce-b073-4bdb-901a-857d62bb9d63",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Ethyn Ewing",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Ethyn Ewing"),
+  },
+  ChaseHooper: {
+    id: "58291948-2c38-4d7b-9cb3-64324c4ed7ee",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Chase Hooper",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Chase Hooper"),
+  },
+  ChrisPadilla: {
+    id: "aec23ba0-44e9-4986-892a-ed79acc62ee4",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Chris Padilla",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Chris Padilla"),
+  },
+  ChrisGutierrez: {
+    id: "bdddb467-1db8-4621-82c6-4381ec03598c",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Chris Gutierrez",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Chris Gutierrez"),
+  },
+  CodyHaddon: {
+    id: "20167ae0-25ec-40a8-a3d6-ea62dbd1f1aa",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Cody Haddon",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Cody Haddon"),
+  },
+  ShanelleDyer: {
+    id: "3b53c76d-1ed5-49a6-88ea-d2c27e0354c1",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Shanelle Dyer",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Shanelle Dyer"),
+  },
 } as const satisfies Record<string, UfcSubjectSeed>;
 
 export const Tracking = {
