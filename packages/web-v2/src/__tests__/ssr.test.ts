@@ -1,0 +1,122 @@
+import { UnsubscribeToken } from "@dtpt/core/modules/users/schema";
+import { Effect, Layer, Schema } from "effect";
+import { HttpRouter } from "effect/http";
+import { HtmlServer } from "effect/ui/html";
+import { layerHttp } from "effect/ui/html/HtmlServerHttp";
+import { describe, expect, it } from "vitest";
+
+import { App } from "../App.js";
+import {
+  makeLoginCommandLayers,
+  type LoginAuthClient,
+} from "../features/auth/Login.js";
+import { AuthClient, createWebAuthClient } from "../lib/auth/client.js";
+import { RefetchSession } from "../lib/auth/session.js";
+import { GetSubjects, RetrySubjects } from "../lib/queries/subjects.js";
+import { AppRoute } from "../lib/routes.js";
+
+const isValidUnsubscribeToken = Schema.is(UnsubscribeToken);
+
+const shell = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta property="og:image" content="__DTPT_OG_IMAGE__" />
+  </head>
+  <body>
+    <div id="app"><!--app-html--></div>
+  </body>
+</html>`;
+
+const fakeAuthClient: LoginAuthClient = {
+  emailOtp: {
+    sendVerificationOtp: () => Promise.resolve({ error: null }),
+  },
+  signIn: {
+    emailOtp: () => Promise.resolve({ error: null, data: {} }),
+  },
+};
+
+const testWebAuth = createWebAuthClient("https://api.example.com");
+
+async function renderPath(
+  path: string,
+  subjectsLayer: Layer.Layer<GetSubjects> = GetSubjects.toLayer(() =>
+    Effect.succeed([]),
+  ),
+) {
+  const services = Layer.mergeAll(
+    subjectsLayer,
+    RetrySubjects.layer,
+    RefetchSession.toLayer(() => Effect.void),
+    makeLoginCommandLayers(fakeAuthClient),
+    Layer.succeed(AuthClient, testWebAuth),
+  );
+  const url = new URL(path, "https://dotheyplay.today");
+  const image = new URL("/og.png", url).href;
+  const template = shell.replace("__DTPT_OG_IMAGE__", () => image);
+
+  const pages = layerHttp(App, {
+    routes: AppRoute,
+    budget: "2 seconds",
+    document: (rendered) => HtmlServer.document(template, rendered),
+    status: (route, page) => {
+      if (page.model === undefined) return 500;
+      if (route._tag === "NotFound") return 404;
+      if (
+        route._tag === "UnsubscribeViaToken" &&
+        !isValidUnsubscribeToken(route.params.token)
+      ) {
+        return 404;
+      }
+      return 200;
+    },
+  }).pipe(Layer.provide(services));
+
+  const { handler, dispose } = HttpRouter.toWebHandler(pages, {
+    disableLogger: true,
+  });
+  try {
+    const response = await handler(new Request(url));
+    return { status: response.status, html: await response.text() };
+  } finally {
+    await dispose();
+  }
+}
+
+describe("web-v2 SSR routes and hydration payload", () => {
+  it("renders Landing with 200, metadata, absolute og:image, and one #state script", async () => {
+    const { status, html } = await renderPath("/");
+    expect(status).toBe(200);
+    expect(html).toContain("<title data-eui>dotheyplaytoday</title>");
+    expect(html).toContain('content="https://dotheyplay.today/og.png"');
+    expect(html).toContain("Your team plays");
+    expect(html).toContain("Get on the roster");
+    expect(html.match(/id="state"/g)).toHaveLength(1);
+    expect(html).toContain("GetSubjects");
+  });
+
+  it("degrades Landing gracefully when GetSubjects fails during SSR", async () => {
+    const { status, html } = await renderPath(
+      "/",
+      GetSubjects.toLayer(() => Effect.fail("SubjectsLoadFailed")),
+    );
+    expect(status).toBe(200);
+    expect(html).toContain("We couldn't load the team list.");
+  });
+
+  it("returns 200 for /?modal=login and /unsubscribe, and 404 for unknown routes and malformed tokens", async () => {
+    const login = await renderPath("/?modal=login");
+    expect(login.status).toBe(200);
+
+    const unsubscribe = await renderPath("/unsubscribe");
+    expect(unsubscribe.status).toBe(200);
+
+    const badToken = await renderPath("/unsubscribe/not-a-uuid");
+    expect(badToken.status).toBe(404);
+
+    const missing = await renderPath("/does-not-exist");
+    expect(missing.status).toBe(404);
+    expect(missing.html).toContain("can't be found.");
+  });
+});

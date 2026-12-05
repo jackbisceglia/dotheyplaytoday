@@ -3,7 +3,7 @@ import { AlchemyContext, Stage } from "alchemy";
 import * as Output from "alchemy/Output";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as AlchemyPlanetscale from "@alchemy.run/planetscale";
-import { Effect, Layer } from "effect";
+import { Config, Effect, Layer } from "effect";
 
 import ApiWorker, { bindApiUrl } from "./packages/api/dist/worker.js";
 import { Domain } from "./packages/core/dist/lib/alchemy/domain/resource.js";
@@ -45,7 +45,15 @@ export default Alchemy.Stack(
       yield* SeedDev("SeedDev", {});
     }
 
-    const web = yield* Web;
+    const useWebV2 =
+      stage !== "production" &&
+      (yield* Config.String("WEB_TARGET").pipe(Config.withDefault("solid"))) ===
+        "v2";
+    const web = useWebV2
+      ? yield* (yield* Effect.promise(
+          () => import("./packages/web-v2/resource.ts"),
+        )).default
+      : yield* Web;
     const apiWorker = yield* ApiWorker;
     const notifyJobWorker = yield* NotifyJobWorker;
     const opsWorker = yield* OpsWorker;
