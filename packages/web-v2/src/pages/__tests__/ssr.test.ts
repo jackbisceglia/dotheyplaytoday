@@ -1,6 +1,7 @@
+import { numbered } from "@dtpt/core/modules/mma/__tests__/fixtures";
 import { UnsubscribeToken } from "@dtpt/core/modules/users/schema";
 import { Effect, Layer, Schema } from "effect";
-import { HttpRouter } from "effect/http";
+import { FetchHttpClient, HttpRouter } from "effect/http";
 import { HtmlServer } from "effect/ui/html";
 import { layerHttp } from "effect/ui/html/HtmlServerHttp";
 import { describe, expect, it } from "vitest";
@@ -10,6 +11,7 @@ import {
   makeLoginCommandLayers,
   type LoginAuthClient,
 } from "../../features/auth/Login.js";
+import { SubmitSignup } from "../../features/signup/SignupForm.js";
 import { AuthClient, createWebAuthClient } from "../../lib/auth/client.js";
 import { RefetchSession } from "../../lib/auth/session.js";
 import { GetSubjects, RetrySubjects } from "../../lib/queries/subjects.js";
@@ -42,12 +44,13 @@ const testWebAuth = createWebAuthClient("https://api.example.com");
 async function renderPath(
   path: string,
   subjectsLayer: Layer.Layer<GetSubjects> = GetSubjects.toLayer(() =>
-    Effect.succeed([]),
+    Effect.succeed([numbered]),
   ),
 ) {
   const services = Layer.mergeAll(
     subjectsLayer,
     RetrySubjects.layer,
+    SubmitSignup.layer.pipe(Layer.provide(FetchHttpClient.layer)),
     RefetchSession.toLayer(() => Effect.void),
     makeLoginCommandLayers(fakeAuthClient),
     Layer.succeed(AuthClient, testWebAuth),
@@ -92,6 +95,10 @@ describe("web-v2 SSR routes and hydration payload", () => {
     expect(html).toContain('content="https://dotheyplay.today/og.png"');
     expect(html).toContain("Your team plays");
     expect(html).toContain("Get on the roster");
+    expect(html).toContain('class="signup-form"');
+    expect(html).toContain('class="selection-summary"');
+    expect(html).toContain('aria-selected="true"');
+    expect(html).toContain("PPVs: numbered UFC events");
     expect(html.match(/id="state"/g)).toHaveLength(1);
     expect(html).toContain("GetSubjects");
   });

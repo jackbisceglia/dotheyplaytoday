@@ -1,9 +1,17 @@
 import { Schema, Stream } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { Command, Router, Subscription, UiSchema, View } from "effect/ui";
+import {
+  Command,
+  type Component,
+  Router,
+  Subscription,
+  UiSchema,
+  View,
+} from "effect/ui";
 import { Html } from "effect/ui/html";
 
 import { Login } from "../features/auth/Login.js";
+import { SignupForm } from "../features/signup/SignupForm.js";
 import { SessionValue } from "../lib/auth/session.js";
 import { pageHead } from "../lib/metadata.js";
 import { GetSubjects, RetrySubjects } from "../lib/queries/subjects.js";
@@ -100,7 +108,10 @@ export const Landing = Html.component({
       return View.text("");
     }
 
-    return AppShell(h, {
+    return AppShell<
+      typeof Message.Type,
+      Component.Requirements<typeof Login | typeof SignupForm>
+    >(h, {
       headerActions: [
         { href: loginHref, label: "Log in", variant: "quiet" },
         { href: "#signup", label: "Sign up", variant: "solid" },
@@ -167,12 +178,10 @@ export const Landing = Html.component({
                       .children("Try again"),
                   ),
               onSuccess: ({ value }) =>
-                h.p
-                  .class("form-hint")
-                  .attr("role", "status")
-                  .children(
-                    `${String(value.length)} teams ready (signup form lands in PR 3).`,
-                  ),
+                SignupForm(h, {
+                  key: "signup-form",
+                  props: { subjects: value },
+                }),
             }),
           ),
       ],
