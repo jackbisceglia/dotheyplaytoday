@@ -1650,6 +1650,24 @@ select.form-input {
     letter-spacing: 0.16em;
   }
 
+  /* A text-only action draws no box, so the row can hug its 44px tap targets
+     instead of padding around them. */
+  .site-header:has(.header-cta-link) {
+    padding-top: 1px;
+    padding-bottom: 1px;
+    border-bottom-width: 1px;
+  }
+
+  .site-header:has(.header-cta-link) .wordmark,
+  .header-cta-link {
+    min-height: 44px;
+  }
+
+  .site-header:has(.header-cta-link) .wordmark-mark {
+    width: 28px;
+    height: 28px;
+  }
+
   .hero {
     padding: 64px 0 48px;
   }
