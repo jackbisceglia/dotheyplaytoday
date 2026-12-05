@@ -2097,7 +2097,7 @@ export const events: readonly UfcEventSeed[] = [
         _tag: "mma_card",
         details: {
           _tag: "mma_card",
-          title: "Baisangur Susurkaev",
+          title: "Christopher Ewert",
           fightId: "fight-4",
           placement: "main",
         },
@@ -2153,6 +2153,78 @@ export const events: readonly UfcEventSeed[] = [
           _tag: "mma_card",
           title: "Nilson Rojas",
           fightId: "fight-7",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Kyler Phillips",
+          fightId: "fight-8",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Ethyn Ewing",
+          fightId: "fight-8",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Chase Hooper",
+          fightId: "fight-9",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Chris Padilla",
+          fightId: "fight-9",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Chris Gutierrez",
+          fightId: "fight-10",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Cody Haddon",
+          fightId: "fight-10",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Angela Hill",
+          fightId: "fight-11",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Shanelle Dyer",
+          fightId: "fight-11",
           placement: "prelims",
         },
       },
