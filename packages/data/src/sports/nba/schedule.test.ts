@@ -7,9 +7,8 @@ import { events } from "./events.js";
 import { nbaCollection } from "./index.js";
 import { subjects } from "./subjects.js";
 
-const announcedGameCount = 1_200;
-// Two NBA Cup flex games per team still lack concrete matchups and times.
-const gamesPerTeam = 80;
+const announcedGameCount = 1_230;
+const gamesPerTeam = 82;
 const scheduleEvents: readonly SportsSeedEncoded["events"][number][] = events;
 type ScheduleEvent = (typeof scheduleEvents)[number];
 
