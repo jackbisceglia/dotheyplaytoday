@@ -11,8 +11,8 @@ type NcaamScheduleEntry = readonly [
 ];
 
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-05.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-05.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-06.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-06.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -1988,6 +1988,22 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401917577", "2026-12-19T03:00:00Z", "Saint Mary's Gaels", "Iona Gaels"],
   ["401911477", "2026-12-19T03:00:00Z", "Stanford Cardinal", "San José State Spartans"],
   ["401917578", "2026-12-19T04:00:00Z", "Pacific Tigers", "Southern Jaguars"],
+  // Confirmed December 6; see docs/catalogs/ncaam-maintenance-2026-12-06.md.
+  ["401911268", "2026-12-19T17:00:00Z", "St. Bonaventure Bonnies", "Mercyhurst Lakers"],
+  ["401922516", "2026-12-19T18:00:00Z", "Indiana State Sycamores", "Murray State Racers"],
+  ["401920068", "2026-12-19T18:00:00Z", "Northeastern Huskies", "Rhode Island Rams"],
+  ["401911058", "2026-12-19T18:00:00Z", "Miami (OH) RedHawks", "Ball State Cardinals"],
+  ["401925861", "2026-12-19T19:00:00Z", "Temple Owls", "Wright State Raiders"],
+  ["401918999", "2026-12-19T19:00:00Z", "South Florida Bulls", "Kennesaw State Owls"],
+  ["401911057", "2026-12-19T19:00:00Z", "Ohio Bobcats", "Buffalo Bulls"],
+  ["401911056", "2026-12-19T19:00:00Z", "Akron Zips", "Bowling Green Falcons"],
+  ["401929203", "2026-12-19T19:30:00Z", "Texas State Bobcats", "Texas Southern Tigers"],
+  ["401920207", "2026-12-19T20:00:00Z", "Mississippi State Bulldogs", "VCU Rams"],
+  ["401920407", "2026-12-19T21:30:00Z", "UCF Knights", "Virginia Tech Hokies"],
+  ["401920353", "2026-12-19T21:30:00Z", "Fresno State Bulldogs", "Sacramento State Hornets"],
+  ["401919053", "2026-12-19T22:00:00Z", "TCU Horned Frogs", "Holy Cross Crusaders"],
+  ["401921761", "2026-12-20T00:00:00Z", "Utah Utes", "Sam Houston Bearkats"],
+  ["401917579", "2026-12-20T00:30:00Z", "Seattle U Redhawks", "Washington State Cougars"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
