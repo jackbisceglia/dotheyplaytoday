@@ -4000,6 +4000,17 @@ export const Fighters = {
     },
     feedIds: getFighterFeedIds("Shanelle Dyer"),
   },
+  JohnYannis: {
+    id: "b90dd695-34a3-4c74-b4d9-b32d862851d4",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "John Yannis",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("John Yannis"),
+  },
 } as const satisfies Record<string, UfcSubjectSeed>;
 
 export const Tracking = {
