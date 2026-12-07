@@ -1,9 +1,10 @@
-import { SportsSeedEncoded } from "../../schema/sports.js";
+import { SportsCatalogSeedEncoded } from "../../schema/sports.js";
 import { events } from "./events.js";
 import { subjects } from "./subjects.js";
 
-export const cdlCollection = SportsSeedEncoded.make({
+export const cdlCollection = SportsCatalogSeedEncoded.make({
   id: "sports.cdl",
+  revision: "2026-12-07.1",
   subjects,
   events,
 });

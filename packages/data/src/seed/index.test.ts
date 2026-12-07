@@ -1,8 +1,20 @@
-import { DateTime } from "effect";
-import { describe, expect, it } from "vitest";
+import * as Alchemy from "alchemy";
+import type { ResourceState } from "alchemy/State";
+import { DateTime, Effect, Layer, Logger, Schema } from "effect";
+import { describe, expect, it } from "@effect/vitest";
 
+import { RegisteredSeedCollection } from "../schema/catalog.js";
+import {
+  SeedCollectionId,
+  SeedCollectionRevision,
+  SeedCollectionRevisionEntries,
+} from "../schema/seed.js";
 import { buildDevSeed, devSeedWindow } from "./dev.js";
-import { SeedCollections } from "./index.js";
+import {
+  CatalogDeployRevision,
+  deriveCatalogDeployRevision,
+  SeedCollections,
+} from "./index.js";
 
 const productionById = new Map(
   SeedCollections.map((collection) => [collection.id, collection]),
@@ -112,4 +124,252 @@ describe("production seed total uniqueness", () => {
     expect(new Set(eventIds).size).toBe(eventIds.length);
     expect(new Set(sourceIds).size).toBe(sourceIds.length);
   });
+});
+
+describe("catalog deploy revision", () => {
+  it("preserves SeedCollections registry order and derives the sorted multiline deploy revision", () => {
+    const expectedOrder = [
+      "sports.nba",
+      "sports.nfl",
+      "sports.mlb",
+      "sports.nhl",
+      "mma.ufc",
+      "sports.ncaam",
+      "sports.ncaaf",
+      "sports.cdl",
+    ];
+    expect(SeedCollections.map((collection) => collection.id)).toEqual(
+      expectedOrder,
+    );
+
+    const expectedRevision = SeedCollections.map(
+      ({ id, revision }) => `${id}::${revision}`,
+    )
+      .sort()
+      .join("\n");
+    expect(CatalogDeployRevision).toBe(expectedRevision);
+    expect(CatalogDeployRevision.split("\n")).toHaveLength(
+      SeedCollections.length,
+    );
+    expect(SeedCollections.map((collection) => collection.id)).toEqual(
+      expectedOrder,
+    );
+  });
+
+  it("is invariant to collection ordering and does not mutate input arrays", () => {
+    const reversed = [...SeedCollections].reverse();
+    const reversedIdsBefore = reversed.map((collection) => collection.id);
+
+    expect(deriveCatalogDeployRevision(reversed)).toBe(CatalogDeployRevision);
+    expect(reversed.map((collection) => collection.id)).toEqual(
+      reversedIdsBefore,
+    );
+
+    const rotated = [
+      ...SeedCollections.slice(3),
+      ...SeedCollections.slice(0, 3),
+    ];
+    expect(deriveCatalogDeployRevision(rotated)).toBe(CatalogDeployRevision);
+  });
+
+  it("changes the derived deploy revision when any single collection revision bumps", () => {
+    const bumped = SeedCollections.map((collection) =>
+      collection.id === "sports.nba"
+        ? { ...collection, revision: "2026-12-07.1" }
+        : collection,
+    );
+
+    const next = deriveCatalogDeployRevision(bumped);
+    expect(next).not.toBe(CatalogDeployRevision);
+    expect(next).toContain("sports.nba::2026-12-07.1");
+    expect(next).toContain("mma.ufc::2026-12-07.1");
+  });
+
+  it("validates strict whole revision strings and rejects invalid dates, suffixes, and newlines", () => {
+    for (const valid of ["2026-12-07.1", "2026-12-07.10", "2024-02-29.2"]) {
+      expect(Schema.decodeSync(SeedCollectionRevision)(valid)).toBe(valid);
+    }
+
+    for (const invalid of [
+      "",
+      "2026-12-07",
+      "2026-12-07.",
+      "2026-12-07.0",
+      "2026-12-07.01",
+      "2026-12-07.-1",
+      "2026-12-7.1",
+      "2026-2-07.1",
+      "2026-02-29.1",
+      "2026-02-30.1",
+      "2026-13-01.1",
+      "2026-00-01.1",
+      "2026-12-07.1\n",
+      "2026-12-07.1\r\n",
+      "\n2026-12-07.1",
+      " 2026-12-07.1",
+      "2026-12-07.1 ",
+      "2026-12-07.1\nsports.nfl::2026-12-02.1",
+    ]) {
+      expect(
+        () => Schema.decodeSync(SeedCollectionRevision)(invalid),
+        JSON.stringify(invalid),
+      ).toThrow();
+      expect(
+        () =>
+          deriveCatalogDeployRevision([
+            { id: "sports.nba", revision: invalid },
+          ]),
+        JSON.stringify(invalid),
+      ).toThrow();
+    }
+  });
+
+  it("validates allowed collection IDs, required revisions, non-empty lists, and rejects duplicates", () => {
+    for (const invalidId of [
+      "",
+      "sports",
+      "SPORTS.NBA",
+      "sports.nba.extra",
+      "sports.nba::2026-12-07.1",
+      "sports.nba\n",
+      "sports.nba\r\n",
+      "\nsports.nba",
+      "sports.nba ",
+    ]) {
+      expect(
+        () => Schema.decodeSync(SeedCollectionId)(invalidId),
+        JSON.stringify(invalidId),
+      ).toThrow();
+      expect(
+        () =>
+          deriveCatalogDeployRevision([
+            { id: invalidId, revision: "2026-12-07.1" },
+          ]),
+        JSON.stringify(invalidId),
+      ).toThrow();
+    }
+
+    expect(() => deriveCatalogDeployRevision([])).toThrow();
+
+    expect(() =>
+      deriveCatalogDeployRevision([
+        { id: "sports.nba", revision: "2026-12-06.1" },
+        { id: "sports.nba", revision: "2026-12-06.2" },
+      ]),
+    ).toThrow();
+
+    expect(() =>
+      Schema.decodeUnknownSync(SeedCollectionRevisionEntries)([
+        { id: "sports.nba" },
+      ]),
+    ).toThrow();
+
+    const { revision: _omitted, ...withoutRevision } = SeedCollections[0];
+    expect(() =>
+      Schema.decodeUnknownSync(RegisteredSeedCollection)(withoutRevision),
+    ).toThrow();
+  });
+
+  it.live(
+    "verifies Alchemy accepts multiline Action input and detects changes accurately in memory",
+    () =>
+      Effect.gen(function* () {
+        const store: Record<
+          string,
+          Record<string, Record<string, ResourceState>>
+        > = {};
+        const observedInputs: { target: string; version: string }[] = [];
+
+        const TestSeedAction = Alchemy.Action(
+          "SeedProduction",
+          (input: { target: string; version: string }) =>
+            Effect.sync(() => {
+              observedInputs.push(input);
+            }),
+        );
+
+        const deployWithVersion = (target: string, version: string) => {
+          const stack: Alchemy.StackSpec = {
+            name: "dotheyplaytoday",
+            stage: "production",
+            resources: {},
+            actions: {},
+            bindings: {},
+            output: {},
+          };
+          const services = Layer.mergeAll(
+            Alchemy.inMemoryState(store),
+            Layer.succeed(Alchemy.Stage, "production"),
+            Layer.succeed(Alchemy.Stack, stack),
+            Layer.succeed(Alchemy.AlchemyContext, {
+              dotAlchemy: ".alchemy",
+              dev: false,
+              adopt: false,
+              updateStateStore: false,
+            }),
+            Logger.layer([]),
+          );
+
+          return Effect.gen(function* () {
+            yield* TestSeedAction("SeedProduction", { target, version });
+            const plan = yield* Alchemy.Plan.make(stack);
+            const planned = plan.actions.SeedProduction?.action;
+            yield* Alchemy.apply(plan);
+            return planned;
+          }).pipe(Effect.provide(services), Effect.scoped);
+        };
+
+        // Prior production state with legacy scalar CatalogSeedVersion.
+        expect(yield* deployWithVersion("db/production", "2026-12-07.4")).toBe(
+          "run",
+        );
+
+        // Rollout transition from scalar to multiline derived revision triggers one reimport.
+        expect(
+          yield* deployWithVersion("db/production", CatalogDeployRevision),
+        ).toBe("run");
+
+        // Subsequent deploys with identical multiline revision are no-ops.
+        expect(
+          yield* deployWithVersion("db/production", CatalogDeployRevision),
+        ).toBe("noop");
+
+        // Reordering the collection list produces the same revision and stays a no-op.
+        const reorderedRevision = deriveCatalogDeployRevision(
+          [...SeedCollections].reverse(),
+        );
+        expect(
+          yield* deployWithVersion("db/production", reorderedRevision),
+        ).toBe("noop");
+
+        // Bumping one collection triggers a re-run with the updated multiline revision.
+        const bumpedRevision = deriveCatalogDeployRevision(
+          SeedCollections.map((collection) =>
+            collection.id === "sports.nba"
+              ? { ...collection, revision: "2026-12-07.1" }
+              : collection,
+          ),
+        );
+        expect(yield* deployWithVersion("db/production", bumpedRevision)).toBe(
+          "run",
+        );
+
+        // Unchanged after the bump is a no-op again.
+        expect(yield* deployWithVersion("db/production", bumpedRevision)).toBe(
+          "noop",
+        );
+
+        // Changing DB target still triggers a run.
+        expect(
+          yield* deployWithVersion("db/production-next", bumpedRevision),
+        ).toBe("run");
+
+        expect(observedInputs).toEqual([
+          { target: "db/production", version: "2026-12-07.4" },
+          { target: "db/production", version: CatalogDeployRevision },
+          { target: "db/production", version: bumpedRevision },
+          { target: "db/production-next", version: bumpedRevision },
+        ]);
+      }),
+  );
 });

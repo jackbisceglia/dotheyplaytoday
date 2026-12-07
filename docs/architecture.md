@@ -449,9 +449,25 @@ strategy is `"future"`. This cutoff applies only to seeding; shared
 that transaction serializes writes on its reserved PostgreSQL connection. This
 deliberately trades import speed for full-catalog rollback and avoids concurrent
 operations on one transaction connection. Seed Actions use the direct stage
-role rather than a Worker or Hyperdrive connection, and catalog versions should
+role rather than a Worker or Hyperdrive connection, and catalog revisions should
 remain bounded so the transaction does not become an unbounded deployment
 operation.
+
+Each registered collection in `SeedCollections` declares a required manual
+`revision` formatted as `YYYY-MM-DD.N` (strict whole string with a valid
+calendar date and positive integer suffix), replacing the former shared
+`CatalogSeedVersion` constant. `CatalogDeployRevision` derives the
+`SeedProduction` Action's `version` input via
+`SeedCollections.map(({ id, revision }) => \`${id}::${revision}\`).sort().join("\n")`,
+preserving `SeedCollections` order in place and remaining invariant to registry
+reordering. Collection `revision` metadata is validated at schema/derivation
+boundaries, omitted as optional on test fixtures, and never written to database
+rows. Migrating `SeedProduction` from the former scalar `CatalogSeedVersion` to
+this multiline manifest changes its Alchemy `inputHash` on the first production
+deploy after rollout, triggering one idempotent whole-catalog reimport. Because
+`SeedProduction` remains a single transactional whole-catalog importer, bumping
+any collection's `revision` opts into re-importing the entire checked-in catalog
+(including any unbumped checked-in edits in other collections).
 
 ### Lint policy
 
