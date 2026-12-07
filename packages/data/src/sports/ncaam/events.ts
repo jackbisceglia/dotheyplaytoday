@@ -11,8 +11,8 @@ type NcaamScheduleEntry = readonly [
 ];
 
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-06.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-06.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-07.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-07.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -2004,6 +2004,16 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401919053", "2026-12-19T22:00:00Z", "TCU Horned Frogs", "Holy Cross Crusaders"],
   ["401921761", "2026-12-20T00:00:00Z", "Utah Utes", "Sam Houston Bearkats"],
   ["401917579", "2026-12-20T00:30:00Z", "Seattle U Redhawks", "Washington State Cougars"],
+  // Confirmed December 7; see docs/catalogs/ncaam-maintenance-2026-12-07.md.
+  ["401909560", "2026-12-20T17:00:00Z", "Boston College Eagles", "New Haven Chargers"],
+  ["401924848", "2026-12-20T19:00:00Z", "Duquesne Dukes", "Niagara Purple Eagles"],
+  ["401911207", "2026-12-20T19:00:00Z", "Fordham Rams", "Central Connecticut Blue Devils"],
+  ["401918062", "2026-12-20T20:00:00Z", "California Golden Bears", "Southern Jaguars"],
+  ["401911259", "2026-12-20T20:00:00Z", "Saint Louis Billikens", "Jackson State Tigers"],
+  ["401925835", "2026-12-20T21:00:00Z", "North Texas Mean Green", "Bethune-Cookman Wildcats"],
+  ["401917582", "2026-12-21T00:00:00Z", "Arizona State Sun Devils", "San Diego Toreros"],
+  ["401911478", "2026-12-23T00:30:00Z", "San José State Spartans", "UC San Diego Tritons"],
+  ["401911479", "2026-12-30T00:30:00Z", "San José State Spartans", "Lincoln (CA) Oaklanders"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
