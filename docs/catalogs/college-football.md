@@ -30,6 +30,11 @@ and official sources for sport-specific differences:
 
 ## Schedule snapshot and refresh
 
+The [December 7 maintenance ledger](./college-football-2026-12-07.md) adds 37
+confirmed bowl and CFP first-round games through January 2, bringing the catalog
+to 805 games. Later CFP rounds remain excluded until actual opponents are known.
+Coverage remains 112 teams in eight conferences.
+
 The [December 3 maintenance ledger](./college-football-2026-12-03.md) adds the
 confirmed Miami (OH)–Delaware Puerto Rico Bowl on December 22 at 1:30 p.m. EST.
 There are now 768 games and 112 supported teams; Delaware remains an opponent
