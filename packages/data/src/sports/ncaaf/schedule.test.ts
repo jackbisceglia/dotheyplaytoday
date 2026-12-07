@@ -6,7 +6,7 @@ import { events } from "./events.js";
 import { ncaafCollection } from "./index.js";
 import { subjects } from "./subjects.js";
 
-const confirmedEventCount = 768;
+const confirmedEventCount = 805;
 
 describe("2026 college football schedule", () => {
   it("decodes as a sports seed with 112 subjects", () => {
@@ -23,6 +23,8 @@ describe("2026 college football schedule", () => {
       ["401866408", "2026-08-29T22:30:00Z", 18],
       ["401862844", "2026-12-12T20:00:00Z", 15],
       ["401874409", "2026-12-22T18:30:00Z", 13],
+      ["401874404", "2026-12-16T02:00:00Z", 21],
+      ["401874431", "2027-01-01T00:30:00Z", 19],
       ["401858311", "2026-11-28T17:00:00Z", 12],
       ["401856752", "2026-11-21T20:45:00Z", 15],
       ["401866475", "2026-11-28T20:30:00Z", 15],
@@ -45,7 +47,7 @@ describe("2026 college football schedule", () => {
       ).toBe(hour);
     }
     expect(
-      events.every((event) => /^2026-.*T\d{2}:\d{2}:00Z$/.test(event.startsAt)),
+      events.every((event) => /^202[67]-.*T\d{2}:\d{2}:00Z$/.test(event.startsAt)),
     ).toBe(true);
   });
 

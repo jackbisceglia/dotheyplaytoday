@@ -9,7 +9,7 @@ type NcaafScheduleEntry = readonly [
 ];
 
 // NCAA FBS football 2026 schedule snapshot from ESPN team feeds.
-// Refreshed 2026-12-03; only confirmed starts. See docs/catalogs/college-football.md.
+// Refreshed 2026-12-07; only confirmed starts. See docs/catalogs/college-football.md.
 // prettier-ignore
 const Schedule: readonly NcaafScheduleEntry[] = [
   ["401856766", "2026-08-29T16:00:00Z", "TCU Horned Frogs", "North Carolina Tar Heels"],
@@ -780,6 +780,43 @@ const Schedule: readonly NcaafScheduleEntry[] = [
   ["401869534", "2026-12-06T01:00:00Z", "Indiana Hoosiers", "UCLA Bruins"],
   ["401862844", "2026-12-12T20:00:00Z", "Army Black Knights", "Navy Midshipmen"],
   ["401874409", "2026-12-22T18:30:00Z", "Miami (OH) RedHawks", "Delaware Blue Hens"],
+  ["401874403", "2026-12-15T22:30:00Z", "Tulsa Golden Hurricane", "Kennesaw State Owls"],
+  ["401874404", "2026-12-16T02:00:00Z", "Buffalo Bulls", "North Texas Mean Green"],
+  ["401932016", "2026-12-17T00:30:00Z", "Fresno State Bulldogs", "South Alabama Jaguars"],
+  ["401874405", "2026-12-18T16:00:00Z", "Florida Atlantic Owls", "UConn Huskies"],
+  ["401874406", "2026-12-18T19:30:00Z", "Alabama Crimson Tide", "Cincinnati Bearcats"],
+  ["401874295", "2026-12-19T01:00:00Z", "BYU Cougars", "Indiana Hoosiers"],
+  ["401874296", "2026-12-19T17:00:00Z", "Tennessee Volunteers", "Iowa Hawkeyes"],
+  ["401874297", "2026-12-19T20:30:00Z", "Texas Longhorns", "Boise State Broncos"],
+  ["401874298", "2026-12-20T00:30:00Z", "Miami Hurricanes", "Texas Tech Red Raiders"],
+  ["401874408", "2026-12-21T19:30:00Z", "Texas State Bobcats", "Western Michigan Broncos"],
+  ["401874410", "2026-12-22T22:00:00Z", "Georgia Southern Eagles", "Toledo Rockets"],
+  ["401874411", "2026-12-23T01:30:00Z", "Washington Huskies", "Arizona State Sun Devils"],
+  ["401874413", "2026-12-23T22:30:00Z", "Air Force Falcons", "UTSA Roadrunners"],
+  ["401915245", "2026-12-24T00:30:00Z", "Oregon State Beavers", "Stanford Cardinal"],
+  ["401874414", "2026-12-24T02:00:00Z", "New Mexico Lobos", "Liberty Flames"],
+  ["401874415", "2026-12-24T19:30:00Z", "Tulane Green Wave", "Wyoming Cowboys"],
+  ["401874416", "2026-12-25T00:00:00Z", "UNLV Rebels", "San Diego State Aztecs"],
+  ["401874417", "2026-12-26T17:00:00Z", "Northwestern Wildcats", "Virginia Cavaliers"],
+  ["401874418", "2026-12-26T19:00:00Z", "Pittsburgh Panthers", "James Madison Dukes"],
+  ["401874419", "2026-12-26T20:30:00Z", "North Carolina Tar Heels", "Illinois Fighting Illini"],
+  ["401874420", "2026-12-26T22:30:00Z", "Central Michigan Chippewas", "Marshall Thundering Herd"],
+  ["401874422", "2026-12-27T00:30:00Z", "UCF Knights", "Minnesota Golden Gophers"],
+  ["401874423", "2026-12-28T19:00:00Z", "Virginia Tech Hokies", "Army Black Knights"],
+  ["401915453", "2026-12-28T22:00:00Z", "Arizona Wildcats", "Duke Blue Devils"],
+  ["401874424", "2026-12-29T19:00:00Z", "South Carolina Gamecocks", "East Carolina Pirates"],
+  ["401874425", "2026-12-29T22:30:00Z", "Clemson Tigers", "Oklahoma State Cowboys"],
+  ["401874426", "2026-12-30T02:00:00Z", "Oregon Ducks", "Houston Cougars"],
+  ["401874427", "2026-12-30T16:30:00Z", "Auburn Tigers", "Louisville Cardinals"],
+  ["401874428", "2026-12-30T20:00:00Z", "Kentucky Wildcats", "Penn State Nittany Lions"],
+  ["401874429", "2026-12-31T17:00:00Z", "Nebraska Cornhuskers", "Florida Gators"],
+  ["401874396", "2026-12-31T19:00:00Z", "UCLA Bruins", "SMU Mustangs"],
+  ["401874430", "2026-12-31T20:45:00Z", "Ole Miss Rebels", "USC Trojans"],
+  ["401874431", "2027-01-01T00:30:00Z", "Missouri Tigers", "Baylor Bears"],
+  ["401874432", "2027-01-02T17:00:00Z", "Wisconsin Badgers", "Oklahoma Sooners"],
+  ["401874433", "2027-01-02T20:30:00Z", "Louisiana Tech Bulldogs", "Memphis Tigers"],
+  ["401923399", "2027-01-02T21:30:00Z", "North Dakota State Bison", "Ohio Bobcats"],
+  ["401874395", "2027-01-03T00:30:00Z", "LSU Tigers", "Iowa State Cyclones"],
 ];
 
 export const events: readonly NcaafSportEventSeed[] = Schedule.map(
