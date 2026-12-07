@@ -2228,6 +2228,24 @@ export const events: readonly UfcEventSeed[] = [
           placement: "prelims",
         },
       },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Malcolm Wellmaker",
+          fightId: "fight-12",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "John Yannis",
+          fightId: "fight-12",
+          placement: "prelims",
+        },
+      },
     ],
   },
 ];
