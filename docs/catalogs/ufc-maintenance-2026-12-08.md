@@ -31,4 +31,4 @@ Frozen-lockfile dependency installation completed after the initial build lacked
 
 ## PR #264 integration validation
 
-Pending sequential validation of the merged branch. Existing schedule data and evidence preserved.
+Merged main c21c855a with normal two-parent commit f004ad86. Sequential pnpm build, pnpm test (407 passed, 3 skipped), pnpm lint and pnpm typecheck passed. Retried explicit local PostgreSQL import: four boundary tests passed; import remains unavailable with ECONNREFUSED 127.0.0.1:5432. Cloud deployment test excluded. git diff --check passed. Diff against fresh main contains only UFC participants, subjects, revision, related count assertions and this evidence ledger; seed/config.ts matches main and no other collection revision changed. Existing schedule data and evidence preserved.
