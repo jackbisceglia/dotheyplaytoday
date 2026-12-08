@@ -11,8 +11,8 @@ type NcaamScheduleEntry = readonly [
 ];
 
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-07.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-07.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-08.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-08.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -1898,7 +1898,7 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909766", "2026-12-13T02:00:00Z", "Colorado Buffaloes", "Central Arkansas Bears"],
   ["401925714", "2026-12-13T03:00:00Z", "Utah State Aggies", "Winthrop Eagles"],
   ["401911462", "2026-12-13T03:00:00Z", "Nevada Wolf Pack", "Sam Houston Bearkats"],
-  ["401921421", "2026-12-13T22:30:00Z", "North Texas Mean Green", "Texas State Bobcats"],
+  ["401921421", "2026-12-13T21:30:00Z", "North Texas Mean Green", "Texas State Bobcats"],
   ["401917571", "2026-12-14T00:00:00Z", "McNeese Cowboys", "Loyola Marymount Lions"],
   ["401911463", "2026-12-18T21:30:00Z", "Nevada Wolf Pack", "Colorado State Rams"],
   ["401925777", "2026-12-19T00:00:00Z", "Davidson Wildcats", "Drake Bulldogs"],
@@ -2014,6 +2014,28 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401917582", "2026-12-21T00:00:00Z", "Arizona State Sun Devils", "San Diego Toreros"],
   ["401911478", "2026-12-23T00:30:00Z", "San José State Spartans", "UC San Diego Tritons"],
   ["401911479", "2026-12-30T00:30:00Z", "San José State Spartans", "Lincoln (CA) Oaklanders"],
+  // Confirmed December 8; see docs/catalogs/ncaam-maintenance-2026-12-08.md.
+  ["401921726", "2026-12-21T18:00:00Z", "Miami Hurricanes", "South Carolina Upstate Spartans"],
+  ["401920814", "2026-12-21T19:00:00Z", "Texas A&M Aggies", "North Florida Ospreys"],
+  ["401919791", "2026-12-21T19:00:00Z", "Notre Dame Fighting Irish", "Le Moyne Dolphins"],
+  ["401919027", "2026-12-21T20:00:00Z", "UAB Blazers", "UNC Asheville Bulldogs"],
+  ["401909757", "2026-12-21T20:00:00Z", "Baylor Bears", "College of the Ozarks Bobcats"],
+  ["401921829", "2026-12-21T22:00:00Z", "Vanderbilt Commodores", "Milwaukee Panthers"],
+  ["401920408", "2026-12-21T23:00:00Z", "Virginia Tech Hokies", "VMI Keydets"],
+  ["401909781", "2026-12-21T23:00:00Z", "Iowa State Cyclones", "Northern Arizona Lumberjacks"],
+  ["401920950", "2026-12-21T23:30:00Z", "Eastern Michigan Eagles", "Grace Christian Tigers"],
+  ["401909692", "2026-12-22T00:00:00Z", "Duke Blue Devils", "Texas Tech Red Raiders"],
+  ["401909715", "2026-12-22T00:00:00Z", "Pittsburgh Panthers", "Cleveland State Vikings"],
+  ["401924863", "2026-12-22T00:00:00Z", "Pepperdine Waves", "Quinnipiac Bobcats"],
+  ["401922518", "2026-12-22T00:00:00Z", "Northern Iowa Panthers", "Bradley Braves"],
+  ["401921771", "2026-12-22T00:00:00Z", "West Virginia Mountaineers", "South Carolina State Bulldogs"],
+  ["401919038", "2026-12-22T00:00:00Z", "Wichita State Shockers", "Jacksonville State Gamecocks"],
+  ["401911247", "2026-12-22T00:00:00Z", "Richmond Spiders", "Lafayette Leopards"],
+  ["401906874", "2026-12-22T01:00:00Z", "Texas Longhorns", "Prairie View A&M Panthers"],
+  ["401909805", "2026-12-22T01:00:00Z", "Kansas State Wildcats", "Lindenwood Lions"],
+  ["401922517", "2026-12-22T02:00:00Z", "Illinois State Redbirds", "Belmont Bruins"],
+  ["401925836", "2026-12-22T19:00:00Z", "North Texas Mean Green", "Southwest Mustangs"],
+  ["401929618", "2026-12-30T02:00:00Z", "UTEP Miners", "New Mexico Highlands Cowboys"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
