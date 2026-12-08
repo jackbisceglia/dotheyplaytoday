@@ -8,12 +8,12 @@ from December 13 22:30 UTC to 21:30 UTC. Catalog: 2,003 stored / 2,001 active.
 All existing IDs, source IDs, other starts, participants and cancellations survive.
 Derived feeds include every supported participant; no new subscribable subjects.
 
-Base/main: `5efdc64c4f57b1f434e61aadf677f719a5789e84`.
-Branch: `chore/refresh-ncaam-schedule-2`. Read merged PR #262 and December 7
-ledger. No open same-league PR. Main re-fetched before edits; NBA #265 and UFC
-#266 both propose December 8 .1, so this change uses .2. Reconcile shared version
-conflicts at integration; neither PR is assumed merged. Per-collection revision
-proposal #264 is still open; follow the current shared-version architecture.
+Base/main after forward merge: `c21c855ae56f80a392a3e43e72f8dd1c23326158`.
+Branch: `chore/refresh-ncaam-schedule-2`; PR #267. Merged #264 from fresh main
+with a normal merge commit, preserving schedule data and evidence. Kept main's
+`seed/config.ts` and bumped only `sports.ncaam`'s manual collection revision in
+`index.ts` from main's `2026-12-07.1` to `2026-12-08.1`. Other collection
+revisions remain unchanged. No shared seed-version bump remains.
 
 ## Evidence decisions
 
@@ -1001,11 +1001,11 @@ Compared 898 records: 382 primary-window, 350 historical, 166 future. Every stor
 
 ## Validation and resume
 
-Validated after final catalog edits, sequentially: `pnpm install --frozen-lockfile`,
+Revalidated after integrating #264 and the collection revision change, sequentially: `pnpm install --frozen-lockfile`,
 `pnpm --filter @dtpt/core build`, `pnpm --filter @dtpt/data typecheck`,
 `pnpm --filter @dtpt/data test`, `pnpm lint`, `pnpm --filter @dtpt/data build`,
 `pnpm --filter @dtpt/api build`, `pnpm --filter @dtpt/jobs build`, and
-`pnpm typecheck`. Data tests: 89 passed; two optional database integration tests
+`pnpm typecheck`. Data tests: 97 passed; two optional database integration tests
 skipped without `UFC_TEST_DATABASE_URL`. No persistent infrastructure started.
 Initial core build could not find tsrs before dependency installation; rerun
 passed. Tuple audit: 21 additions, one time-only correction, no removed identities,

@@ -7,8 +7,9 @@ notes on other leagues are at the end.
 
 ## Rules
 
-- Touch only the league's `events.ts` and `subjects.ts` plus `CatalogSeedVersion`
-  in `packages/data/src/seed/config.ts`. Never mix leagues in one change.
+- Touch only the league's `events.ts`, `subjects.ts`, and `revision` in
+  `index.ts` (plus its `schedule.test.ts` when counts change). Never mix leagues
+  in one change or introduce a shared seed version file.
 - Add only games that are certain to happen: both teams known, date and time
   published. Skip "if necessary" games (for example a Game 3 in a best-of-three
   round) and games with placeholder teams (`ATL/PHI`, `AL Lower Seed`). Add them
@@ -47,9 +48,16 @@ notes on other leagues are at the end.
 4. In `subjects.ts`, append `Games._<sourceGameId>.sourceId,` to the end of `feedIds`
    for both the home and away team.
 
-5. Bump `CatalogSeedVersion` in `packages/data/src/seed/config.ts` to today's
-   date with a `.1` suffix (`.2` for a second change the same day). The seed
-   only reruns when this changes.
+5. Bump `revision` in `packages/data/src/sports/<league>/index.ts` to today's
+   date with a positive `.N` suffix (`YYYY-MM-DD.1`, `.2` for a second change
+   the same day). `alchemy.run.ts` derives `SeedProduction`'s `version` input
+   from every registered collection's `<id>::<revision>` sorted and joined by
+   `\n`, so `SeedProduction` only reruns when a collection's `revision` (or the
+   database target) changes. Note the whole-catalog opt-in caveat:
+   `SeedProduction` still runs one transactional whole-catalog import, so
+   bumping any single collection re-imports all checked-in collections, and
+   unbumped checked-in edits in another collection will also be imported the
+   next time any collection bumps its revision.
 
 6. Verify:
 
@@ -60,7 +68,8 @@ notes on other leagues are at the end.
    pnpm lint && pnpm typecheck
    ```
 
-   `git diff --stat` should show exactly the three files above.
+   `git diff --stat` should show only the league's `events.ts`, `subjects.ts`,
+   and `index.ts` (plus its `schedule.test.ts` if applicable).
 
 7. Open a PR titled `feat(data): add MLB wild card series schedule` (or `fix(data)`
    for corrections) describing the source query and which games were
