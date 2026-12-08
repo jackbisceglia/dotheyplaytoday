@@ -12,7 +12,7 @@ import {
   Planetscale,
 } from "./packages/core/dist/lib/database/clients/postgres/resource.js";
 import { SeedDev, SeedProduction } from "./packages/data/dist/seed/action.js";
-import { CatalogSeedVersion } from "./packages/data/dist/seed/config.js";
+import { CatalogDeployRevision } from "./packages/data/dist/seed/index.js";
 import NotifyJobWorker from "./packages/jobs/dist/notify/worker.js";
 import OpsWorker from "./packages/jobs/dist/ops/worker.js";
 import Web, { bindWebUrl } from "./packages/web/resource.ts";
@@ -39,7 +39,7 @@ export default Alchemy.Stack(
     if (stage === "production") {
       yield* SeedProduction("SeedProduction", {
         target: DatabaseTarget,
-        version: CatalogSeedVersion,
+        version: CatalogDeployRevision,
       });
     } else if (context.dev) {
       yield* SeedDev("SeedDev", {});

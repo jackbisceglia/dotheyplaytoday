@@ -2,9 +2,15 @@
 
 UFC uses the versioned catalog action, alongside the existing team collections.
 Edit `packages/data/src/mma/ufc/events.ts` and `subjects.ts`, validate, and bump
-`CatalogSeedVersion` in `packages/data/src/seed/config.ts`. Like each sports league,
-UFC exports a collection from `index.ts` registered in `SeedCollections`. The shared
-`seedCatalog` transaction imports whichever collections are supplied. Its default
+`revision` (`YYYY-MM-DD.N` with a positive suffix) in
+`packages/data/src/mma/ufc/index.ts`. Like each sports league,
+UFC exports a collection from `index.ts` registered in `SeedCollections`.
+`SeedProduction` derives its `version` input from all registered collections'
+sorted `<id>::<revision>` pairs and runs the shared transactional whole-catalog
+`seedCatalog` import whenever any collection's `revision` changes (whole-catalog
+opt-in caveat: bumping `mma.ufc` re-imports every checked-in collection, and
+unbumped checked-in edits in another collection are still imported on the next
+triggered seed). Its default
 `future` strategy skips events before yesterday at 00:00 UTC; use `strategy: "all"`
 for explicit historical corrections. Skipped cards and their existing feeds remain untouched. Development includes all supported fighters/coverage subjects and
 only cards in the existing two-day seed window.
@@ -65,7 +71,7 @@ Never infer cancellation from a missing search result, failed scrape, or shorten
 listing. Report verified changes, verified no changes within stated coverage,
 partial verification, or blocked, with specific withheld facts and source outcomes.
 
-Git history and the catalog seed version track updates; there is no separate
+Git history and the collection's `revision` track updates; there is no separate
 per-card revision or stale-snapshot check.
 
 ### Historical snapshots (not current maintenance gates)
@@ -126,7 +132,8 @@ The current top-15 snapshot is from October 6, 2026. Set `p4p` to the integer
 rank (1–15), or `null` for unranked fighters and all women's fighters. Clear old
 ranks when updating the list; add missing ranked fighters even without a booked
 fight, using an empty feed list until an imported card includes them. The picker
-shows ranks 1–15 when search is empty. Bump `CatalogSeedVersion` after rank changes,
+shows ranks 1–15 when search is empty. Bump `revision` in
+`packages/data/src/mma/ufc/index.ts` after rank changes,
 as for other catalog updates.
 
 ### Ongoing identity and update rules
@@ -158,7 +165,8 @@ as for other catalog updates.
    fights until a removal or replacement is confirmed.
 4. Retain confirmed metadata when a source omits fields. Venue and both
    timing instants are required. Hold new cards with missing times out of the
-   catalog. Review the diff and bump the catalog seed version for updates;
+   catalog. Review the diff and bump `revision` in
+   `packages/data/src/mma/ufc/index.ts` for updates;
    reseeding the same snapshot is repeatable. Replaying an older catalog will
    restore its old values, exactly as for sports, so use the current checkout.
 5. Mark a cancelled card `availability: "cancelled"`; do not delete it. For a

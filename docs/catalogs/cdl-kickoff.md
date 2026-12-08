@@ -30,7 +30,11 @@ Houston Empire, Gentle Pink, and Gentle Green, where a secondary listing differe
    `CDL Kickoff Minor`. The dashboard and emails show this when present.
    An event can use a more specific name once a round is confirmed. Leave it
    absent for matches that do not need event context.
-4. Bump `CatalogSeedVersion` and run validation. For a cancellation or opponent
+4. Bump `revision` (`YYYY-MM-DD.N` with a positive suffix) in
+   `packages/data/src/sports/cdl/index.ts` and run validation. Because
+   `SeedProduction` remains a single whole-catalog transaction, bumping CDL's
+   revision triggers a full checked-in catalog import on the next production
+   deploy (whole-catalog opt-in caveat). For a cancellation or opponent
    correction, account for existing event and feed rows. The catalog import
    upserts events and adds feed edges, and removing a source row alone leaves
    previously imported rows in place.

@@ -40,6 +40,9 @@ const input = [
 ];
 
 const seedServices = () => {
+  const upsertSubject = vi.fn<Subjects["Service"]["upsert"]>((subject) =>
+    Effect.succeed(subject),
+  );
   const upsert = vi.fn<Events["Service"]["upsert"]>((event) => {
     if (!event.id) return Effect.die("Missing fixture event ID");
     return Effect.succeed({ ...event, id: event.id });
@@ -61,7 +64,7 @@ const seedServices = () => {
     } as unknown as Database),
     Layer.mock(Events, { upsert, setParticipants: participants }),
     Layer.mock(Subjects, {
-      upsert: (subject) => Effect.succeed(subject),
+      upsert: upsertSubject,
       addEventToFeed: addFeed,
       removeEventFromFeeds: reconcile,
       get: (id) => {
@@ -75,7 +78,15 @@ const seedServices = () => {
     }),
   );
 
-  return { upsert, participants, addFeed, transaction, reconcile, layer };
+  return {
+    upsertSubject,
+    upsert,
+    participants,
+    addFeed,
+    transaction,
+    reconcile,
+    layer,
+  };
 };
 
 describe("catalog seed cutoff", () => {
@@ -175,4 +186,60 @@ describe("UFC uses the shared catalog workflow", () => {
       }),
     );
   }
+});
+
+describe("catalog revision boundaries", () => {
+  it.effect(
+    "accepts fixtures without a release revision and keeps revision metadata out of DB writes",
+    () =>
+      Effect.gen(function* () {
+        yield* TestClock.setTime(Date.parse("2026-10-08T00:30:00Z"));
+        const fixture = input[0];
+        if (!fixture) throw new Error("Missing seed fixture");
+        const { revision: _omitted, ...fixtureWithoutRevision } = fixture;
+
+        const withoutRevServices = seedServices();
+        const importedWithoutRevision = yield* seedCatalog({
+          collections: [fixtureWithoutRevision],
+          strategy: "all",
+        }).pipe(Effect.provide(withoutRevServices.layer));
+        expect(importedWithoutRevision[0]?.revision).toBeUndefined();
+        expect(withoutRevServices.upsert).toHaveBeenCalledTimes(4);
+
+        const withRevServices = seedServices();
+        yield* seedCatalog({
+          collections: [fixture],
+          strategy: "all",
+        }).pipe(Effect.provide(withRevServices.layer));
+
+        for (const [subject] of withRevServices.upsertSubject.mock.calls) {
+          expect(subject).not.toHaveProperty("revision");
+        }
+        for (const [event] of withRevServices.upsert.mock.calls) {
+          expect(event).not.toHaveProperty("revision");
+        }
+        for (const [, eventParticipants] of withRevServices.participants.mock
+          .calls) {
+          for (const participant of eventParticipants) {
+            expect(participant).not.toHaveProperty("revision");
+          }
+        }
+        for (const [edge] of withRevServices.addFeed.mock.calls) {
+          expect(edge).not.toHaveProperty("revision");
+        }
+      }),
+  );
+
+  it.effect("rejects duplicate collection IDs during catalog decoding", () =>
+    Effect.gen(function* () {
+      const fixture = input[0];
+      if (!fixture) throw new Error("Missing seed fixture");
+
+      const error = yield* decodeSeedCollections([
+        fixture,
+        { ...fixture, subjects: [], events: [] },
+      ]).pipe(Effect.flip);
+      expect(error._tag).toBe("SchemaError");
+    }),
+  );
 });
