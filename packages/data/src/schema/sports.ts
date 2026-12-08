@@ -9,7 +9,7 @@ import { SportParticipant } from "@dtpt/core/modules/events/participants/variant
 import { SportEvent } from "@dtpt/core/modules/events/variants/sport.schema";
 import { HashSet, Schema } from "effect";
 
-import { SeedCollectionId } from "./seed.js";
+import { SeedCollectionId, SeedCollectionRevision } from "./seed.js";
 
 export type SportSubjectSeed = typeof SportSubjectSeed.Type;
 export const SportSubjectSeed = Schema.Struct({
@@ -49,9 +49,19 @@ export const SportEventSeed = Schema.Struct({
 export type SportsSeed = typeof SportsSeed.Type;
 export const SportsSeed = Schema.Struct({
   id: SeedCollectionId,
+  revision: Schema.optionalKey(SeedCollectionRevision),
   subjects: Schema.Array(SportSubjectSeed),
   events: Schema.Array(SportEventSeed),
 });
 
 export type SportsSeedEncoded = typeof SportsSeedEncoded.Type;
 export const SportsSeedEncoded = Schema.toEncoded(SportsSeed);
+
+export type SportsCatalogSeed = typeof SportsCatalogSeed.Type;
+export const SportsCatalogSeed = Schema.Struct({
+  ...SportsSeed.fields,
+  revision: SeedCollectionRevision,
+});
+
+export type SportsCatalogSeedEncoded = typeof SportsCatalogSeedEncoded.Type;
+export const SportsCatalogSeedEncoded = Schema.toEncoded(SportsCatalogSeed);

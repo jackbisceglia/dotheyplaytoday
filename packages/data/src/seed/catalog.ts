@@ -9,7 +9,11 @@ import {
 } from "@dtpt/core";
 import { DateTime, Effect, HashMap, Option, Predicate, Schema } from "effect";
 
-import { SeedCollection, type SeedCollectionInput } from "../schema/catalog.js";
+import {
+  type SeedCollection,
+  type SeedCollectionInput,
+  SeedCollectionList,
+} from "../schema/catalog.js";
 import { validateMmaSubject, validateMmaEvent } from "./mma.js";
 import { SeedCollections } from "./index.js";
 
@@ -34,9 +38,8 @@ export class SeedDuplicateEventSourceIdError extends Schema.TaggedError<SeedDupl
 type SeedSubject = SeedCollection["subjects"][number];
 type EventIndex = HashMap.HashMap<EventSourceId, EventId>;
 
-export const decodeSeedCollections = Schema.decodeUnknownEffect(
-  Schema.Array(SeedCollection),
-);
+export const decodeSeedCollections =
+  Schema.decodeUnknownEffect(SeedCollectionList);
 
 export const summarizeCatalog = (collections: readonly SeedCollection[]) => {
   const summary = {

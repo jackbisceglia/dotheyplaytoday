@@ -12,7 +12,7 @@ Read on December 8:
 - https://www.mmafighting.com/fight-card/508123/ufc-335 — explicitly places Green–Gordon in main card.
 - https://www.cbssports.com/ufc/event/31001753/ufc-335-oliveira-vs-lopes-december-12-2026/ — now explicitly places Green–Gordon under Main Card. Separate broadcaster and editorial listings agree on pairing and segment. Neither attributes placement to the other or a shared report. Their booking stories are not counted as independent placement confirmation.
 
-Targeted exact-name/event-date searches found no newer Green–Gordon withdrawal or correction. Added both as main fight-13 immediately after verification. Neither fighter existed in the current subject catalog; allocated each UUID once, omitted unverified optional profile links. Existing card ID, fight keys, source identity and derived feeds preserved. Seed version bumped from fresh-main 2026-12-07.4 to 2026-12-08.1.
+Targeted exact-name/event-date searches found no newer Green–Gordon withdrawal or correction. Added both as main fight-13 immediately after verification. Neither fighter existed in the current subject catalog; allocated each UUID once, omitted unverified optional profile links. Existing card ID, fight keys, source identity and derived feeds preserved. After integrating merged PR #264 with a forward merge commit, bumped only mma.ufc revision in packages/data/src/mma/ufc/index.ts from fresh-main 2026-12-07.1 to 2026-12-08.1. Kept main’s seed/config.ts unchanged; other collection revisions remain unchanged.
 
 Compared existing pairs against fallback listings: Oliveira–Lopes, Pereira–Pavlovich, Moreno–Johnson, Pinas–Ewert, Cavalcanti–Montague, Pasley–Tafa, Conceicao–Rojas, Phillips–Ewing, Hooper–Padilla, Gutierrez–Haddon, Hill–Dyer, Wellmaker–Yannis. No additional pairing edit supported. Hill–Dyer omission from Paramount does not remove the existing confirmed pair. Normalized early prelims remain prelims.
 
@@ -28,3 +28,7 @@ No concrete correction/provenance check remains pending. Later cards not expande
 ## Validation
 
 Frozen-lockfile dependency installation completed after the initial build lacked tsrs. Sequential pnpm build, pnpm test (399 passed, 3 skipped), pnpm lint and pnpm typecheck passed; existing suggestion diagnostics remain. Updated existing subject/participant count assertions. Explicit local PostgreSQL test: four boundary tests passed, real import failed with ECONNREFUSED 127.0.0.1:5432. No psql/postgres tooling available to create the empty local dtpt_ufc_test database, so real import validation is unavailable, not passed. No remote database used. Cloud deployment validation excluded. git diff --check passed. Re-fetched main before publication; unchanged.
+
+## PR #264 integration validation
+
+Pending sequential validation of the merged branch. Existing schedule data and evidence preserved.
