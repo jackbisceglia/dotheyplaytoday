@@ -13,7 +13,7 @@ import {
 } from "@dtpt/core/modules/subjects/variants/mma.schema";
 import { Array, Schema } from "effect";
 
-import { SeedCollectionId } from "./seed.js";
+import { SeedCollectionId, SeedCollectionRevision } from "./seed.js";
 
 export type MmaSubjectSeed = typeof MmaSubjectSeed.Type;
 export const MmaSubjectSeed = Schema.Union([
@@ -75,9 +75,19 @@ export const MmaEventSeed = Schema.Struct({
 export type MmaSeed = typeof MmaSeed.Type;
 export const MmaSeed = Schema.Struct({
   id: SeedCollectionId,
+  revision: Schema.optionalKey(SeedCollectionRevision),
   subjects: Schema.Array(MmaSubjectSeed),
   events: Schema.Array(MmaEventSeed),
 });
 
 export type MmaSeedEncoded = typeof MmaSeedEncoded.Type;
 export const MmaSeedEncoded = Schema.toEncoded(MmaSeed);
+
+export type MmaCatalogSeed = typeof MmaCatalogSeed.Type;
+export const MmaCatalogSeed = Schema.Struct({
+  ...MmaSeed.fields,
+  revision: SeedCollectionRevision,
+});
+
+export type MmaCatalogSeedEncoded = typeof MmaCatalogSeedEncoded.Type;
+export const MmaCatalogSeedEncoded = Schema.toEncoded(MmaCatalogSeed);

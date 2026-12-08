@@ -1,3 +1,7 @@
+import { Schema } from "effect";
+
+import type { RegisteredSeedCollectionInput } from "../schema/catalog.js";
+import { SeedCollectionRevisionEntries } from "../schema/seed.js";
 import { cdlCollection } from "../sports/cdl/index.js";
 import { nbaCollection } from "../sports/nba/index.js";
 import { nflCollection } from "../sports/nfl/index.js";
@@ -17,4 +21,20 @@ export const SeedCollections = [
   ncaamCollection,
   ncaafCollection,
   cdlCollection,
-] as const;
+] as const satisfies readonly RegisteredSeedCollectionInput[];
+
+export const deriveCatalogDeployRevision = (
+  collections: readonly { readonly id: string; readonly revision: string }[],
+): string => {
+  const validated = Schema.decodeUnknownSync(SeedCollectionRevisionEntries)(
+    collections,
+  );
+
+  return validated
+    .map(({ id, revision }) => `${id}::${revision}`)
+    .sort()
+    .join("\n");
+};
+
+export const CatalogDeployRevision =
+  deriveCatalogDeployRevision(SeedCollections);
