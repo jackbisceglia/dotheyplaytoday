@@ -173,20 +173,28 @@ describe("catalog deploy revision", () => {
   });
 
   it("changes the derived deploy revision when any single collection revision bumps", () => {
-    const bumped = SeedCollections.map((collection) =>
-      collection.id === "sports.nba"
-        ? { ...collection, revision: "2026-12-07.1" }
-        : collection,
-    );
+    const base = [
+      { id: "sports.nba", revision: "2026-12-06.1" },
+      { id: "mma.ufc", revision: "2026-12-07.1" },
+    ];
+    const bumped = [
+      { id: "sports.nba", revision: "2026-12-07.1" },
+      { id: "mma.ufc", revision: "2026-12-07.1" },
+    ];
 
+    const initial = deriveCatalogDeployRevision(base);
     const next = deriveCatalogDeployRevision(bumped);
-    expect(next).not.toBe(CatalogDeployRevision);
-    expect(next).toContain("sports.nba::2026-12-07.1");
-    expect(next).toContain("mma.ufc::2026-12-07.1");
+    expect(next).not.toBe(initial);
+    expect(next).toBe("mma.ufc::2026-12-07.1\nsports.nba::2026-12-07.1");
   });
 
   it("validates strict whole revision strings and rejects invalid dates, suffixes, and newlines", () => {
-    for (const valid of ["2026-12-07.1", "2026-12-07.10", "2024-02-29.2"]) {
+    for (const valid of [
+      "0099-12-31.1",
+      "2026-12-07.1",
+      "2026-12-07.10",
+      "2024-02-29.2",
+    ]) {
       expect(Schema.decodeSync(SeedCollectionRevision)(valid)).toBe(valid);
     }
 
@@ -343,10 +351,17 @@ describe("catalog deploy revision", () => {
         ).toBe("noop");
 
         // Bumping one collection triggers a re-run with the updated multiline revision.
+        const bumpRevision = (revision: string) => {
+          const [date, suffix] = revision.split(".");
+          if (!date || !suffix) {
+            throw new Error(`Invalid revision: ${revision}`);
+          }
+          return `${date}.${String(Number(suffix) + 1)}`;
+        };
         const bumpedRevision = deriveCatalogDeployRevision(
           SeedCollections.map((collection) =>
             collection.id === "sports.nba"
-              ? { ...collection, revision: "2026-12-07.1" }
+              ? { ...collection, revision: bumpRevision(collection.revision) }
               : collection,
           ),
         );
