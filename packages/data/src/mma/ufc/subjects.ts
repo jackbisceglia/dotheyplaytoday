@@ -13,6 +13,28 @@ type UfcSubjectSeed = MmaSeedEncoded["subjects"][number];
 
 // Champions, divisional top 15, and P4P: https://www.ufc.com/rankings (October 6, 2026).
 export const Fighters = {
+  KingGreen: {
+    id: "e72a7296-f412-43ad-8c91-20802e411b5a",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "King Green",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("King Green"),
+  },
+  JaredGordon: {
+    id: "af7fc972-14a2-4713-969e-7add9ddc9a8f",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Jared Gordon",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Jared Gordon"),
+  },
   MaironSantos: {
     id: "7f37592b-c606-431c-b354-552d4f200cb1",
     _tag: "mma_fighter",

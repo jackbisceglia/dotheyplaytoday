@@ -2246,6 +2246,24 @@ export const events: readonly UfcEventSeed[] = [
           placement: "prelims",
         },
       },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "King Green",
+          fightId: "fight-13",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Jared Gordon",
+          fightId: "fight-13",
+          placement: "main",
+        },
+      },
     ],
   },
 ];

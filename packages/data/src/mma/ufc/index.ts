@@ -4,7 +4,7 @@ import { subjects } from "./subjects.js";
 
 export const ufcCollection = MmaCatalogSeedEncoded.make({
   id: "mma.ufc",
-  revision: "2026-12-07.1",
+  revision: "2026-12-08.1",
   subjects,
   events,
 });
