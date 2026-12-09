@@ -11,10 +11,11 @@ import { EventsLayer } from "@dtpt/core/modules/events/service";
 import { SubjectsLayer } from "@dtpt/core/modules/subjects/service";
 import { SubscriptionsLayer } from "@dtpt/core/modules/subscriptions/service";
 import { UsersLayer } from "@dtpt/core/modules/users/service";
+import type { EmailAddress } from "@dtpt/core/modules/users/schema";
 import { Effect, Layer, pipe } from "effect";
 import { HttpRouter, HttpServerResponse } from "effect/http";
 import { createAuthLayerFromHyperdriveResource } from "./auth/auth.js";
-import { AuthConfig } from "./auth/config.js";
+import { AuthConfig, DevSignInEmailBinding } from "./auth/config.js";
 import { HttpApiLayer } from "./index.js";
 import { RateLimiterLayer } from "./rate-limit/service.js";
 
@@ -90,6 +91,25 @@ export const bindApiUrl = (worker: Cloudflare.Worker, api: Cloudflare.Worker) =>
         type: "plain_text",
         name: "VITE_API_URL_BASE",
         text: api.url.as<string>(),
+      },
+    ],
+  });
+
+/**
+ * Binds the seeded development user's email for dev-only sign-in convenience.
+ * Must only be called for isolated local development stacks.
+ * @returns {Effect.Effect<void>}
+ */
+export const bindDevSignInEmail = (
+  worker: Cloudflare.Worker,
+  email: EmailAddress,
+) =>
+  worker.bind("DevSignInEmail", {
+    bindings: [
+      {
+        type: "plain_text",
+        name: DevSignInEmailBinding,
+        text: email,
       },
     ],
   });

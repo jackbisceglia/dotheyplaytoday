@@ -1,6 +1,10 @@
+import { exactOptional } from "@dtpt/core/lib/utils";
+import { DEV_SIGN_IN_OTP } from "@dtpt/core/modules/auth/dev";
 import { makeAuthFixture } from "./fixtures.js";
 import { describe, expect, it } from "vitest";
 import { Schema } from "effect";
+
+import { DevSignInEmailBinding } from "../config.js";
 
 type Fixture = Awaited<ReturnType<typeof makeAuthFixture>>;
 
@@ -239,4 +243,176 @@ describe("email sign-in codes", () => {
       expect(response.status).toBe(attempt < 5 ? 200 : 429);
     }
   });
+});
+
+describe("dev seeded user sign-in code", () => {
+  const makeDevSeededFixture = () =>
+    makeAuthFixture({
+      stage: "dev_jack_feature",
+      env: { [DevSignInEmailBinding]: " User@Example.COM " },
+    });
+
+  it("issues the hashed fixed code without email delivery for the configured dev user and redeems once", async () => {
+    const f = await makeDevSeededFixture();
+
+    const sent = await sendCode(f, " User@Example.COM ");
+    expect(sent.status).toBe(200);
+    await expect(sent.json()).resolves.toEqual({ success: true });
+    await Promise.all(f.pending);
+
+    expect(f.sendConfirmationCode).not.toHaveBeenCalled();
+    expect(f.sendSignInCode).not.toHaveBeenCalled();
+
+    const [stored] = await f.rows("auth_verifications");
+    expect(stored?.identifier).toBe("sign-in-otp-user@example.com");
+    expect(stored?.value).not.toContain(DEV_SIGN_IN_OTP);
+    const expiresAt = stored?.expires_at;
+    if (!(expiresAt instanceof Date)) throw new Error("Missing expiry");
+    const ttl = expiresAt.getTime() - Date.now();
+    expect(ttl).toBeGreaterThan(9 * 60 * 1000);
+    expect(ttl).toBeLessThanOrEqual(10 * 60 * 1000);
+
+    const redeemed = await signIn(f, DEV_SIGN_IN_OTP, " User@Example.COM ");
+    expect(redeemed.status).toBe(200);
+    expect(redeemed.headers.get("set-cookie")).toContain("session_token");
+    expect(await redeemed.json()).toHaveProperty("confirmation", true);
+    expect(await isVerified(f)).toBe(true);
+    expect(await f.rows("auth_sessions")).toHaveLength(1);
+
+    const reused = await signIn(f, DEV_SIGN_IN_OTP);
+    expect(reused.status).toBe(400);
+    expect(await errorCode(reused)).toBe("INVALID_OTP");
+    expect(await f.rows("auth_sessions")).toHaveLength(1);
+
+    const secondSent = await sendCode(f, "user@example.com");
+    expect(secondSent.status).toBe(200);
+    await Promise.all(f.pending);
+    expect(f.sendSignInCode).not.toHaveBeenCalled();
+
+    const secondRedeemed = await signIn(f, DEV_SIGN_IN_OTP);
+    expect(secondRedeemed.status).toBe(200);
+    expect(await secondRedeemed.json()).not.toHaveProperty("confirmation");
+    expect(await f.rows("auth_sessions")).toHaveLength(2);
+  });
+
+  it("preserves issuance requirement, expiry, and attempt lockout for the dev fixed code", async () => {
+    const f = await makeDevSeededFixture();
+
+    const unissued = await signIn(f, DEV_SIGN_IN_OTP);
+    expect(unissued.status).toBe(400);
+    expect(await errorCode(unissued)).toBe("INVALID_OTP");
+
+    await sendCode(f, "user@example.com");
+    await f.database.exec(
+      "UPDATE auth_verifications SET expires_at = now() - interval '1 second'",
+    );
+    const expired = await signIn(f, DEV_SIGN_IN_OTP);
+    expect(expired.status).toBe(400);
+    expect(await errorCode(expired)).toBe("OTP_EXPIRED");
+
+    await sendCode(f, "user@example.com");
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const response = await signIn(f, wrong(DEV_SIGN_IN_OTP));
+      expect(response.status).toBe(400);
+      expect(await errorCode(response)).toBe("INVALID_OTP");
+    }
+    const locked = await signIn(f, DEV_SIGN_IN_OTP);
+    expect(locked.status).toBe(403);
+    expect(await errorCode(locked)).toBe("TOO_MANY_ATTEMPTS");
+    expect(await f.rows("auth_sessions")).toEqual([]);
+  });
+
+  it("keeps ordinary OTP issuance and email delivery for other users in the same dev stage", async () => {
+    const f = await makeDevSeededFixture();
+    await f.database.exec(
+      `INSERT INTO users (id, email, timezone, unsubscribe_token)
+       VALUES ('other-dev-user', 'other@example.com', 'America/New_York', 'other-unsubscribe-token')`,
+    );
+
+    const sent = await sendCode(f, "other@example.com");
+    expect(sent.status).toBe(200);
+    const code = await issuedCode(f, 0, f.sendConfirmationCode);
+    expect(f.sendConfirmationCode).toHaveBeenCalledExactlyOnceWith(
+      "other@example.com",
+      expect.stringMatching(/^\d{6}$/),
+    );
+
+    const redeemed = await signIn(f, code, "other@example.com");
+    expect(redeemed.status).toBe(200);
+    expect(await f.rows("auth_sessions")).toHaveLength(1);
+  });
+
+  it("does not issue a fixed code or create an account when the configured dev email does not exist", async () => {
+    const f = await makeAuthFixture({
+      stage: "dev_jack",
+      env: { [DevSignInEmailBinding]: "missing@example.com" },
+    });
+
+    const sent = await sendCode(f, "missing@example.com");
+    expect(sent.status).toBe(200);
+    await expect(sent.json()).resolves.toEqual({ success: true });
+    await Promise.all(f.pending);
+
+    expect(f.sendConfirmationCode).not.toHaveBeenCalled();
+    expect(f.sendSignInCode).not.toHaveBeenCalled();
+    expect(await f.rows("auth_verifications")).toEqual([]);
+
+    const redeemed = await signIn(f, DEV_SIGN_IN_OTP, "missing@example.com");
+    expect(redeemed.status).toBe(400);
+    expect(await errorCode(redeemed)).toBe("INVALID_OTP");
+    expect(await f.rows("users")).toHaveLength(1);
+  });
+
+  it.each([
+    "production",
+    "preview_123",
+    "staging",
+    "dev",
+    "development",
+    "",
+    undefined,
+  ])(
+    "fails closed outside dev_* stages even when DEV_SIGN_IN_EMAIL is set (stage: %s)",
+    async (stage) => {
+      const f = await makeAuthFixture({
+        ...exactOptional(stage, (stage) => ({ stage })),
+        env: { [DevSignInEmailBinding]: "user@example.com" },
+      });
+
+      const sent = await sendCode(f, "user@example.com");
+      expect(sent.status).toBe(200);
+      const code = await issuedCode(f, 0, f.sendConfirmationCode);
+      expect(f.sendConfirmationCode).toHaveBeenCalledExactlyOnceWith(
+        "user@example.com",
+        expect.stringMatching(/^\d{6}$/),
+      );
+
+      const redeemed = await signIn(f, code, "user@example.com");
+      expect(redeemed.status).toBe(200);
+    },
+  );
+
+  it.each([undefined, "", "not-an-email"])(
+    "fails closed in a dev_* stage when DEV_SIGN_IN_EMAIL is missing or invalid (%s)",
+    async (configuredEmail) => {
+      const f = await makeAuthFixture({
+        stage: "dev_jack",
+        env:
+          configuredEmail !== undefined
+            ? { [DevSignInEmailBinding]: configuredEmail }
+            : {},
+      });
+
+      const sent = await sendCode(f, "user@example.com");
+      expect(sent.status).toBe(200);
+      const code = await issuedCode(f, 0, f.sendConfirmationCode);
+      expect(f.sendConfirmationCode).toHaveBeenCalledExactlyOnceWith(
+        "user@example.com",
+        expect.stringMatching(/^\d{6}$/),
+      );
+
+      const redeemed = await signIn(f, code, "user@example.com");
+      expect(redeemed.status).toBe(200);
+    },
+  );
 });

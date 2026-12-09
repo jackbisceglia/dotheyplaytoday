@@ -165,6 +165,22 @@ marker in the sign-in success callback, before Better Auth notifies session
 listeners; Landing then carries it to `/home` for the existing confirmation
 message. Signup continues to request magic links.
 
+In isolated local development stacks (`AlchemyContext.dev` on a `dev_*` stage),
+`alchemy.run.ts` binds the configured seeded dev user's email (`SeedConfig`,
+defaulting to `fan@example.com`) to `ApiWorker` as `DEV_SIGN_IN_EMAIL`, and
+`packages/web/resource.ts` exposes the same email to the Vite dev server as
+`VITE_DEV_SIGN_IN_EMAIL`. When the API Worker's compiled `Stage` is a `dev_*`
+stage and `DEV_SIGN_IN_EMAIL` is bound, Better Auth's `emailOTP` `generateOTP`
+hook returns `123456` for that exact user's `sign-in` OTP requests and skips
+outbound email delivery for that issuance while preserving hashing, 10-minute
+expiry, three-attempt lockout, single-use redemption, confirmation state, and
+ordinary random-code email delivery for every other user. Outside local `dev_*`
+stacks, neither binding is provisioned and the server fails closed on its
+compiled `Stage` even if environment variables are present. Under `import.meta.env.DEV`,
+the login modal offers explicit fill-only buttons for the configured dev email
+and code (`123456`) without auto-submitting; Vite strips them from production
+builds.
+
 Auth rate limiting uses Better Auth's in-memory store, shared across auth
 instances within a Worker isolate. It allows five magic-link or sign-in-code requests and ten
 verification or code sign-in attempts per client IP per minute, using Cloudflare's

@@ -5,13 +5,18 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as AlchemyPlanetscale from "@alchemy.run/planetscale";
 import { Effect, Layer } from "effect";
 
-import ApiWorker, { bindApiUrl } from "./packages/api/dist/worker.js";
+import ApiWorker, {
+  bindApiUrl,
+  bindDevSignInEmail,
+} from "./packages/api/dist/worker.js";
 import { Domain } from "./packages/core/dist/lib/alchemy/domain/resource.js";
+import { isDevStage } from "./packages/core/dist/lib/alchemy/stage.js";
 import {
   DatabaseHyperdrive,
   Planetscale,
 } from "./packages/core/dist/lib/database/clients/postgres/resource.js";
 import { SeedDev, SeedProduction } from "./packages/data/dist/seed/action.js";
+import { SeedConfig } from "./packages/data/dist/seed/config.js";
 import { CatalogDeployRevision } from "./packages/data/dist/seed/index.js";
 import NotifyJobWorker from "./packages/jobs/dist/notify/worker.js";
 import OpsWorker from "./packages/jobs/dist/ops/worker.js";
@@ -55,6 +60,11 @@ export default Alchemy.Stack(
     yield* bindApiUrl(apiWorker, apiWorker);
     yield* bindWebUrl(apiWorker, web);
     yield* bindWebUrl(notifyJobWorker, web);
+
+    if (context.dev && isDevStage(stage)) {
+      const seed = yield* SeedConfig;
+      yield* bindDevSignInEmail(apiWorker, seed.email);
+    }
 
     return {
       databaseId: planetscale.database.id,
