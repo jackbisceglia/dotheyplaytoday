@@ -8,7 +8,7 @@ type NbaScheduleEntry = readonly [
   awayTeam: string,
 ];
 
-// Includes the 30 NBA Cup flex games that complete the 82-game regular season.
+// Includes the 30 NBA Cup flex games and the additional Cup championship.
 // prettier-ignore
 const Schedule: readonly NbaScheduleEntry[] = [
   ["401909088", "2026-10-20T19:00:00Z", "Detroit Pistons", "Boston Celtics"],
@@ -366,6 +366,7 @@ const Schedule: readonly NbaScheduleEntry[] = [
   ["401937115", "2026-12-11T03:00:00Z", "Los Angeles Lakers", "Utah Jazz"],
   ["401937116", "2026-12-11T03:00:00Z", "Sacramento Kings", "Minnesota Timberwolves"],
   ["401937117", "2026-12-11T03:30:00Z", "LA Clippers", "Houston Rockets"],
+  ["401909456", "2026-12-12T01:00:00Z", "Boston Celtics", "San Antonio Spurs"],
   ["401910090", "2026-12-12T22:00:00Z", "Memphis Grizzlies", "Milwaukee Bucks"],
   ["401910091", "2026-12-13T00:00:00Z", "Washington Wizards", "Charlotte Hornets"],
   ["401910092", "2026-12-13T00:30:00Z", "Philadelphia 76ers", "Orlando Magic"],
