@@ -53,6 +53,8 @@ export function Layout(props: LayoutProps) {
         Skip to main content
       </a>
 
+      <div class="status-bar-fill" aria-hidden="true" />
+
       {/* Header and page fill the first screen together, so the footer starts
           at the fold without the page ever scrolling past its content. */}
       <div class="site-page">
