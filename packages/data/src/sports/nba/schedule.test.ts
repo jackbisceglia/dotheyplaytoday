@@ -7,7 +7,10 @@ import { events } from "./events.js";
 import { nbaCollection } from "./index.js";
 import { subjects } from "./subjects.js";
 
-const announcedGameCount = 1_230;
+const regularSeasonGameCount = 1_230;
+const cupChampionshipSourceId =
+  "sports_game:espn:00000000-0000-4000-8000-000401909456";
+const announcedGameCount = regularSeasonGameCount + 1;
 const gamesPerTeam = 82;
 const scheduleEvents: readonly SportsSeedEncoded["events"][number][] = events;
 type ScheduleEvent = (typeof scheduleEvents)[number];
@@ -54,8 +57,11 @@ describe("2026-27 NBA schedule", () => {
     expect(subjectsByTitle.size).toBe(subjects.length);
 
     for (const subject of subjects) {
-      expect(subject.feedIds).toHaveLength(gamesPerTeam);
-      expect(new Set(subject.feedIds).size).toBe(gamesPerTeam);
+      const regularSeasonFeedIds = subject.feedIds.filter(
+        (sourceId) => sourceId !== cupChampionshipSourceId,
+      );
+      expect(regularSeasonFeedIds).toHaveLength(gamesPerTeam);
+      expect(new Set(subject.feedIds).size).toBe(subject.feedIds.length);
 
       for (const sourceId of subject.feedIds) {
         feedCounts.set(sourceId, (feedCounts.get(sourceId) ?? 0) + 1);
@@ -119,7 +125,7 @@ describe("2026-27 NBA schedule", () => {
         });
       }
 
-      expect(teamSchedule.size).toBe(gamesPerTeam);
+      expect(teamSchedule.size).toBe(subject.feedIds.length);
       schedulesByTeam.set(team, teamSchedule);
     }
 
@@ -143,14 +149,20 @@ describe("2026-27 NBA schedule", () => {
     }
   });
 
-  it("covers the announced season window and Boston Celtics feed", () => {
+  it("includes the Cup championship as an extra game for both finalists", () => {
+    const championship = scheduleEvents.find(
+      (event) => event.sourceId === cupChampionshipSourceId,
+    );
+    expect(championship?.startsAt).toBe("2026-12-12T01:00:00Z");
+    expect(championship?.participants.map(({ details }) => details)).toEqual([
+      { _tag: "sports_game", role: "home", title: "Boston Celtics" },
+      { _tag: "sports_game", role: "away", title: "San Antonio Spurs" },
+    ]);
+  });
+
+  it("covers the announced season window", () => {
     const startsAt = scheduleEvents.map((event) => event.startsAt).sort();
     expect(startsAt[0]).toBe("2026-10-20T19:00:00Z");
     expect(startsAt.at(-1)).toBe("2027-04-12T00:30:00Z");
-
-    const boston = subjects.find(
-      (subject) => subject.details.display === "Boston Celtics",
-    );
-    expect(boston?.feedIds).toHaveLength(gamesPerTeam);
   });
 });
