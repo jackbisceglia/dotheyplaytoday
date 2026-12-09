@@ -2162,7 +2162,7 @@ export const events: readonly UfcEventSeed[] = [
           _tag: "mma_card",
           title: "Kyler Phillips",
           fightId: "fight-8",
-          placement: "main",
+          placement: "prelims",
         },
       },
       {
@@ -2171,7 +2171,7 @@ export const events: readonly UfcEventSeed[] = [
           _tag: "mma_card",
           title: "Ethyn Ewing",
           fightId: "fight-8",
-          placement: "main",
+          placement: "prelims",
         },
       },
       {
