@@ -1975,10 +1975,23 @@ select.form-input {
   }
 
   /* The bar sits 8px off the screen edges with its contents on the page's
-     16px margin, and the mascot alone carries the brand. */
+     16px margin, and the mascot alone carries the brand. Phones scroll it
+     away with the page: iOS Safari draws the page behind the status bar, so
+     a bar floating 12px down leaves headings and buttons showing above it. */
+  html {
+    scroll-padding-top: 0;
+  }
+
   .site-header {
+    position: relative;
+    top: auto;
     width: calc(100% - 16px);
     padding: 0 7px;
+    animation: none;
+  }
+
+  body::before {
+    display: none;
   }
 
   .wordmark-text {
