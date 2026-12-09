@@ -2623,7 +2623,7 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   }
 
   :root {
-    --dashboard-actions-height: 80px;
+    --dashboard-actions-height: 64px;
   }
 
   .dashboard-actions {
@@ -2638,8 +2638,27 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
 
   .dashboard-actions .btn {
     min-width: 0;
-    height: 46px;
-    font-size: 0.95rem;
+    height: 40px;
+  }
+
+  /* Phones: smaller pills and tiles, so more of the grid fits between the
+     header and the action bar. */
+  .signup,
+  .dashboard-picker {
+    --control: 36px;
+  }
+
+  .team-card {
+    min-height: 64px;
+    padding: 8px 10px;
+  }
+
+  .team-card .team-abbr {
+    font-size: 1.05rem;
+  }
+
+  .team-card .team-glyph {
+    font-size: 4rem;
   }
 }
 
