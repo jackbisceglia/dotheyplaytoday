@@ -1995,6 +1995,21 @@ select.form-input {
     backdrop-filter: blur(20px);
   }
 
+  /* iOS Safari paints the page behind the status bar unless a solid fixed
+     element meets the top edge, then it fills the status bar with that
+     element's color. This strip is that element: it closes the gap above
+     the bar and takes hits, since Safari finds it by hit testing. */
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: 39;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: calc(12px + env(safe-area-inset-top));
+    background: var(--bg);
+  }
+
   .wordmark-text {
     display: none;
   }
