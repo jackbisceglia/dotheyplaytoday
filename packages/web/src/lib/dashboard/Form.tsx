@@ -4,7 +4,6 @@ import { SubscriptionPolicy } from "@dtpt/core/modules/subscriptions/policy";
 import { Match } from "effect";
 import { useSearchParams } from "@solidjs/router";
 import { createSignal, createStore, Show } from "solid-js";
-import type { ParentProps } from "solid-js";
 
 import type { SubjectsResult } from "../subjects.js";
 import { withApiClient } from "../api.js";
@@ -160,10 +159,11 @@ export function Form(props: {
       data-editing={isEditing() ? "true" : undefined}
       onSubmit={(event) => void save(event)}
     >
-      <DashboardHeading>
+      <div class="dashboard-head">
+        <DashboardHeading />
         <button
           ref={editButton}
-          class="dashboard-edit"
+          class="btn btn-secondary dashboard-edit"
           type="button"
           disabled={isEditing()}
           aria-hidden={isEditing() ? "true" : undefined}
@@ -171,18 +171,20 @@ export function Form(props: {
         >
           Edit
         </button>
-      </DashboardHeading>
-      <SendTimeSentence
-        savedTimes={savedTimes()}
-        editing={isEditing()}
-        saving={isSaving()}
-        seconds={state.seconds}
-        onChange={(seconds) => {
-          setState((draft) => {
-            draft.seconds = seconds;
-          });
-        }}
-      />
+      </div>
+      <div class="dashboard-lede-row">
+        <SendTimeSentence
+          savedTimes={savedTimes()}
+          editing={isEditing()}
+          saving={isSaving()}
+          seconds={state.seconds}
+          onChange={(seconds) => {
+            setState((draft) => {
+              draft.seconds = seconds;
+            });
+          }}
+        />
+      </div>
       <p class="visually-hidden" aria-live="polite">
         {picks().length} of {capacity} picks selected
       </p>
@@ -284,13 +286,10 @@ export function Form(props: {
 }
 
 // Shared by the form and its load-error state.
-export function DashboardHeading(props: ParentProps) {
+export function DashboardHeading() {
   return (
-    <div class="dashboard-heading">
-      <h1 id="dashboard-title" class="dashboard-title">
-        Welcome <em>back.</em>
-      </h1>
-      {props.children}
-    </div>
+    <h1 id="dashboard-title" class="dashboard-title">
+      Welcome back.
+    </h1>
   );
 }

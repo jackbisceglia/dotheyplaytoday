@@ -11,9 +11,6 @@ import {
   topRankedGroup,
 } from "../catalog/college.js";
 import { UfcPicker } from "./UfcPicker.jsx";
-import { ComingSoon } from "./ComingSoon.jsx";
-
-const comingSoonLeagues = ["EPL"] as const;
 
 export function SubjectPicker(props: {
   readonly children?: ParentProps["children"];
@@ -92,11 +89,6 @@ export function SubjectPicker(props: {
                 >
                   {league.label}
                 </button>
-              )}
-            </For>
-            <For each={comingSoonLeagues}>
-              {(league) => (
-                <ComingSoon class="league-pill">{league}</ComingSoon>
               )}
             </For>
           </div>

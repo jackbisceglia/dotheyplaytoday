@@ -188,6 +188,7 @@ export function Form(props: FormProps) {
 
   return (
     <div class="signup-root" ref={root}>
+      <SignupTitle />
       <Success
         hidden={!isSucceeded()}
         titleRef={(element) => (successTitle = element)}
@@ -379,5 +380,13 @@ export function Form(props: FormProps) {
         </form>
       </Show>
     </div>
+  );
+}
+
+export function SignupTitle() {
+  return (
+    <h2 id="signup-title" class="signup-title">
+      Get on the roster
+    </h2>
   );
 }

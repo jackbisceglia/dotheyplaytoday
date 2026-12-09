@@ -19,7 +19,7 @@ export function Ticker() {
           <For each={[...matchups, ...matchups]}>
             {(matchup) => (
               <span class="ticker-item">
-                <span class="ticker-dot">●</span>
+                <span class="ticker-dot" />
                 {matchup}
               </span>
             )}
