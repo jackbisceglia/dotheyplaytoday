@@ -540,43 +540,27 @@ body::before {
   outline-offset: 2px;
 }
 
-/* Hero */
+/* Hero: three lines on one left edge with the key word on its own, then
+   the copy and call to action beneath. The header carries the mascot. */
 
 .hero {
   padding: 32px 0 0;
   display: grid;
-  justify-items: center;
-  gap: 16px;
-  text-align: center;
+  justify-items: start;
+  text-align: left;
 }
 
 .hero-headline {
-  max-width: 12ch;
-  font-weight: 800;
-  font-size: 2.25rem;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+  font-size: clamp(1.75rem, 8.4vw, 2.25rem);
+  line-height: 1.1;
   animation: hero-enter 420ms var(--ease-out) both;
-}
-
-/* Mascot-sized, with the mascot's chunky ink edge. */
-.hero-mark {
-  display: block;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 4px;
-  border-radius: 7px;
-  box-shadow:
-    0 2px 0 #0b0d0a,
-    0 6px 12px rgba(0, 0, 0, 0.1);
-  animation: hero-enter 360ms var(--ease-out) both;
 }
 
 /* The key word in kelly, rocking back and forth once as the
    headline lands and settling upright. */
 .hero-sticker {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   color: var(--kelly);
   transform-origin: 50% 80%;
   animation: hero-wobble 900ms var(--ease-out) 380ms both;
@@ -610,8 +594,9 @@ body::before {
 
 .hero-sub {
   display: grid;
-  justify-items: center;
-  gap: 16px;
+  justify-items: start;
+  gap: 20px;
+  padding-top: 16px;
   animation: hero-enter 360ms var(--ease-out) 65ms both;
 }
 
@@ -1173,10 +1158,6 @@ body::before {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--grid-gap, 10px);
-}
-
-.team-message-slot {
-  min-height: 1.2rem;
 }
 
 /* A wide abbreviation and the name sit on the tile's bottom edge; the logo is
@@ -1884,35 +1865,18 @@ select.form-input {
   }
 }
 
-/* Desktop landing: the hero runs left to right and the delivery fields share
-   a row with Sign up. */
+/* Desktop landing: a larger hero, and the delivery fields share a row with
+   Sign up. */
 @media (min-width: 900px) {
-  /* Three lines on one left edge, the key word on its own; the header
-     carries the mascot here. */
   .hero {
-    gap: 0;
     padding-top: 56px;
-    justify-items: start;
-    text-align: left;
-  }
-
-  .hero-mark {
-    display: none;
   }
 
   .hero-headline {
-    max-width: none;
     font-size: 3.5rem;
-    line-height: 1.1;
-  }
-
-  .hero-sticker {
-    display: block;
-    width: fit-content;
   }
 
   .hero-sub {
-    justify-items: start;
     gap: 24px;
     padding-top: 24px;
   }
@@ -2113,7 +2077,6 @@ select.form-input {
 
   /* Collapse choreography and movement, keeping gentle opacity feedback. */
   .hero-headline,
-  .hero-mark,
   .hero-sub,
   .unsubscribe-confirm > *,
   .unsubscribe-success > * {

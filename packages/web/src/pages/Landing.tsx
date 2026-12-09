@@ -9,7 +9,6 @@ import { useApplicationPath } from "../lib/paths.js";
 import { getSubjects } from "../lib/subjects.js";
 import { Login } from "../lib/auth/Login.jsx";
 import { Form as SignupForm, SignupTitle } from "../lib/signup/Form.jsx";
-import { BrandMark } from "../lib/ui/BrandMark.jsx";
 import { Ticker as ScoreTicker } from "../lib/ui/Ticker.jsx";
 
 const description =
@@ -51,7 +50,6 @@ export function Landing() {
           <Login />
         </Show>
         <section class="hero">
-          <BrandMark class="hero-mark" />
           <h1 class="hero-headline">
             Your team plays <span class="hero-sticker">tonight.</span> Now you
             know.
