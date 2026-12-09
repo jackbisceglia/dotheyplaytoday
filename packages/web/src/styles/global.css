@@ -51,8 +51,13 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
+/* The page draws under the status bar and notch (viewport-fit=cover), so the
+   header's blur band can cover the status bar; content keeps clear of the
+   side insets in landscape. */
 body {
   min-height: 100vh;
+  padding-right: env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
   /* The signup band bleeds to the viewport edges; 100vw counts the scrollbar. */
   overflow-x: clip;
   display: flex;
@@ -140,7 +145,7 @@ button {
 }
 
 html {
-  scroll-padding-top: 76px;
+  scroll-padding-top: calc(76px + env(safe-area-inset-top));
 }
 
 /* A raised white keycap docked 12px from the top. It spans the window,
@@ -154,10 +159,10 @@ html {
 .site-header {
   position: sticky;
   z-index: 40;
-  top: 12px;
+  top: calc(12px + env(safe-area-inset-top));
   width: min(1280px, calc(100% - 64px));
   height: 52px;
-  margin: 12px auto 0;
+  margin: calc(12px + env(safe-area-inset-top)) auto 0;
   padding: 0 11px;
   display: flex;
   align-items: center;
@@ -181,8 +186,9 @@ html {
   }
 }
 
-/* Behind the bar, a band across the top of the viewport blurs and tints
-   what scrolls under it, fading out below the bar so it has no edge. */
+/* Behind the bar, a band from the top of the screen (status bar included)
+   blurs and tints what scrolls under it, fading out below the bar so it has
+   no edge. */
 body::before {
   content: "";
   position: fixed;
@@ -190,7 +196,7 @@ body::before {
   top: 0;
   right: 0;
   left: 0;
-  height: 92px;
+  height: calc(92px + env(safe-area-inset-top));
   background: color-mix(in srgb, var(--bg) 55%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -1975,23 +1981,18 @@ select.form-input {
   }
 
   /* The bar sits 8px off the screen edges with its contents on the page's
-     16px margin, and the mascot alone carries the brand. Phones scroll it
-     away with the page: iOS Safari draws the page behind the status bar, so
-     a bar floating 12px down leaves headings and buttons showing above it. */
-  html {
-    scroll-padding-top: 0;
-  }
-
+     16px margin, and the mascot alone carries the brand. */
   .site-header {
-    position: relative;
-    top: auto;
     width: calc(100% - 16px);
     padding: 0 7px;
-    animation: none;
   }
 
+  /* Phones put headings and buttons right under the status bar; blur them
+     past reading. */
   body::before {
-    display: none;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
   }
 
   .wordmark-text {
@@ -2568,7 +2569,8 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   display: flex;
   align-items: center;
   height: calc(var(--dashboard-actions-height) + env(safe-area-inset-bottom));
-  padding: 0 32px env(safe-area-inset-bottom);
+  padding: 0 max(32px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(32px, env(safe-area-inset-left));
   border-top: 1px solid var(--line);
   background: rgba(243, 243, 241, 0.92);
   backdrop-filter: blur(8px);
