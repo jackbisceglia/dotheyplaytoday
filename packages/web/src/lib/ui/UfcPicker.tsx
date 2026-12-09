@@ -9,6 +9,7 @@ import {
   Show,
 } from "solid-js";
 
+import { getSubjectLogo } from "../catalog/index.js";
 import { getVisibleUfcFighters } from "../catalog/ufc.js";
 import { searchKey } from "../search.js";
 
@@ -44,32 +45,44 @@ export function UfcPicker(props: {
     <div class="ufc-picker">
       <fieldset class="form-section ufc-cards">
         <legend class="form-label">Cards</legend>
-        <div class="ufc-coverage">
+        <div class="team-grid ufc-coverage">
           <For each={coverage()}>
-            {(subject) => (
-              <button
-                type="button"
-                class="team-card ufc-coverage-tile"
-                aria-label={
-                  Predicate.isTagged(subject.details, "mma_tracking") &&
-                  subject.details.scope === "numbered"
-                    ? "PPVs: numbered UFC events"
-                    : "All UFC cards: numbered events and Fight Nights"
-                }
-                aria-pressed={props.selected.has(subject.id) ? "true" : "false"}
-                data-rejected={
-                  props.rejectedSelectionId === subject.id ? "true" : undefined
-                }
-                onClick={() => {
-                  props.onToggle(subject);
-                }}
-              >
-                {Predicate.isTagged(subject.details, "mma_tracking") &&
-                subject.details.scope === "numbered"
-                  ? "PPVs"
-                  : "All"}
-              </button>
-            )}
+            {(subject) => {
+              const numbered =
+                Predicate.isTagged(subject.details, "mma_tracking") &&
+                subject.details.scope === "numbered";
+
+              return (
+                <button
+                  type="button"
+                  class="team-card ufc-coverage-tile"
+                  aria-label={
+                    numbered
+                      ? "PPVs: numbered UFC events"
+                      : "All UFC cards: numbered events and Fight Nights"
+                  }
+                  aria-pressed={
+                    props.selected.has(subject.id) ? "true" : "false"
+                  }
+                  data-rejected={
+                    props.rejectedSelectionId === subject.id
+                      ? "true"
+                      : undefined
+                  }
+                  onClick={() => {
+                    props.onToggle(subject);
+                  }}
+                >
+                  <span class="team-glyph" aria-hidden="true">
+                    {getSubjectLogo(subject.details)}
+                  </span>
+                  <span class="team-abbr">{numbered ? "PPVs" : "All"}</span>
+                  <span class="team-name">
+                    {numbered ? "Numbered events" : "Plus Fight Nights"}
+                  </span>
+                </button>
+              );
+            }}
           </For>
         </div>
       </fieldset>

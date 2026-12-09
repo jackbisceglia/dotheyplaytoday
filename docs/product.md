@@ -227,8 +227,9 @@ renumbering. Before any team has a rank, the Top 25 option is absent and the
 first conference is selected. Choosing another league resets the dropdown.
 There is no school search.
 
-From 900px wide the dropdown sits right-aligned on the league-pill line; below
-that it takes its own line, and on phones it spans the full width.
+The dropdown always shares the league-pill line, at its end. Where the team
+grid has fixed columns it fills the last one; the pills scroll sideways in the
+remaining room, fading at the right edge until scrolled to their end.
 
 A team's optional `apRank` records its latest AP Top 25 position; an absent key
 means unranked. Conferences only filter the picker; teams remain the only
