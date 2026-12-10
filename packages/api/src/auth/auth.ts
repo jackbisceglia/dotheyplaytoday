@@ -2,6 +2,7 @@ import { Stage } from "alchemy";
 import type { RuntimeContext } from "alchemy/RuntimeContext";
 import { makeExecutionMemo } from "alchemy/Runtime/ExecutionMemo";
 import * as Cloudflare from "@alchemy.run/cloudflare";
+import { domain } from "@dtpt/core/lib/alchemy/domain";
 import { isDevStage } from "@dtpt/core/lib/alchemy/stage";
 import { ApiUrl } from "@dtpt/core/lib/config/api";
 import { WebUrl } from "@dtpt/core/lib/config/web";
@@ -78,23 +79,33 @@ export class AuthRequestError extends Schema.TaggedError<AuthRequestError>()(
   { cause: Schema.Defect() },
 ) {}
 
-const readDevSignInEmail = Effect.gen(function* () {
-  const stage = yield* Effect.serviceOption(Stage);
+const isProductionHost = (url: URL) =>
+  url.hostname === domain || url.hostname.endsWith(`.${domain}`);
 
-  if (Option.isNone(stage) || !isDevStage(stage.value)) {
-    return Option.none();
-  }
+const readDevSignInEmail = (apiUrl: URL, webUrl: URL) =>
+  Effect.gen(function* () {
+    const stage = yield* Effect.serviceOption(Stage);
 
-  return yield* SeedEmailConfig;
-});
+    if (
+      Option.isNone(stage) ||
+      stage.value === "production" ||
+      !isDevStage(stage.value) ||
+      isProductionHost(apiUrl) ||
+      isProductionHost(webUrl)
+    ) {
+      return Option.none();
+    }
+
+    return yield* SeedEmailConfig;
+  });
 
 export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
   connectionString: string,
 ) {
   const config = yield* AuthConfig;
-  const devSignInEmail = yield* readDevSignInEmail;
   const apiUrl = new URL(yield* ApiUrl);
   const webUrl = new URL("/", yield* WebUrl);
+  const devSignInEmail = yield* readDevSignInEmail(apiUrl, webUrl);
   const homeUrl = new URL("/home", webUrl);
   const pool = yield* createAuthPool(connectionString);
   const cloudflare = yield* Cloudflare.WorkerExecutionContext;

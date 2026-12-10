@@ -173,9 +173,9 @@ Auth's `emailOTP` `generateOTP` hook returns `123456` for that exact user's
 `sign-in` OTP requests and skips outbound email delivery for that issuance while
 preserving hashing, 10-minute expiry, three-attempt lockout, single-use
 redemption, confirmation state, and ordinary random-code email delivery for
-every other user. Outside local `dev_*` stacks, `SEED_EMAIL` is not bound to
-`ApiWorker` and the server fails closed on its compiled `Stage` even if
-environment variables are present.
+every other user. Outside local `dev_*` stacks, `SEED_EMAIL` is not bound to `ApiWorker`, and the
+server explicitly rejects `stage === "production"`, non-`dev_*` stages, and any
+`dotheyplay.today` API/Web host even if environment variables are present.
 
 Auth rate limiting uses Better Auth's in-memory store, shared across auth
 instances within a Worker isolate. It allows five magic-link or sign-in-code requests and ten

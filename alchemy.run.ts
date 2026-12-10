@@ -61,7 +61,7 @@ export default Alchemy.Stack(
     yield* bindWebUrl(apiWorker, web);
     yield* bindWebUrl(notifyJobWorker, web);
 
-    if (context.dev && isDevStage(stage)) {
+    if (stage !== "production" && context.dev && isDevStage(stage)) {
       const seed = yield* SeedConfig;
       yield* bindSeedEmail(apiWorker, seed.email);
     }
