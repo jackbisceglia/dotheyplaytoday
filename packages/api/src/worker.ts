@@ -1,6 +1,8 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
-import { ALCHEMY_PHASE, Stack } from "alchemy";
+import { ALCHEMY_DEV, ALCHEMY_PHASE, Stack } from "alchemy";
 import { getManagedServiceDomain } from "@dtpt/core/lib/alchemy/domain";
+import { isDevStage } from "@dtpt/core/lib/alchemy/stage";
+import { SeedConfig } from "@dtpt/core/lib/config/seed";
 import { DatabaseHyperdrive } from "@dtpt/core/lib/database/clients/postgres/resource";
 import { createDatabaseLayerFromHyperdriveResource } from "@dtpt/core/lib/database/service";
 import { Platform } from "alchemy/Http";
@@ -11,7 +13,6 @@ import { EventsLayer } from "@dtpt/core/modules/events/service";
 import { SubjectsLayer } from "@dtpt/core/modules/subjects/service";
 import { SubscriptionsLayer } from "@dtpt/core/modules/subscriptions/service";
 import { UsersLayer } from "@dtpt/core/modules/users/service";
-import type { EmailAddress } from "@dtpt/core/modules/users/schema";
 import { Effect, Layer, pipe } from "effect";
 import { HttpRouter, HttpServerResponse } from "effect/http";
 import { createAuthLayerFromHyperdriveResource } from "./auth/auth.js";
@@ -39,12 +40,20 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
   Effect.gen(function* () {
     const stack = yield* Stack;
     const domain = getApiDomain(stack.stage);
+    const seedEmail =
+      (yield* ALCHEMY_PHASE) === "plan" &&
+      (yield* ALCHEMY_DEV) &&
+      stack.stage !== "production" &&
+      isDevStage(stack.stage)
+        ? (yield* SeedConfig).email
+        : undefined;
 
     return {
       main: import.meta.url,
       compatibility: { date: "2026-06-02", flags: ["nodejs_compat"] },
       dev: { port: 8080, strictPort: true },
       ...exactOptional(domain, (domain) => ({ domain })),
+      ...exactOptional(seedEmail, (SEED_EMAIL) => ({ env: { SEED_EMAIL } })),
     };
   }),
   Effect.gen(function* () {
@@ -91,22 +100,6 @@ export const bindApiUrl = (worker: Cloudflare.Worker, api: Cloudflare.Worker) =>
         type: "plain_text",
         name: "VITE_API_URL_BASE",
         text: api.url.as<string>(),
-      },
-    ],
-  });
-
-/**
- * Binds the seeded development user's email for dev-only sign-in convenience.
- * Must only be called for isolated local development stacks.
- * @returns {Effect.Effect<void>}
- */
-export const bindSeedEmail = (worker: Cloudflare.Worker, email: EmailAddress) =>
-  worker.bind("SeedEmail", {
-    bindings: [
-      {
-        type: "plain_text",
-        name: "SEED_EMAIL",
-        text: email,
       },
     ],
   });
