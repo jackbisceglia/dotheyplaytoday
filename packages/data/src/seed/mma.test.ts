@@ -281,32 +281,39 @@ describe("UFC PostgreSQL integration", () => {
               const teamId = SubjectId.make(
                 "40000000-0000-4000-8000-000000000001",
               );
-              yield* subjects.upsert({
-                id: teamId,
-                _tag: "sports_team",
-                details: {
+              yield* subjects.upsert([
+                {
+                  id: teamId,
                   _tag: "sports_team",
-                  league: { id: "nba", conferenceId: "east" },
-                  display: "Test team",
-                  name: "Test",
-                  location: "Test",
-                  abbreviation: "TST",
+                  details: {
+                    _tag: "sports_team",
+                    league: { id: "nba", conferenceId: "east" },
+                    display: "Test team",
+                    name: "Test",
+                    location: "Test",
+                    abbreviation: "TST",
+                  },
                 },
-              });
-              const unrelated = yield* events.upsert({
-                id: EventId.make("40000000-0000-4000-8000-000000000002"),
-                _tag: "sports_game",
-                sourceId: EventSourceId.make(
-                  "sports_game:manual:40000000-0000-4000-8000-000000000002",
-                ),
-                startsAt: DateTime.makeUnsafe("2026-10-03T21:00:00Z"),
-                availability: "active",
-                details: { _tag: "sports_game", leagueId: "nba" },
-              });
-              yield* subjects.addEventToFeed({
-                subjectId: teamId,
-                eventId: unrelated.id,
-              });
+              ]);
+              const [unrelated] = yield* events.upsert([
+                {
+                  id: EventId.make("40000000-0000-4000-8000-000000000002"),
+                  _tag: "sports_game",
+                  sourceId: EventSourceId.make(
+                    "sports_game:manual:40000000-0000-4000-8000-000000000002",
+                  ),
+                  startsAt: DateTime.makeUnsafe("2026-10-03T21:00:00Z"),
+                  availability: "active",
+                  details: { _tag: "sports_game", leagueId: "nba" },
+                },
+              ]);
+              if (!unrelated) throw new Error("Expected unrelated event");
+              yield* subjects.addToFeed([
+                {
+                  subjectId: teamId,
+                  eventId: unrelated.id,
+                },
+              ]);
 
               const timezone = DateTime.zoneMakeNamedUnsafe("America/New_York");
               const user = yield* users.create(

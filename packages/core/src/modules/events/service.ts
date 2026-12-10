@@ -1,14 +1,5 @@
-import { eq, inArray, sql } from "drizzle-orm";
-import {
-  Array,
-  Context,
-  DateTime,
-  Effect,
-  Layer,
-  Match,
-  Option,
-  Schema,
-} from "effect";
+import { inArray, sql } from "drizzle-orm";
+import { Array, Context, DateTime, Effect, Layer, Match, Schema } from "effect";
 
 import {
   DatabaseReadError,
@@ -55,11 +46,6 @@ export type ListBySubjectOptions = {
 
 const BatchSize = 500;
 
-export type EventParticipantsBatchEntry = {
-  readonly eventId: EventId;
-  readonly participants: readonly Omit<ParticipantInsert, "id" | "eventId">[];
-};
-
 export class Events extends Context.Service<
   Events,
   {
@@ -86,10 +72,6 @@ export class Events extends Context.Service<
     >;
 
     readonly upsert: (
-      event: WithOptionalKeys<EventInsert, "id">,
-    ) => Effect.Effect<Event, DatabaseWriteError | Schema.SchemaError>;
-
-    readonly upsertMany: (
       events: readonly WithOptionalKeys<EventInsert, "id">[],
     ) => Effect.Effect<
       readonly Event[],
@@ -97,15 +79,13 @@ export class Events extends Context.Service<
     >;
 
     readonly setParticipants: (
-      eventId: EventId,
-      participants: readonly Omit<ParticipantInsert, "id" | "eventId">[],
-    ) => Effect.Effect<
-      void,
-      DatabaseTransactionError | DatabaseWriteError | Schema.SchemaError
-    >;
-
-    readonly setParticipantsMany: (
-      entries: readonly EventParticipantsBatchEntry[],
+      entries: readonly {
+        readonly eventId: EventId;
+        readonly participants: readonly Omit<
+          ParticipantInsert,
+          "id" | "eventId"
+        >[];
+      }[],
     ) => Effect.Effect<
       void,
       DatabaseTransactionError | DatabaseWriteError | Schema.SchemaError
@@ -219,210 +199,123 @@ export const EventsLayer = Layer.effect(
     });
 
     const upsert: Events["Service"]["upsert"] = Effect.fn("Events.upsert")(
-      function* (event) {
-        const eventId =
-          event.id ?? (yield* id.makeFromBrandedSchema(Event.fields.id));
+      function* (events) {
+        if (Array.isReadonlyArrayEmpty(events)) return [];
 
-        const insertable = yield* encodeEvent({
-          ...event,
-          id: eventId,
-        });
+        const insertables = yield* Effect.forEach(
+          events,
+          Effect.fn(function* (event) {
+            const eventId =
+              event.id ?? (yield* id.makeFromBrandedSchema(Event.fields.id));
 
-        const rows = yield* database
-          .insert(eventsTable)
-          .values(insertable)
-          .onConflictDoUpdate({
-            target: [eventsTable._tag, eventsTable.sourceId],
-            set: {
-              startsAt: insertable.startsAt,
-              availability: insertable.availability,
-              details: insertable.details,
-            },
-          })
-          .returning()
-          .pipe(mapToWriteError("Events.upsert"));
+            return yield* encodeEvent({
+              ...event,
+              id: eventId,
+            });
+          }),
+        );
 
-        const row = Array.head(rows);
+        const upserted: Event[] = [];
 
-        if (Option.isNone(row)) {
-          return yield* new DatabaseWriteError({
-            operation: "Events.upsert",
-          });
+        for (const chunk of Array.chunksOf(insertables, BatchSize)) {
+          const rows = yield* database
+            .insert(eventsTable)
+            .values(chunk)
+            .onConflictDoUpdate({
+              target: [eventsTable._tag, eventsTable.sourceId],
+              set: {
+                startsAt: sql`excluded.starts_at`,
+                availability: sql`excluded.availability`,
+                details: sql`excluded.details`,
+              },
+            })
+            .returning()
+            .pipe(
+              mapToWriteError("Events.upsert", { batchSize: chunk.length }),
+            );
+
+          upserted.push(...(yield* decodeEvents(rows)));
         }
-
-        const upserted = yield* decodeEvent(row.value);
 
         return upserted;
       },
     );
 
-    const upsertMany: Events["Service"]["upsertMany"] = Effect.fn(
-      "Events.upsertMany",
-    )(function* (events) {
-      if (Array.isReadonlyArrayEmpty(events)) return [];
-
-      const insertables = yield* Effect.forEach(events, (event) =>
-        Effect.gen(function* () {
-          const eventId =
-            event.id ?? (yield* id.makeFromBrandedSchema(Event.fields.id));
-
-          return yield* encodeEvent({
-            ...event,
-            id: eventId,
-          });
-        }),
-      );
-
-      const upserted: Event[] = [];
-
-      for (const chunk of Array.chunksOf(insertables, BatchSize)) {
-        const rows = yield* database
-          .insert(eventsTable)
-          .values(chunk)
-          .onConflictDoUpdate({
-            target: [eventsTable._tag, eventsTable.sourceId],
-            set: {
-              startsAt: sql`excluded.starts_at`,
-              availability: sql`excluded.availability`,
-              details: sql`excluded.details`,
-            },
-          })
-          .returning()
-          .pipe(
-            mapToWriteError("Events.upsertMany", { batchSize: chunk.length }),
-          );
-
-        const decoded = yield* decodeEvents(rows);
-        upserted.push(...decoded);
-      }
-
-      return upserted;
-    });
-
     const setParticipants: Events["Service"]["setParticipants"] = Effect.fn(
       "Events.setParticipants",
-    )(function* (eventId, participants) {
-      const insertableParticipants = yield* Effect.forEach(
-        participants,
-        Effect.fn(function* (participant) {
+    )(function* (entries) {
+      if (Array.isReadonlyArrayEmpty(entries)) return;
+
+      const eventIds: EventId[] = [];
+      const insertableParticipants: Schema.Codec.Encoded<
+        typeof ParticipantInsert
+      >[] = [];
+
+      for (const entry of entries) {
+        eventIds.push(entry.eventId);
+
+        for (const participant of entry.participants) {
           const participantId = yield* id.makeFromBrandedSchema(
             Participant.fields.id,
           );
-
-          const insertable = yield* encodeParticipant({
-            ...participant,
-            id: participantId,
-            eventId,
-          });
-
-          return insertable;
-        }),
-      );
-
-      yield* database
-        .transaction(() =>
-          Effect.gen(function* () {
-            yield* database
-              .delete(participantsTable)
-              .where(eq(participantsTable.eventId, eventId))
-              .pipe(
-                Effect.catchTag(
-                  "EffectDrizzleQueryError",
-                  toWriteError("Events.setParticipants", { eventId }),
-                ),
-              );
-
-            if (Array.isReadonlyArrayEmpty(insertableParticipants)) return;
-
-            yield* database
-              .insert(participantsTable)
-              .values(insertableParticipants)
-              .pipe(
-                Effect.catchTag(
-                  "EffectDrizzleQueryError",
-                  toWriteError("Events.setParticipants", { eventId }),
-                ),
-              );
-          }),
-        )
-        .pipe(mapToTransactionError("Events.setParticipants", { eventId }));
-    });
-
-    const setParticipantsMany: Events["Service"]["setParticipantsMany"] =
-      Effect.fn("Events.setParticipantsMany")(function* (entries) {
-        if (Array.isReadonlyArrayEmpty(entries)) return;
-
-        const eventIds: EventId[] = [];
-        const insertableParticipants: Schema.Codec.Encoded<
-          typeof ParticipantInsert
-        >[] = [];
-
-        for (const entry of entries) {
-          eventIds.push(entry.eventId);
-
-          for (const participant of entry.participants) {
-            const participantId = yield* id.makeFromBrandedSchema(
-              Participant.fields.id,
-            );
-            const insertable = yield* encodeParticipant({
+          insertableParticipants.push(
+            yield* encodeParticipant({
               ...participant,
               id: participantId,
               eventId: entry.eventId,
-            });
-            insertableParticipants.push(insertable);
-          }
-        }
-
-        yield* database
-          .transaction(() =>
-            Effect.gen(function* () {
-              for (const eventIdChunk of Array.chunksOf(eventIds, BatchSize)) {
-                yield* database
-                  .delete(participantsTable)
-                  .where(inArray(participantsTable.eventId, eventIdChunk))
-                  .pipe(
-                    Effect.catchTag(
-                      "EffectDrizzleQueryError",
-                      toWriteError("Events.setParticipantsMany", {
-                        eventCount: eventIdChunk.length,
-                      }),
-                    ),
-                  );
-              }
-
-              for (const participantChunk of Array.chunksOf(
-                insertableParticipants,
-                BatchSize,
-              )) {
-                yield* database
-                  .insert(participantsTable)
-                  .values(participantChunk)
-                  .pipe(
-                    Effect.catchTag(
-                      "EffectDrizzleQueryError",
-                      toWriteError("Events.setParticipantsMany", {
-                        participantCount: participantChunk.length,
-                      }),
-                    ),
-                  );
-              }
-            }),
-          )
-          .pipe(
-            mapToTransactionError("Events.setParticipantsMany", {
-              eventCount: eventIds.length,
             }),
           );
-      });
+        }
+      }
+
+      yield* database
+        .transaction(
+          Effect.fn(function* () {
+            for (const eventIdChunk of Array.chunksOf(eventIds, BatchSize)) {
+              yield* database
+                .delete(participantsTable)
+                .where(inArray(participantsTable.eventId, eventIdChunk))
+                .pipe(
+                  Effect.catchTag(
+                    "EffectDrizzleQueryError",
+                    toWriteError("Events.setParticipants", {
+                      eventCount: eventIdChunk.length,
+                    }),
+                  ),
+                );
+            }
+
+            for (const participantChunk of Array.chunksOf(
+              insertableParticipants,
+              BatchSize,
+            )) {
+              yield* database
+                .insert(participantsTable)
+                .values(participantChunk)
+                .pipe(
+                  Effect.catchTag(
+                    "EffectDrizzleQueryError",
+                    toWriteError("Events.setParticipants", {
+                      participantCount: participantChunk.length,
+                    }),
+                  ),
+                );
+            }
+          }),
+        )
+        .pipe(
+          mapToTransactionError("Events.setParticipants", {
+            eventCount: eventIds.length,
+          }),
+        );
+    });
 
     return Events.of({
       get,
       listBySubject,
       listForUser,
       setParticipants,
-      setParticipantsMany,
       upsert,
-      upsertMany,
     });
   }),
 );

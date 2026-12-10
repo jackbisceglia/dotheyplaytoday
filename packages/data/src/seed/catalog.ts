@@ -7,7 +7,6 @@ import {
   mapToTransactionError,
   StringParts,
   Subjects,
-  type EventParticipantsBatchEntry,
 } from "@dtpt/core";
 import { DateTime, Effect, HashMap, Option, Predicate, Schema } from "effect";
 
@@ -196,8 +195,8 @@ export const seedCatalog = Effect.fn("DataSeed.seedCatalog")(function* (
   const database = yield* Database;
 
   yield* database
-    .transaction(() =>
-      Effect.gen(function* () {
+    .transaction(
+      Effect.fn(function* () {
         const subjectInputs: Omit<SeedSubject, "feedIds">[] = [];
         const mmaSubjects: MmaSubjectSeed[] = [];
 
@@ -213,7 +212,7 @@ export const seedCatalog = Effect.fn("DataSeed.seedCatalog")(function* (
         }
 
         yield* validateMmaSubjects(mmaSubjects);
-        yield* subjects.upsertMany(subjectInputs);
+        yield* subjects.upsert(subjectInputs);
 
         const allEvents = collections.flatMap(
           (collection) => collection.events,
@@ -222,12 +221,15 @@ export const seedCatalog = Effect.fn("DataSeed.seedCatalog")(function* (
           ({ participants: _participants, ...eventInput }) => eventInput,
         );
 
-        const upsertedEvents = yield* events.upsertMany(eventInputs);
+        const upsertedEvents = yield* events.upsert(eventInputs);
         const eventIndex = HashMap.fromIterable(
           upsertedEvents.map((event) => [event.sourceId, event.id] as const),
         );
 
-        const participantEntries: EventParticipantsBatchEntry[] = [];
+        const participantEntries: {
+          readonly eventId: EventId;
+          readonly participants: (typeof allEvents)[number]["participants"];
+        }[] = [];
         const mmaEventIds: EventId[] = [];
 
         for (const eventSeed of allEvents) {
@@ -251,8 +253,8 @@ export const seedCatalog = Effect.fn("DataSeed.seedCatalog")(function* (
           });
         }
 
-        yield* events.setParticipantsMany(participantEntries);
-        yield* subjects.removeEventsFromFeeds(mmaEventIds, [
+        yield* events.setParticipants(participantEntries);
+        yield* subjects.removeFromFeeds(mmaEventIds, [
           "mma_fighter",
           "mma_tracking",
         ]);
@@ -274,7 +276,7 @@ export const seedCatalog = Effect.fn("DataSeed.seedCatalog")(function* (
           ),
         ).pipe(Effect.map((edges) => edges.flat(2)));
 
-        yield* subjects.addEventsToFeeds(feedEdges);
+        yield* subjects.addToFeed(feedEdges);
       }),
     )
     .pipe(

@@ -182,7 +182,7 @@ describe("batched event writes", () => {
     return {
       id,
       _tag: "sports_game" as const,
-      sourceId: Schema.decodeUnknownSync(EventWithParticipants.fields.sourceId)(
+      sourceId: Schema.decodeSync(EventWithParticipants.fields.sourceId)(
         `sports_game:manual:${id}`,
       ),
       startsAt: utc("2026-10-10T18:00:00.000Z"),
@@ -191,44 +191,42 @@ describe("batched event writes", () => {
     };
   };
 
-  it.effect(
-    "chunks upsertMany at 500 rows and short-circuits empty input",
-    () =>
-      Effect.gen(function* () {
-        const insertedBatches: number[] = [];
-        const insert = vi.fn(() => ({
-          values: (rows: readonly unknown[]) => {
-            insertedBatches.push(rows.length);
-            return {
-              onConflictDoUpdate: () => ({
-                returning: () => Effect.succeed(rows),
-              }),
-            };
-          },
-        }));
+  it.effect("chunks upsert at 500 rows and short-circuits empty input", () =>
+    Effect.gen(function* () {
+      const insertedBatches: number[] = [];
+      const insert = vi.fn(() => ({
+        values: (rows: readonly unknown[]) => {
+          insertedBatches.push(rows.length);
+          return {
+            onConflictDoUpdate: () => ({
+              returning: () => Effect.succeed(rows),
+            }),
+          };
+        },
+      }));
 
-        const layer = EventsLayer.pipe(
-          Layer.provide([
-            Layer.mock(Users, {}),
-            Layer.mock(Subscriptions, {}),
-            Layer.mock(Id, {}),
-            // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes insert on Database; other Drizzle methods are never accessed.
-            // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.
-            Layer.succeed(Database, { insert } as unknown as Database),
-          ]),
-        );
+      const layer = EventsLayer.pipe(
+        Layer.provide([
+          Layer.mock(Users, {}),
+          Layer.mock(Subscriptions, {}),
+          Layer.mock(Id, {}),
+          // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes insert on Database; other Drizzle methods are never accessed.
+          // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.
+          Layer.succeed(Database, { insert } as unknown as Database),
+        ]),
+      );
 
-        const events = yield* Events.pipe(Effect.provide(layer));
-        expect(yield* events.upsertMany([])).toEqual([]);
-        expect(insert).not.toHaveBeenCalled();
+      const events = yield* Events.pipe(Effect.provide(layer));
+      expect(yield* events.upsert([])).toEqual([]);
+      expect(insert).not.toHaveBeenCalled();
 
-        const batch = Array.from({ length: 502 }, (_, index) =>
-          makeEventInput(index + 1),
-        );
-        const upserted = yield* events.upsertMany(batch);
-        expect(upserted).toHaveLength(502);
-        expect(insertedBatches).toEqual([500, 2]);
-      }),
+      const batch = Array.from({ length: 502 }, (_, index) =>
+        makeEventInput(index + 1),
+      );
+      const upserted = yield* events.upsert(batch);
+      expect(upserted).toHaveLength(502);
+      expect(insertedBatches).toEqual([500, 2]);
+    }),
   );
 
   it.effect(
@@ -267,13 +265,13 @@ describe("batched event writes", () => {
         );
 
         const events = yield* Events.pipe(Effect.provide(layer));
-        yield* events.setParticipantsMany([]);
+        yield* events.setParticipants([]);
         expect(transaction).not.toHaveBeenCalled();
 
         const clearedEventId = EventId.make(
           "00000000-0000-4000-8000-000000000999",
         );
-        yield* events.setParticipantsMany([
+        yield* events.setParticipants([
           { eventId: clearedEventId, participants: [] },
         ]);
         expect(transaction).toHaveBeenCalledTimes(1);
@@ -294,7 +292,7 @@ describe("batched event writes", () => {
           ],
         }));
 
-        yield* events.setParticipantsMany(entries);
+        yield* events.setParticipants(entries);
         expect(transaction).toHaveBeenCalledTimes(2);
         expect(deletedChunks).toHaveLength(3);
         expect(insertedChunks).toEqual([500, 1]);

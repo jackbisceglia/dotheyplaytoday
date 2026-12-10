@@ -34,16 +34,16 @@ const input = [
 ];
 
 const decodedUfcSubjects = ufcCollection.subjects.map((subject) =>
-  Schema.decodeUnknownSync(Subject)(subject),
+  Schema.decodeSync(Subject)(subject),
 );
 
 const seedServices = (
   existingSubjects: readonly Subject[] = decodedUfcSubjects,
 ) => {
-  const upsertSubjects = vi.fn<Subjects["Service"]["upsertMany"]>((subjects) =>
+  const upsertSubjects = vi.fn<Subjects["Service"]["upsert"]>((subjects) =>
     Effect.succeed(subjects),
   );
-  const upsertEvents = vi.fn<Events["Service"]["upsertMany"]>((events) => {
+  const upsertEvents = vi.fn<Events["Service"]["upsert"]>((events) => {
     const missing = events.find((event) => !event.id);
     if (missing) return Effect.die("Missing fixture event ID");
     return Effect.succeed(
@@ -53,13 +53,11 @@ const seedServices = (
       }),
     );
   });
-  const setParticipantsMany = vi.fn<Events["Service"]["setParticipantsMany"]>(
+  const setParticipants = vi.fn<Events["Service"]["setParticipants"]>(
     () => Effect.void,
   );
-  const addFeeds = vi.fn<Subjects["Service"]["addEventsToFeeds"]>(
-    () => Effect.void,
-  );
-  const reconcile = vi.fn<Subjects["Service"]["removeEventsFromFeeds"]>(
+  const addFeeds = vi.fn<Subjects["Service"]["addToFeed"]>(() => Effect.void);
+  const reconcile = vi.fn<Subjects["Service"]["removeFromFeeds"]>(
     () => Effect.void,
   );
   const listSubjects = vi.fn<Subjects["Service"]["list"]>(() =>
@@ -74,13 +72,13 @@ const seedServices = (
       transaction,
     } as unknown as Database),
     Layer.mock(Events, {
-      upsertMany: upsertEvents,
-      setParticipantsMany,
+      upsert: upsertEvents,
+      setParticipants,
     }),
     Layer.mock(Subjects, {
-      upsertMany: upsertSubjects,
-      addEventsToFeeds: addFeeds,
-      removeEventsFromFeeds: reconcile,
+      upsert: upsertSubjects,
+      addToFeed: addFeeds,
+      removeFromFeeds: reconcile,
       list: listSubjects,
     }),
   );
@@ -88,7 +86,7 @@ const seedServices = (
   return {
     upsertSubjects,
     upsertEvents,
-    setParticipantsMany,
+    setParticipants,
     addFeeds,
     reconcile,
     listSubjects,
@@ -129,7 +127,7 @@ describe("catalog seed cutoff", () => {
         const {
           upsertSubjects,
           upsertEvents,
-          setParticipantsMany,
+          setParticipants,
           addFeeds,
           listSubjects,
           transaction,
@@ -147,13 +145,13 @@ describe("catalog seed cutoff", () => {
         expect(listSubjects).not.toHaveBeenCalled();
         expect(upsertSubjects).toHaveBeenCalledTimes(1);
         expect(upsertEvents).toHaveBeenCalledTimes(1);
-        expect(setParticipantsMany).toHaveBeenCalledTimes(1);
+        expect(setParticipants).toHaveBeenCalledTimes(1);
         expect(addFeeds).toHaveBeenCalledTimes(1);
         expect(imported.events).toEqual(expected);
         expect(
           upsertEvents.mock.calls[0]?.[0].map((event) => event.sourceId),
         ).toEqual(expected.map((event) => event.sourceId));
-        expect(setParticipantsMany.mock.calls[0]?.[0]).toEqual(
+        expect(setParticipants.mock.calls[0]?.[0]).toEqual(
           expected.map((event) => ({
             eventId: event.id,
             participants: event.participants,
@@ -220,8 +218,9 @@ describe("UFC uses the shared catalog workflow", () => {
     () =>
       Effect.gen(function* () {
         const fighter = decodedUfcSubjects[0];
-        const team = Schema.decodeUnknownSync(Subject)(template.subjects[0]);
-        if (!fighter) throw new Error("Missing UFC subject fixture");
+        const firstTeam = template.subjects[0];
+        if (!fighter || !firstTeam) throw new Error("Missing subject fixtures");
+        const team = yield* Schema.decodeEffect(Subject)(firstTeam);
 
         const conflicting: Subject = {
           ...team,
@@ -277,7 +276,7 @@ describe("catalog revision boundaries", () => {
           []) {
           expect(event).not.toHaveProperty("revision");
         }
-        for (const entry of withRevServices.setParticipantsMany.mock
+        for (const entry of withRevServices.setParticipants.mock
           .calls[0]?.[0] ?? []) {
           for (const participant of entry.participants) {
             expect(participant).not.toHaveProperty("revision");
