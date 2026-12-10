@@ -111,7 +111,8 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
   const cloudflare = yield* Cloudflare.WorkerExecutionContext;
   // Preserve runtime config and Id when Better Auth calls back into Effect.
   const runPromise = Effect.runPromiseWith(yield* Effect.context<Id>());
-  const isDevFixedOtpEmail = (email: string) =>
+
+  const isDevUserStaticOtp = (email: string) =>
     Option.isSome(devSignInEmail) && email === devSignInEmail.value;
 
   const client = betterAuth({
@@ -276,7 +277,7 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
           if (Option.isSome(recipient)) {
             const { email, emailVerified } = recipient.value.user;
 
-            if (isDevFixedOtpEmail(email)) {
+            if (isDevUserStaticOtp(email)) {
               cloudflare.raw.waitUntil(
                 runPromise(Effect.logInfo("sign-in: dev fixed code issued")),
               );
