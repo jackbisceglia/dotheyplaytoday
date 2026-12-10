@@ -100,7 +100,7 @@ describe("batched subject writes", () => {
   );
 
   it.effect(
-    "lists all subjects by default and chunks filtered id lookups at 500 rows",
+    "lists all subjects by default and filters deduped ids in one query",
     () =>
       Effect.gen(function* () {
         const findManyCalls: {
@@ -140,18 +140,14 @@ describe("batched subject writes", () => {
         expect(yield* subjects.list()).toEqual([team]);
         expect(findManyCalls[0]?.where).toBeUndefined();
 
-        const ids = Array.from({ length: 501 }, (_, index) =>
-          SubjectId.make(
-            `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
-          ),
-        );
-        const firstId = ids[0];
-        if (!firstId) throw new Error("Expected fixture ID");
-        const filtered = yield* subjects.list({ ids: [...ids, firstId] });
-        expect(filtered).toHaveLength(2);
+        const firstId = SubjectId.make("00000000-0000-4000-8000-000000000001");
+        const secondId = SubjectId.make("00000000-0000-4000-8000-000000000002");
         expect(
-          findManyCalls.slice(1).map((call) => call.where?.id?.in?.length),
-        ).toEqual([500, 1]);
+          yield* subjects.list({ ids: [firstId, secondId, firstId] }),
+        ).toEqual([team]);
+        expect(findManyCalls[1]?.where).toEqual({
+          id: { in: [firstId, secondId] },
+        });
       }),
   );
 });

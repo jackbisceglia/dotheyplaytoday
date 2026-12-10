@@ -8,6 +8,7 @@ import {
   mapToWriteError,
 } from "../../lib/database/errors.js";
 import { Database } from "../../lib/database/service.js";
+import { exactOptional } from "../../lib/utils.js";
 import type { EventId } from "../events/schema.js";
 import { SubjectEventInsert, subjectEventsTable } from "./feed/schema.js";
 import { Subject, SubjectInsert, subjectsTable } from "./schema.js";
@@ -122,27 +123,12 @@ export const SubjectsLayer = Layer.effect(
 
     const list: Subjects["Service"]["list"] = Effect.fn("Subjects.list")(
       function* (opts) {
-        if (opts?.ids !== undefined) {
-          const ids = Array.dedupe(opts.ids);
-          if (Array.isReadonlyArrayEmpty(ids)) return [];
-
-          return yield* Effect.forEach(
-            Array.chunksOf(ids, BatchSize),
-            (chunk) =>
-              database.query.subjectsTable
-                .findMany({
-                  where: { id: { in: chunk } },
-                  orderBy: { id: "asc" },
-                })
-                .pipe(
-                  mapToReadError("Subjects.list", { batchSize: chunk.length }),
-                  Effect.flatMap((rows) => decodeSubjects(rows)),
-                ),
-          ).pipe(Effect.map(Array.flatten));
-        }
+        const ids = opts?.ids ? Array.dedupe(opts.ids) : undefined;
+        if (ids && Array.isReadonlyArrayEmpty(ids)) return [];
 
         const rows = yield* database.query.subjectsTable
           .findMany({
+            ...exactOptional(ids, (ids) => ({ where: { id: { in: ids } } })),
             orderBy: { id: "asc" },
           })
           .pipe(mapToReadError("Subjects.list"));
