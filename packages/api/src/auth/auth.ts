@@ -16,7 +16,6 @@ import {
   sendConfirmationLink,
 } from "@dtpt/core/modules/email/transactional/confirmation";
 import {
-  type EmailAddress,
   EmailAddressFromString,
   usersTable,
 } from "@dtpt/core/modules/users/schema";
@@ -79,35 +78,24 @@ export class AuthRequestError extends Schema.TaggedError<AuthRequestError>()(
   { cause: Schema.Defect() },
 ) {}
 
-const getDevUserEmail = Effect.fn("Auth.getDevUserEmail")(function* () {
-  const stage = yield* Stage;
-
+const getDevUserEmail = Effect.fn("Auth.getDevUserEmail")(function* (
+  stage: string,
+) {
   if (stage === "production" || !isDevStage(stage)) {
     return Option.none();
   }
 
-  return yield* SeedEmailConfig;
+  return yield* SeedEmailConfig.pipe(Effect.option);
 });
-
-function makeDevOtpGenerator(devUserEmail: EmailAddress) {
-  return {
-    generateOTP({ email, type }: { email: string; type: string }) {
-      if (type === "sign-in" && email === devUserEmail) {
-        return DevSignIn.otp;
-      }
-
-      return undefined;
-    },
-  };
-}
 
 export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
   connectionString: string,
 ) {
   const config = yield* AuthConfig;
+  const stage = yield* Stage;
   const apiUrl = new URL(yield* ApiUrl);
   const webUrl = new URL("/", yield* WebUrl);
-  const devUserEmail = yield* getDevUserEmail();
+  const devUserEmail = yield* getDevUserEmail(stage);
   const homeUrl = new URL("/home", webUrl);
   const pool = yield* createAuthPool(connectionString);
   const cloudflare = yield* Cloudflare.WorkerExecutionContext;
@@ -269,22 +257,32 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
         allowedAttempts: 3,
         ...exactOptional(
           Option.getOrUndefined(devUserEmail),
-          makeDevOtpGenerator,
+          function (devUserEmail) {
+            return {
+              generateOTP({ email, type }: { email: string; type: string }) {
+                if (type === "sign-in" && email === devUserEmail) {
+                  return DevSignIn.otp;
+                }
+
+                return undefined;
+              },
+            };
+          },
         ),
         sendVerificationOTP: ({ otp }, endpoint) => {
           const recipient = decodeRecipientContext(endpoint?.context);
 
-          if (
-            Option.isSome(recipient) &&
-            !isDevUserStaticOtp(recipient.value.user.email)
-          ) {
-            const { email, emailVerified } = recipient.value.user;
-            const send = emailVerified
-              ? sendSignInCode(email, otp)
-              : sendConfirmationCode(email, otp);
+          if (Option.isNone(recipient)) return Promise.resolve();
 
-            cloudflare.raw.waitUntil(runPromise(send.pipe(Effect.ignore)));
-          }
+          const { email, emailVerified } = recipient.value.user;
+
+          if (isDevUserStaticOtp(email)) return Promise.resolve();
+
+          const send = emailVerified
+            ? sendSignInCode(email, otp)
+            : sendConfirmationCode(email, otp);
+
+          cloudflare.raw.waitUntil(runPromise(send.pipe(Effect.ignore)));
 
           return Promise.resolve();
         },
