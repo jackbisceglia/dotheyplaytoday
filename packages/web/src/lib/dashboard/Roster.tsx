@@ -25,49 +25,54 @@ export function Roster(props: {
 
   return (
     <div class="roster">
-      <For each={props.subjects}>
+      <For each={props.subjects} keyed={(subject) => subject.id}>
         {(subject) => (
-          <Show
-            when={props.editing}
-            fallback={
-              <button
-                class="roster-team"
-                type="button"
-                data-focused={
-                  props.focusedId === subject.id ? "true" : undefined
-                }
-                aria-pressed={props.pinnedId === subject.id ? "true" : "false"}
-                aria-label={`Show only ${subject.details.display} events`}
-                onClick={() => {
-                  props.onPin(subject);
-                }}
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse")
-                    props.onPreview(subject.id);
-                }}
-                onPointerLeave={(event) => {
-                  if (event.pointerType === "mouse") props.onPreview(undefined);
-                }}
-              >
-                <RosterSubjectLabel subject={subject} />
-              </button>
+          <div
+            class="roster-team"
+            data-focused={
+              !props.editing && props.focusedId === subject().id
+                ? "true"
+                : undefined
             }
           >
-            <div class="roster-team">
-              <RosterSubjectLabel subject={subject} />
+            <RosterSubjectLabel subject={subject()} />
+            <Show
+              when={props.editing}
+              fallback={
+                <button
+                  class="roster-filter"
+                  type="button"
+                  aria-pressed={
+                    props.pinnedId === subject().id ? "true" : "false"
+                  }
+                  aria-label={`Show only ${subject().details.display} events`}
+                  onClick={() => {
+                    props.onPin(subject());
+                  }}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse")
+                      props.onPreview(subject().id);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse")
+                      props.onPreview(undefined);
+                  }}
+                />
+              }
+            >
               <button
                 class="roster-remove"
                 type="button"
                 disabled={props.saving}
-                aria-label={`Remove ${subject.details.display}`}
+                aria-label={`Remove ${subject().details.display}`}
                 onClick={() => {
-                  props.onRemove(subject);
+                  props.onRemove(subject());
                 }}
               >
                 ×
               </button>
-            </div>
-          </Show>
+            </Show>
+          </div>
         )}
       </For>
       <For each={openSlots()}>
