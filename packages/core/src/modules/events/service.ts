@@ -208,10 +208,7 @@ export const EventsLayer = Layer.effect(
             const eventId =
               event.id ?? (yield* id.makeFromBrandedSchema(Event.fields.id));
 
-            return yield* encodeEvent({
-              ...event,
-              id: eventId,
-            });
+            return yield* encodeEvent({ ...event, id: eventId });
           }),
         );
 
