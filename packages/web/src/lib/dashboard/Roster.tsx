@@ -10,6 +10,7 @@ import { getSubjectLogo, getSubjectAbbreviation } from "../catalog/index.js";
 // Outside editing, each tile filters to its events in the schedule below.
 export function Roster(props: {
   readonly subjects: readonly Subject[];
+  readonly addedPickId: string | undefined;
   readonly capacity: number;
   readonly editing: boolean;
   readonly saving: boolean;
@@ -53,7 +54,10 @@ export function Roster(props: {
               </button>
             }
           >
-            <div class="roster-team">
+            <div
+              class="roster-team"
+              data-added={subject.id === props.addedPickId ? "true" : undefined}
+            >
               <RosterSubjectLabel subject={subject} />
               <button
                 class="roster-remove"
