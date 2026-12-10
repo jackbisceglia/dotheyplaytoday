@@ -2,7 +2,6 @@ import { Stage } from "alchemy";
 import type { RuntimeContext } from "alchemy/RuntimeContext";
 import { makeExecutionMemo } from "alchemy/Runtime/ExecutionMemo";
 import * as Cloudflare from "@alchemy.run/cloudflare";
-import { domain } from "@dtpt/core/lib/alchemy/domain";
 import { isDevStage } from "@dtpt/core/lib/alchemy/stage";
 import { ApiUrl } from "@dtpt/core/lib/config/api";
 import { WebUrl } from "@dtpt/core/lib/config/web";
@@ -17,6 +16,7 @@ import {
   sendConfirmationLink,
 } from "@dtpt/core/modules/email/transactional/confirmation";
 import {
+  type EmailAddress,
   EmailAddressFromString,
   usersTable,
 } from "@dtpt/core/modules/users/schema";
@@ -79,25 +79,31 @@ export class AuthRequestError extends Schema.TaggedError<AuthRequestError>()(
   { cause: Schema.Defect() },
 ) {}
 
-const isProductionHost = (url: URL) =>
-  url.hostname === domain || url.hostname.endsWith(`.${domain}`);
+const getDevUserEmail = Effect.fn("Auth.getDevUserEmail")(function* () {
+  const stage = yield* Effect.serviceOption(Stage);
 
-const readDevSignInEmail = (apiUrl: URL, webUrl: URL) =>
-  Effect.gen(function* () {
-    const stage = yield* Effect.serviceOption(Stage);
+  if (
+    Option.isNone(stage) ||
+    stage.value === "production" ||
+    !isDevStage(stage.value)
+  ) {
+    return Option.none();
+  }
 
-    if (
-      Option.isNone(stage) ||
-      stage.value === "production" ||
-      !isDevStage(stage.value) ||
-      isProductionHost(apiUrl) ||
-      isProductionHost(webUrl)
-    ) {
-      return Option.none();
-    }
+  return yield* SeedEmailConfig;
+});
 
-    return yield* SeedEmailConfig;
-  });
+function makeDevOtpGenerator(devUserEmail: EmailAddress) {
+  return {
+    generateOTP({ email, type }: { email: string; type: string }) {
+      if (type === "sign-in" && email === devUserEmail) {
+        return DevSignIn.otp;
+      }
+
+      return undefined;
+    },
+  };
+}
 
 export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
   connectionString: string,
@@ -105,7 +111,7 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
   const config = yield* AuthConfig;
   const apiUrl = new URL(yield* ApiUrl);
   const webUrl = new URL("/", yield* WebUrl);
-  const devSignInEmail = yield* readDevSignInEmail(apiUrl, webUrl);
+  const devUserEmail = yield* getDevUserEmail();
   const homeUrl = new URL("/home", webUrl);
   const pool = yield* createAuthPool(connectionString);
   const cloudflare = yield* Cloudflare.WorkerExecutionContext;
@@ -113,7 +119,7 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
   const runPromise = Effect.runPromiseWith(yield* Effect.context<Id>());
 
   const isDevUserStaticOtp = (email: string) =>
-    Option.isSome(devSignInEmail) && email === devSignInEmail.value;
+    Option.isSome(devUserEmail) && email === devUserEmail.value;
 
   const client = betterAuth({
     appName: "dotheyplaytoday",
@@ -265,12 +271,10 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
         expiresIn: 10 * 60,
         storeOTP: "hashed",
         allowedAttempts: 3,
-        ...exactOptional(Option.getOrUndefined(devSignInEmail), (devEmail) => ({
-          generateOTP: ({ email, type }) =>
-            type === "sign-in" && email === devEmail
-              ? DevSignIn.otp
-              : undefined,
-        })),
+        ...exactOptional(
+          Option.getOrUndefined(devUserEmail),
+          makeDevOtpGenerator,
+        ),
         sendVerificationOTP: ({ otp }, endpoint) => {
           const recipient = decodeRecipientContext(endpoint?.context);
 

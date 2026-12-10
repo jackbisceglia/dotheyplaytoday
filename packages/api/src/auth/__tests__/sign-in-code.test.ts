@@ -391,55 +391,6 @@ describe("dev seeded user sign-in code", () => {
     },
   );
 
-  it.each([
-    {
-      label: "production API host",
-      env: { VITE_API_URL_BASE: "https://api.dotheyplay.today" },
-      origin: "https://www.example.com",
-    },
-    {
-      label: "production Web host",
-      env: { VITE_WEB_URL_BASE: "https://dotheyplay.today" },
-      origin: "https://dotheyplay.today",
-    },
-    {
-      label: "managed preview API host",
-      env: { VITE_API_URL_BASE: "https://preview.api.dotheyplay.today" },
-      origin: "https://www.example.com",
-    },
-  ])(
-    "fails closed on managed dotheyplay.today hosts even in a dev_* stage ($label)",
-    async ({ env, origin }) => {
-      const f = await makeAuthFixture({
-        stage: "dev_jack",
-        env: { SEED_EMAIL: "user@example.com", ...env },
-      });
-
-      const sent = await f.auth.client.handler(
-        f.request(
-          "/email-otp/send-verification-otp",
-          { email: "user@example.com", type: "sign-in" },
-          origin,
-        ),
-      );
-      expect(sent.status).toBe(200);
-      const code = await issuedCode(f, 0, f.sendConfirmationCode);
-      expect(f.sendConfirmationCode).toHaveBeenCalledExactlyOnceWith(
-        "user@example.com",
-        expect.stringMatching(/^\d{6}$/),
-      );
-
-      const redeemed = await f.auth.client.handler(
-        f.request(
-          "/sign-in/email-otp",
-          { email: "user@example.com", otp: code },
-          origin,
-        ),
-      );
-      expect(redeemed.status).toBe(200);
-    },
-  );
-
   it.each([undefined, "", "not-an-email"])(
     "fails closed in a dev_* stage when SEED_EMAIL is missing or invalid (%s)",
     async (configuredEmail) => {
