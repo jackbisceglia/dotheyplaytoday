@@ -109,7 +109,9 @@ const makeHarness = (opts: HarnessOptions = {}) => {
         get: () => Effect.die("unused"),
         listForUser: () => Effect.die("unused"),
         upsert: () => Effect.die("unused"),
+        upsertMany: () => Effect.die("unused"),
         setParticipants: () => Effect.die("unused"),
+        setParticipantsMany: () => Effect.die("unused"),
         listBySubject: (subjectId, options) =>
           Effect.gen(function* () {
             queries.push({ subjectId, options });

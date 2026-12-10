@@ -42,7 +42,10 @@ export {
   EventSourceId,
   eventsTable,
 } from "./modules/events/schema.js";
-export type { DateRangeUtc } from "./modules/events/service.js";
+export type {
+  DateRangeUtc,
+  EventParticipantsBatchEntry,
+} from "./modules/events/service.js";
 export {
   EventWithParticipants,
   Events,

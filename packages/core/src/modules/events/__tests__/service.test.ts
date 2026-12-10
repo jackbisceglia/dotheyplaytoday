@@ -1,15 +1,18 @@
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "@effect/vitest";
 import { DateTime, Effect, Layer, Schema } from "effect";
+import { SecureRandom } from "effect/crypto";
+import { vi } from "vitest";
 
 import { Subject } from "../../subjects/schema.js";
 import { SubscriptionWithSubject } from "../../subscriptions/schema.js";
 import { Subscriptions } from "../../subscriptions/service.js";
 import { Users } from "../../users/service.js";
 import { User } from "../../users/schema.js";
+import { EventId } from "../schema.js";
 import { Events, EventsLayer, EventWithParticipants } from "../service.js";
 import { Database } from "../../../lib/database/service.js";
-import { Id } from "../../../lib/id/service.js";
+import { Id, IdLayer } from "../../../lib/id/service.js";
 
 const user = Schema.decodeUnknownSync(User)({
   id: "00000000-0000-4000-8000-000000000001",
@@ -169,5 +172,132 @@ describe("user schedule", () => {
           } as unknown as Database),
         ]),
       ),
+  );
+});
+
+describe("batched event writes", () => {
+  const makeEventInput = (index: number) => {
+    const suffix = String(index).padStart(12, "0");
+    const id = EventId.make(`00000000-0000-4000-8000-${suffix}`);
+    return {
+      id,
+      _tag: "sports_game" as const,
+      sourceId: Schema.decodeUnknownSync(EventWithParticipants.fields.sourceId)(
+        `sports_game:manual:${id}`,
+      ),
+      startsAt: utc("2026-10-10T18:00:00.000Z"),
+      availability: "active" as const,
+      details: { _tag: "sports_game" as const, leagueId: "nba" as const },
+    };
+  };
+
+  it.effect(
+    "chunks upsertMany at 500 rows and short-circuits empty input",
+    () =>
+      Effect.gen(function* () {
+        const insertedBatches: number[] = [];
+        const insert = vi.fn(() => ({
+          values: (rows: readonly unknown[]) => {
+            insertedBatches.push(rows.length);
+            return {
+              onConflictDoUpdate: () => ({
+                returning: () => Effect.succeed(rows),
+              }),
+            };
+          },
+        }));
+
+        const layer = EventsLayer.pipe(
+          Layer.provide([
+            Layer.mock(Users, {}),
+            Layer.mock(Subscriptions, {}),
+            Layer.mock(Id, {}),
+            // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes insert on Database; other Drizzle methods are never accessed.
+            // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.
+            Layer.succeed(Database, { insert } as unknown as Database),
+          ]),
+        );
+
+        const events = yield* Events.pipe(Effect.provide(layer));
+        expect(yield* events.upsertMany([])).toEqual([]);
+        expect(insert).not.toHaveBeenCalled();
+
+        const batch = Array.from({ length: 502 }, (_, index) =>
+          makeEventInput(index + 1),
+        );
+        const upserted = yield* events.upsertMany(batch);
+        expect(upserted).toHaveLength(502);
+        expect(insertedBatches).toEqual([500, 2]);
+      }),
+  );
+
+  it.effect(
+    "replaces participants in one transaction, clearing empty-participant events and chunking inserts",
+    () =>
+      Effect.gen(function* () {
+        const deletedChunks: number[] = [];
+        const insertedChunks: number[] = [];
+        const transaction = vi.fn((body: () => Effect.Effect<void>) => body());
+        const del = vi.fn(() => ({
+          where: () => {
+            deletedChunks.push(1);
+            return Effect.void;
+          },
+        }));
+        const insert = vi.fn(() => ({
+          values: (rows: readonly unknown[]) => {
+            insertedChunks.push(rows.length);
+            return Effect.void;
+          },
+        }));
+
+        const layer = EventsLayer.pipe(
+          Layer.provide([
+            Layer.mock(Users, {}),
+            Layer.mock(Subscriptions, {}),
+            IdLayer.pipe(Layer.provide(SecureRandom.layerWebCrypto)),
+            // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes transaction, delete, and insert on Database; other Drizzle methods are never accessed.
+            // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.
+            Layer.succeed(Database, {
+              transaction,
+              delete: del,
+              insert,
+            } as unknown as Database),
+          ]),
+        );
+
+        const events = yield* Events.pipe(Effect.provide(layer));
+        yield* events.setParticipantsMany([]);
+        expect(transaction).not.toHaveBeenCalled();
+
+        const clearedEventId = EventId.make(
+          "00000000-0000-4000-8000-000000000999",
+        );
+        yield* events.setParticipantsMany([
+          { eventId: clearedEventId, participants: [] },
+        ]);
+        expect(transaction).toHaveBeenCalledTimes(1);
+        expect(deletedChunks).toHaveLength(1);
+        expect(insertedChunks).toEqual([]);
+
+        const entries = Array.from({ length: 501 }, (_, index) => ({
+          eventId: makeEventInput(index + 1).id,
+          participants: [
+            {
+              _tag: "sports_game" as const,
+              details: {
+                _tag: "sports_game" as const,
+                title: "Boston Celtics",
+                role: "home" as const,
+              },
+            },
+          ],
+        }));
+
+        yield* events.setParticipantsMany(entries);
+        expect(transaction).toHaveBeenCalledTimes(2);
+        expect(deletedChunks).toHaveLength(3);
+        expect(insertedChunks).toEqual([500, 1]);
+      }),
   );
 });
