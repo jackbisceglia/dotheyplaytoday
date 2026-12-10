@@ -1,5 +1,5 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
-import { Array, Context, Effect, Layer, Option, Schema } from "effect";
+import { and, inArray, sql } from "drizzle-orm";
+import { Array, Context, Effect, Layer, Schema } from "effect";
 
 import {
   DatabaseReadError,
@@ -8,21 +8,31 @@ import {
   mapToWriteError,
 } from "../../lib/database/errors.js";
 import { Database } from "../../lib/database/service.js";
+import { exactOptional } from "../../lib/utils.js";
 import type { EventId } from "../events/schema.js";
 import { SubjectEventInsert, subjectEventsTable } from "./feed/schema.js";
 import { Subject, SubjectInsert, subjectsTable } from "./schema.js";
+
+const BatchSize = 500;
 
 export class SubjectNotFound extends Schema.TaggedError<SubjectNotFound>()(
   "SubjectNotFound",
   { key: Schema.Literal("id"), value: Schema.String },
 ) {}
 
+export type ListSubjectsOptions = {
+  readonly ids?: readonly Subject["id"][];
+};
+
 export class Subjects extends Context.Service<
   Subjects,
   {
     readonly upsert: (
-      subject: SubjectInsert,
-    ) => Effect.Effect<Subject, DatabaseWriteError | Schema.SchemaError>;
+      subjects: readonly SubjectInsert[],
+    ) => Effect.Effect<
+      readonly Subject[],
+      DatabaseWriteError | Schema.SchemaError
+    >;
 
     readonly get: (
       subjectId: Subject["id"],
@@ -30,20 +40,24 @@ export class Subjects extends Context.Service<
       Subject,
       SubjectNotFound | DatabaseReadError | Schema.SchemaError
     >;
-    readonly list: () => Effect.Effect<
+    readonly list: (
+      opts?: ListSubjectsOptions,
+    ) => Effect.Effect<
       readonly Subject[],
       DatabaseReadError | Schema.SchemaError
     >;
 
-    readonly removeEventFromFeeds: (
-      eventId: EventId,
+    readonly removeFromFeeds: (
+      eventIds: readonly EventId[],
       subjectTags: readonly Subject["_tag"][],
     ) => Effect.Effect<void, DatabaseWriteError>;
 
-    readonly addEventToFeed: (input: {
-      readonly subjectId: Subject["id"];
-      readonly eventId: EventId;
-    }) => Effect.Effect<void, DatabaseWriteError | Schema.SchemaError>;
+    readonly addToFeed: (
+      inputs: readonly {
+        readonly subjectId: Subject["id"];
+        readonly eventId: EventId;
+      }[],
+    ) => Effect.Effect<void, DatabaseWriteError | Schema.SchemaError>;
   }
 >()("@dtpt/core/Subjects") {}
 
@@ -58,34 +72,34 @@ export const SubjectsLayer = Layer.effect(
     const database = yield* Database;
 
     const upsert: Subjects["Service"]["upsert"] = Effect.fn("Subjects.upsert")(
-      function* (subject) {
-        const insertable = yield* encodeSubject(subject);
+      function* (subjects) {
+        if (Array.isReadonlyArrayEmpty(subjects)) return [];
 
-        const rows = yield* database
-          .insert(subjectsTable)
-          .values(insertable)
-          .onConflictDoUpdate({
-            target: subjectsTable.id,
-            set: {
-              _tag: insertable._tag,
-              details: insertable.details,
-            },
-          })
-          .returning()
-          .pipe(mapToWriteError("Subjects.upsert", { subjectId: subject.id }));
+        const insertables = yield* Effect.forEach(subjects, (subject) =>
+          encodeSubject(subject),
+        );
 
-        const row = Array.head(rows);
-
-        if (Option.isNone(row)) {
-          return yield* new DatabaseWriteError({
-            operation: "Subjects.upsert",
-            metadata: { subjectId: subject.id },
-          });
-        }
-
-        const upserted = yield* decodeSubject(row.value);
-
-        return upserted;
+        return yield* Effect.forEach(
+          Array.chunksOf(insertables, BatchSize),
+          (chunk) =>
+            database
+              .insert(subjectsTable)
+              .values(chunk)
+              .onConflictDoUpdate({
+                target: subjectsTable.id,
+                set: {
+                  _tag: sql`excluded._tag`,
+                  details: sql`excluded.details`,
+                },
+              })
+              .returning()
+              .pipe(
+                mapToWriteError("Subjects.upsert", {
+                  batchSize: chunk.length,
+                }),
+                Effect.flatMap((rows) => decodeSubjects(rows)),
+              ),
+        ).pipe(Effect.map(Array.flatten));
       },
     );
 
@@ -108,58 +122,86 @@ export const SubjectsLayer = Layer.effect(
     );
 
     const list: Subjects["Service"]["list"] = Effect.fn("Subjects.list")(
-      function* () {
+      function* (opts) {
+        const ids = opts?.ids ? Array.dedupe(opts.ids) : undefined;
+        if (ids && Array.isReadonlyArrayEmpty(ids)) return [];
+
         const rows = yield* database.query.subjectsTable
           .findMany({
+            ...exactOptional(ids, (ids) => ({ where: { id: { in: ids } } })),
             orderBy: { id: "asc" },
           })
           .pipe(mapToReadError("Subjects.list"));
 
-        const subjects = yield* decodeSubjects(rows);
-
-        return subjects;
+        return yield* decodeSubjects(rows);
       },
     );
 
-    const addEventToFeed: Subjects["Service"]["addEventToFeed"] = Effect.fn(
-      "Subjects.addEventToFeed",
-    )(function* (input) {
-      const insertable = yield* encodeSubjectEvent(input);
+    const addToFeed: Subjects["Service"]["addToFeed"] = Effect.fn(
+      "Subjects.addToFeed",
+    )(function* (inputs) {
+      if (Array.isReadonlyArrayEmpty(inputs)) return;
 
-      yield* database
-        .insert(subjectEventsTable)
-        .values(insertable)
-        .onConflictDoNothing()
-        .pipe(mapToWriteError("Subjects.addEventToFeed", input));
+      const insertables = yield* Effect.forEach(inputs, (input) =>
+        encodeSubjectEvent(input),
+      );
+
+      yield* Effect.forEach(
+        Array.chunksOf(insertables, BatchSize),
+        (chunk) =>
+          database
+            .insert(subjectEventsTable)
+            .values(chunk)
+            .onConflictDoNothing()
+            .pipe(
+              mapToWriteError("Subjects.addToFeed", {
+                batchSize: chunk.length,
+              }),
+            ),
+        { discard: true },
+      );
     });
 
-    const removeEventFromFeeds: Subjects["Service"]["removeEventFromFeeds"] =
-      Effect.fn("Subjects.removeEventFromFeeds")(
-        function* (eventId, subjectTags) {
-          yield* database
+    const removeFromFeeds: Subjects["Service"]["removeFromFeeds"] = Effect.fn(
+      "Subjects.removeFromFeeds",
+    )(function* (eventIds, subjectTags) {
+      if (
+        Array.isReadonlyArrayEmpty(eventIds) ||
+        Array.isReadonlyArrayEmpty(subjectTags)
+      ) {
+        return;
+      }
+
+      yield* Effect.forEach(
+        Array.chunksOf(eventIds, BatchSize),
+        (chunk) =>
+          database
             .delete(subjectEventsTable)
             .where(
               and(
-                eq(subjectEventsTable.eventId, eventId),
+                inArray(subjectEventsTable.eventId, chunk),
                 inArray(
                   subjectEventsTable.subjectId,
                   sql`(select ${subjectsTable.id} from ${subjectsTable}
-                where ${inArray(subjectsTable._tag, subjectTags)})`,
+                  where ${inArray(subjectsTable._tag, subjectTags)})`,
                 ),
               ),
             )
             .pipe(
-              mapToWriteError("Subjects.removeEventFromFeeds", { eventId }),
-            );
-        },
+              mapToWriteError("Subjects.removeFromFeeds", {
+                batchSize: chunk.length,
+              }),
+            ),
+        { discard: true },
       );
+    });
 
     return Subjects.of({
       upsert,
       get,
       list,
-      addEventToFeed,
-      removeEventFromFeeds,
+      addToFeed,
+      removeFromFeeds,
     });
   }),
 );

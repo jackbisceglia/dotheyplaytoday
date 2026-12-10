@@ -174,7 +174,7 @@ as for other catalog updates.
    retaining the last confirmed start and timings. It remains absent from dated
    schedules/reminders until reactivated with confirmed times and the same ID.
 6. Imports use the core Subjects service to clear MMA feed edges, then rebuild
-   them through the same addEventToFeed path as sports. This applies to each
+   them through the same `Subjects.addToFeed` path as sports. This applies to each
    included card only, inside the same
    transaction as the card update. They never remove omitted cards, unrelated
    league edges, users, or subscriptions. Numbered cards match both coverage

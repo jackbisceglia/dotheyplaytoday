@@ -8,17 +8,26 @@ export class InvalidMmaSeed extends Schema.TaggedError<InvalidMmaSeed>()(
   { message: Schema.String },
 ) {}
 
-export const validateMmaSubject = Effect.fn("DataSeed.validateMmaSubject")(
-  function* (subject: MmaSubjectSeed) {
-    const subjects = yield* Subjects;
-    const existing = yield* subjects
-      .get(subject.id)
-      .pipe(Effect.catchTag("SubjectNotFound", () => Effect.void));
+export const validateMmaSubjects = Effect.fn("DataSeed.validateMmaSubjects")(
+  function* (mmaSubjects: readonly MmaSubjectSeed[]) {
+    if (mmaSubjects.length === 0) return;
 
-    if (existing && existing._tag !== subject._tag) {
-      return yield* new InvalidMmaSeed({
-        message: "Subject ID belongs to another subject type",
-      });
+    const subjects = yield* Subjects;
+    const existing = yield* subjects.list({
+      ids: mmaSubjects.map((subject) => subject.id),
+    });
+    const existingTagsById = new Map(
+      existing.map((subject) => [subject.id, subject._tag] as const),
+    );
+
+    for (const subject of mmaSubjects) {
+      const existingTag = existingTagsById.get(subject.id);
+
+      if (existingTag && existingTag !== subject._tag) {
+        return yield* new InvalidMmaSeed({
+          message: "Subject ID belongs to another subject type",
+        });
+      }
     }
   },
 );

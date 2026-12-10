@@ -457,9 +457,10 @@ explicitly use `seedCatalog({ strategy: "all" })` for the checked-in catalog, or
 `seedCatalog({ collections, strategy: "all" })` for supplied data. The default
 strategy is `"future"`. This cutoff applies only to seeding; shared
 `Events.upsert` remains unrestricted. Event source IDs are resolved into feed edges while
-that transaction serializes writes on its reserved PostgreSQL connection. This
-deliberately trades import speed for full-catalog rollback and avoids concurrent
-operations on one transaction connection. Seed Actions use the direct stage
+that transaction executes batched multi-row writes (chunked at 500 rows) on its
+reserved PostgreSQL connection. This preserves full-catalog rollback while
+avoiding per-row WAN round trips and concurrent operations on one transaction
+connection. Seed Actions use the direct stage
 role rather than a Worker or Hyperdrive connection, and catalog revisions should
 remain bounded so the transaction does not become an unbounded deployment
 operation.

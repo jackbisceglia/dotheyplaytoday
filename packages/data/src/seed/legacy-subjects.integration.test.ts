@@ -169,20 +169,25 @@ describe("subject league SQL migration", () => {
               );
               const subscriptionsBefore =
                 yield* database.query.subscriptionsTable.findMany();
-              const event = yield* events.upsert({
-                id: EventId.make("40000000-0000-4000-8000-000000000002"),
-                _tag: "sports_game",
-                sourceId: EventSourceId.make(
-                  "sports_game:manual:40000000-0000-4000-8000-000000000002",
-                ),
-                startsAt: DateTime.makeUnsafe("2026-10-15T20:00:00Z"),
-                availability: "active",
-                details: { _tag: "sports_game", leagueId: "nba" },
-              });
-              yield* subjects.addEventToFeed({
-                subjectId: SubjectId.make(team.id),
-                eventId: event.id,
-              });
+              const [event] = yield* events.upsert([
+                {
+                  id: EventId.make("40000000-0000-4000-8000-000000000002"),
+                  _tag: "sports_game",
+                  sourceId: EventSourceId.make(
+                    "sports_game:manual:40000000-0000-4000-8000-000000000002",
+                  ),
+                  startsAt: DateTime.makeUnsafe("2026-10-15T20:00:00Z"),
+                  availability: "active",
+                  details: { _tag: "sports_game", leagueId: "nba" },
+                },
+              ]);
+              if (!event) throw new Error("Expected legacy test event");
+              yield* subjects.addToFeed([
+                {
+                  subjectId: SubjectId.make(team.id),
+                  eventId: event.id,
+                },
+              ]);
               const feedsBefore =
                 yield* database.query.subjectEventsTable.findMany();
 
