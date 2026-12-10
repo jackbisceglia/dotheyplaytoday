@@ -71,30 +71,28 @@ export const SubjectsLayer = Layer.effect(
         const insertables = yield* Effect.forEach(subjects, (subject) =>
           encodeSubject(subject),
         );
-        const upserted: Subject[] = [];
 
-        for (const chunk of Array.chunksOf(insertables, BatchSize)) {
-          const rows = yield* database
-            .insert(subjectsTable)
-            .values(chunk)
-            .onConflictDoUpdate({
-              target: subjectsTable.id,
-              set: {
-                _tag: sql`excluded._tag`,
-                details: sql`excluded.details`,
-              },
-            })
-            .returning()
-            .pipe(
-              mapToWriteError("Subjects.upsert", {
-                batchSize: chunk.length,
-              }),
-            );
-
-          upserted.push(...(yield* decodeSubjects(rows)));
-        }
-
-        return upserted;
+        return yield* Effect.forEach(
+          Array.chunksOf(insertables, BatchSize),
+          (chunk) =>
+            database
+              .insert(subjectsTable)
+              .values(chunk)
+              .onConflictDoUpdate({
+                target: subjectsTable.id,
+                set: {
+                  _tag: sql`excluded._tag`,
+                  details: sql`excluded.details`,
+                },
+              })
+              .returning()
+              .pipe(
+                mapToWriteError("Subjects.upsert", {
+                  batchSize: chunk.length,
+                }),
+                Effect.flatMap((rows) => decodeSubjects(rows)),
+              ),
+        ).pipe(Effect.map(Array.flatten));
       },
     );
 
@@ -139,17 +137,20 @@ export const SubjectsLayer = Layer.effect(
         encodeSubjectEvent(input),
       );
 
-      for (const chunk of Array.chunksOf(insertables, BatchSize)) {
-        yield* database
-          .insert(subjectEventsTable)
-          .values(chunk)
-          .onConflictDoNothing()
-          .pipe(
-            mapToWriteError("Subjects.addToFeed", {
-              batchSize: chunk.length,
-            }),
-          );
-      }
+      yield* Effect.forEach(
+        Array.chunksOf(insertables, BatchSize),
+        (chunk) =>
+          database
+            .insert(subjectEventsTable)
+            .values(chunk)
+            .onConflictDoNothing()
+            .pipe(
+              mapToWriteError("Subjects.addToFeed", {
+                batchSize: chunk.length,
+              }),
+            ),
+        { discard: true },
+      );
     });
 
     const removeFromFeeds: Subjects["Service"]["removeFromFeeds"] = Effect.fn(
@@ -162,25 +163,28 @@ export const SubjectsLayer = Layer.effect(
         return;
       }
 
-      for (const chunk of Array.chunksOf(eventIds, BatchSize)) {
-        yield* database
-          .delete(subjectEventsTable)
-          .where(
-            and(
-              inArray(subjectEventsTable.eventId, chunk),
-              inArray(
-                subjectEventsTable.subjectId,
-                sql`(select ${subjectsTable.id} from ${subjectsTable}
+      yield* Effect.forEach(
+        Array.chunksOf(eventIds, BatchSize),
+        (chunk) =>
+          database
+            .delete(subjectEventsTable)
+            .where(
+              and(
+                inArray(subjectEventsTable.eventId, chunk),
+                inArray(
+                  subjectEventsTable.subjectId,
+                  sql`(select ${subjectsTable.id} from ${subjectsTable}
                   where ${inArray(subjectsTable._tag, subjectTags)})`,
+                ),
               ),
+            )
+            .pipe(
+              mapToWriteError("Subjects.removeFromFeeds", {
+                batchSize: chunk.length,
+              }),
             ),
-          )
-          .pipe(
-            mapToWriteError("Subjects.removeFromFeeds", {
-              batchSize: chunk.length,
-            }),
-          );
-      }
+        { discard: true },
+      );
     });
 
     return Subjects.of({
