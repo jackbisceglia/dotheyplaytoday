@@ -11,12 +11,12 @@ import ApiWorker, {
 } from "./packages/api/dist/worker.js";
 import { Domain } from "./packages/core/dist/lib/alchemy/domain/resource.js";
 import { isDevStage } from "./packages/core/dist/lib/alchemy/stage.js";
+import { SeedConfig } from "./packages/core/dist/lib/config/seed.js";
 import {
   DatabaseHyperdrive,
   Planetscale,
 } from "./packages/core/dist/lib/database/clients/postgres/resource.js";
 import { SeedDev, SeedProduction } from "./packages/data/dist/seed/action.js";
-import { SeedConfig } from "./packages/data/dist/seed/config.js";
 import { CatalogDeployRevision } from "./packages/data/dist/seed/index.js";
 import NotifyJobWorker from "./packages/jobs/dist/notify/worker.js";
 import OpsWorker from "./packages/jobs/dist/ops/worker.js";
