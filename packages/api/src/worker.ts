@@ -1,5 +1,5 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
-import { ALCHEMY_DEV, ALCHEMY_PHASE, Stack } from "alchemy";
+import { ALCHEMY_PHASE, Stack } from "alchemy";
 import { getManagedServiceDomain } from "@dtpt/core/lib/alchemy/domain";
 import { isDevStage } from "@dtpt/core/lib/alchemy/stage";
 import { SeedConfig } from "@dtpt/core/lib/config/seed";
@@ -40,30 +40,26 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
   Effect.gen(function* () {
     const stack = yield* Stack;
     const domain = getApiDomain(stack.stage);
-    const seedEmail =
-      (yield* ALCHEMY_PHASE) === "plan" &&
-      (yield* ALCHEMY_DEV) &&
-      stack.stage !== "production" &&
-      isDevStage(stack.stage)
-        ? (yield* SeedConfig).email
-        : undefined;
 
     return {
       main: import.meta.url,
       compatibility: { date: "2026-06-02", flags: ["nodejs_compat"] },
       dev: { port: 8080, strictPort: true },
       ...exactOptional(domain, (domain) => ({ domain })),
-      ...exactOptional(seedEmail, (SEED_EMAIL) => ({ env: { SEED_EMAIL } })),
     };
   }),
   Effect.gen(function* () {
     // Resources
+    const stack = yield* Stack;
     const hyperdrive = yield* Cloudflare.Hyperdrive.Connect(DatabaseHyperdrive);
 
     // Read deferred auth/email config during init so Alchemy binds it to the Worker.
     yield* AuthConfig;
     yield* EmailConfig;
     yield* ResendConfig;
+    if (stack.stage !== "production" && isDevStage(stack.stage)) {
+      yield* SeedConfig;
+    }
 
     // The Stack binds the Web URL after the API Worker is declared.
     if ((yield* ALCHEMY_PHASE) === "plan") {

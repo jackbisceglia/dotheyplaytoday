@@ -4,7 +4,7 @@ import { makeExecutionMemo } from "alchemy/Runtime/ExecutionMemo";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { isDevStage } from "@dtpt/core/lib/alchemy/stage";
 import { ApiUrl } from "@dtpt/core/lib/config/api";
-import { SeedEmail } from "@dtpt/core/lib/config/seed";
+import { SeedConfig } from "@dtpt/core/lib/config/seed";
 import { WebUrl } from "@dtpt/core/lib/config/web";
 import { Id } from "@dtpt/core/lib/id/service";
 import { exactOptional } from "@dtpt/core/lib/utils";
@@ -86,7 +86,10 @@ const getDevUserEmail = Effect.fn("Auth.getDevUserEmail")(function* (
     return Option.none();
   }
 
-  return yield* SeedEmail.pipe(Effect.option);
+  return yield* SeedConfig.pipe(
+    Effect.map((config) => config.email),
+    Effect.option,
+  );
 });
 
 export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (

@@ -165,18 +165,16 @@ marker in the sign-in success callback, before Better Auth notifies session
 listeners; Landing then carries it to `/home` for the existing confirmation
 message. Signup continues to request magic links.
 
-In isolated local development stacks (`ALCHEMY_DEV` on a `dev_*` stage),
-`ApiWorker` binds the configured seeded dev user's email (`SeedConfig`,
-defaulting to `fan@example.com`) through its Worker `env` as `SEED_EMAIL`. When
-the API Worker's compiled `Stage` is a `dev_*` stage and `SEED_EMAIL` is bound,
-Better Auth's `emailOTP` `generateOTP` hook returns `123456` for that exact
-user's `sign-in` OTP requests and skips outbound email delivery for that
-issuance while preserving hashing, 10-minute expiry, three-attempt lockout,
-single-use redemption, confirmation state, and ordinary random-code email
-delivery for every other user. Outside local `dev_*` stacks, `SEED_EMAIL` is
-not bound to `ApiWorker`, and the server explicitly rejects
-`stage === "production"` and any non-`dev_*` `Stage` even if environment
-variables are present.
+In development stages (`dev_*`), `ApiWorker` reads `SeedConfig` (`SEED_EMAIL`,
+defaulting to `fan@example.com`) during Worker init so Alchemy binds it when
+present. When the API Worker's compiled `Stage` is a `dev_*` stage, Better
+Auth's `emailOTP` `generateOTP` hook returns `123456` for that exact user's
+`sign-in` OTP requests and skips outbound email delivery for that issuance while
+preserving hashing, 10-minute expiry, three-attempt lockout, single-use
+redemption, confirmation state, and ordinary random-code email delivery for
+every other user. Outside `dev_*` stages, `SeedConfig` is not read by
+`ApiWorker`, and the server explicitly rejects `stage === "production"` and any
+non-`dev_*` `Stage` even if environment variables are present.
 
 Auth rate limiting uses Better Auth's in-memory store, shared across auth
 instances within a Worker isolate. It allows five magic-link or sign-in-code requests and ten

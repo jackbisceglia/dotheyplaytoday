@@ -390,13 +390,28 @@ describe("dev seeded user sign-in code", () => {
     },
   );
 
-  it.each([undefined, "", "not-an-email"])(
-    "fails closed in a dev_* stage when SEED_EMAIL is missing or invalid (%s)",
+  it("defaults to fan@example.com in a dev_* stage when SEED_EMAIL is unset", async () => {
+    const f = await makeAuthFixture({ stage: "dev_jack" });
+    await f.database.exec(
+      `INSERT INTO users (id, email, timezone, unsubscribe_token)
+       VALUES ('default-seed-user', 'fan@example.com', 'America/New_York', 'default-unsubscribe-token')`,
+    );
+
+    const sent = await sendCode(f, "fan@example.com");
+    expect(sent.status).toBe(200);
+    await Promise.all(f.pending);
+    expect(f.sendConfirmationCode).not.toHaveBeenCalled();
+
+    const redeemed = await signIn(f, constants.devUserOtp, "fan@example.com");
+    expect(redeemed.status).toBe(200);
+  });
+
+  it.each(["", "not-an-email"])(
+    "fails closed in a dev_* stage when SEED_EMAIL is invalid (%s)",
     async (configuredEmail) => {
       const f = await makeAuthFixture({
         stage: "dev_jack",
-        env:
-          configuredEmail !== undefined ? { SEED_EMAIL: configuredEmail } : {},
+        env: { SEED_EMAIL: configuredEmail },
       });
 
       const sent = await sendCode(f, "user@example.com");

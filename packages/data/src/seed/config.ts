@@ -1,1 +1,1 @@
-export { SeedConfig, SeedEmail } from "@dtpt/core/lib/config/seed";
+export { SeedConfig } from "@dtpt/core/lib/config/seed";
