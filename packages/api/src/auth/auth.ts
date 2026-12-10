@@ -80,13 +80,9 @@ export class AuthRequestError extends Schema.TaggedError<AuthRequestError>()(
 ) {}
 
 const getDevUserEmail = Effect.fn("Auth.getDevUserEmail")(function* () {
-  const stage = yield* Effect.serviceOption(Stage);
+  const stage = yield* Stage;
 
-  if (
-    Option.isNone(stage) ||
-    stage.value === "production" ||
-    !isDevStage(stage.value)
-  ) {
+  if (stage === "production" || !isDevStage(stage)) {
     return Option.none();
   }
 
@@ -278,16 +274,11 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
         sendVerificationOTP: ({ otp }, endpoint) => {
           const recipient = decodeRecipientContext(endpoint?.context);
 
-          if (Option.isSome(recipient)) {
+          if (
+            Option.isSome(recipient) &&
+            !isDevUserStaticOtp(recipient.value.user.email)
+          ) {
             const { email, emailVerified } = recipient.value.user;
-
-            if (isDevUserStaticOtp(email)) {
-              cloudflare.raw.waitUntil(
-                runPromise(Effect.logInfo("sign-in: dev fixed code issued")),
-              );
-              return Promise.resolve();
-            }
-
             const send = emailVerified
               ? sendSignInCode(email, otp)
               : sendConfirmationCode(email, otp);
@@ -335,19 +326,17 @@ export class Auth extends Context.Service<
     connectionString: Cloudflare.Hyperdrive.ConnectClient["connectionString"],
   ) {
     const id = yield* Id;
-    const stage = yield* Effect.serviceOption(Stage);
-    const createInstance = connectionString.pipe(
-      Effect.flatMap((connection) =>
-        makeAuthInstance(Redacted.value(connection)),
-      ),
-      Effect.provideService(Id, id),
-    );
+    const stage = yield* Stage;
     // Better Auth holds its pool and email callbacks for the current execution.
     const acquire = yield* makeExecutionMemo(
-      (Option.isSome(stage)
-        ? Effect.provideService(createInstance, Stage, stage.value)
-        : createInstance
-      ).pipe(Effect.orDie),
+      connectionString.pipe(
+        Effect.flatMap((connection) =>
+          makeAuthInstance(Redacted.value(connection)),
+        ),
+        Effect.provideService(Id, id),
+        Effect.provideService(Stage, stage),
+        Effect.orDie,
+      ),
     );
     return Auth.of({
       use: (f) => Effect.flatMap(acquire, (auth) => auth.use(f)),

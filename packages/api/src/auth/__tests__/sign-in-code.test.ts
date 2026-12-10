@@ -1,4 +1,3 @@
-import { exactOptional } from "@dtpt/core/lib/utils";
 import { makeAuthFixture } from "./fixtures.js";
 import { describe, expect, it } from "vitest";
 import { Schema } from "effect";
@@ -362,19 +361,11 @@ describe("dev seeded user sign-in code", () => {
     expect(await f.rows("users")).toHaveLength(1);
   });
 
-  it.each([
-    "production",
-    "preview_123",
-    "staging",
-    "dev",
-    "development",
-    "",
-    undefined,
-  ])(
+  it.each(["production", "preview_123", "staging", "dev", "development", ""])(
     "fails closed outside dev_* stages even when SEED_EMAIL is set (stage: %s)",
     async (stage) => {
       const f = await makeAuthFixture({
-        ...exactOptional(stage, (stage) => ({ stage })),
+        stage,
         env: { SEED_EMAIL: "user@example.com" },
       });
 

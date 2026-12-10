@@ -92,10 +92,6 @@ export const makeAuthFixture = async (options?: AuthFixtureOptions) => {
   const confirmationCode = vi.mocked(sendConfirmationCode).mockReset();
   confirmationCode.mockImplementation(() => Effect.void);
   const pending: Promise<unknown>[] = [];
-  const stageLayer =
-    options?.stage !== undefined
-      ? Layer.succeed(Stage, options.stage)
-      : Layer.empty;
   const layer = Layer.mergeAll(
     ConfigProvider.layer(
       ConfigProvider.fromEnv({
@@ -108,7 +104,7 @@ export const makeAuthFixture = async (options?: AuthFixtureOptions) => {
         },
       }),
     ),
-    stageLayer,
+    Layer.succeed(Stage, options?.stage ?? "production"),
     Layer.mock(Id, {}),
     Layer.mock(Cloudflare.WorkerExecutionContext, {
       exports: {},
