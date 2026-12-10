@@ -37,9 +37,27 @@ export const SeedCollection = Schema.Struct({
 
 export type SeedCollectionInput = Schema.Codec.Encoded<typeof SeedCollection>;
 
+const hasUniqueSubjectIds = (
+  collections: readonly {
+    readonly subjects: readonly { readonly id: string }[];
+  }[],
+) => {
+  const seen = new Set<string>();
+  for (const collection of collections) {
+    for (const subject of collection.subjects) {
+      if (seen.has(subject.id)) {
+        return "Seed subject IDs must be unique across collections";
+      }
+      seen.add(subject.id);
+    }
+  }
+  return undefined;
+};
+
 export type SeedCollectionList = typeof SeedCollectionList.Type;
 export const SeedCollectionList = Schema.Array(SeedCollection).check(
   Schema.makeFilter(hasUniqueCollectionIds),
+  Schema.makeFilter(hasUniqueSubjectIds),
 );
 
 export type RegisteredSeedCollection = typeof RegisteredSeedCollection.Type;

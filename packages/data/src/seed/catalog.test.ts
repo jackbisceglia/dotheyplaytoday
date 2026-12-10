@@ -192,6 +192,9 @@ describe("UFC uses the shared catalog workflow", () => {
         const expectedCount =
           strategy === "all" ? ufcCollection.events.length : 0;
         expect(listSubjects).toHaveBeenCalledTimes(1);
+        expect(listSubjects).toHaveBeenCalledWith({
+          ids: ufcCollection.subjects.map((subject) => subject.id),
+        });
         expect(upsertEvents).toHaveBeenCalledTimes(1);
         expect(upsertEvents.mock.calls[0]?.[0]).toHaveLength(expectedCount);
         expect(reconcile).toHaveBeenCalledTimes(1);
@@ -237,6 +240,9 @@ describe("UFC uses the shared catalog workflow", () => {
 
         expect(error._tag).toBe("InvalidMmaSeed");
         expect(listSubjects).toHaveBeenCalledTimes(1);
+        expect(listSubjects).toHaveBeenCalledWith({
+          ids: ufcCollection.subjects.map((subject) => subject.id),
+        });
         expect(upsertSubjects).not.toHaveBeenCalled();
       }),
   );
@@ -299,5 +305,25 @@ describe("catalog revision boundaries", () => {
       ]).pipe(Effect.flip);
       expect(error._tag).toBe("SchemaError");
     }),
+  );
+
+  it.effect(
+    "rejects duplicate subject IDs across collections during catalog decoding",
+    () =>
+      Effect.gen(function* () {
+        const fixture = input[0];
+        const sharedSubject = fixture?.subjects[0];
+        if (!fixture || !sharedSubject) throw new Error("Missing seed fixture");
+
+        const error = yield* decodeSeedCollections([
+          fixture,
+          {
+            id: "sports.other",
+            subjects: [{ ...sharedSubject, feedIds: [] }],
+            events: [],
+          },
+        ]).pipe(Effect.flip);
+        expect(error._tag).toBe("SchemaError");
+      }),
   );
 });

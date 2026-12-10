@@ -272,6 +272,19 @@ describe("batched event writes", () => {
           "00000000-0000-4000-8000-000000000999",
         );
         yield* events.setParticipants([
+          {
+            eventId: clearedEventId,
+            participants: [
+              {
+                _tag: "sports_game" as const,
+                details: {
+                  _tag: "sports_game" as const,
+                  title: "Boston Celtics",
+                  role: "home" as const,
+                },
+              },
+            ],
+          },
           { eventId: clearedEventId, participants: [] },
         ]);
         expect(transaction).toHaveBeenCalledTimes(1);

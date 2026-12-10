@@ -240,22 +240,27 @@ export const EventsLayer = Layer.effect(
     )(function* (entries) {
       if (Array.isReadonlyArrayEmpty(entries)) return;
 
-      const eventIds = entries.map((entry) => entry.eventId);
-      const insertableParticipants = yield* Effect.forEach(entries, (entry) =>
-        Effect.forEach(
-          entry.participants,
-          Effect.fn(function* (participant) {
-            const participantId = yield* id.makeFromBrandedSchema(
-              Participant.fields.id,
-            );
+      const latestEntries = [
+        ...new Map(entries.map((entry) => [entry.eventId, entry])).values(),
+      ];
+      const eventIds = latestEntries.map((entry) => entry.eventId);
+      const insertableParticipants = yield* Effect.forEach(
+        latestEntries,
+        (entry) =>
+          Effect.forEach(
+            entry.participants,
+            Effect.fn(function* (participant) {
+              const participantId = yield* id.makeFromBrandedSchema(
+                Participant.fields.id,
+              );
 
-            return yield* encodeParticipant({
-              ...participant,
-              id: participantId,
-              eventId: entry.eventId,
-            });
-          }),
-        ),
+              return yield* encodeParticipant({
+                ...participant,
+                id: participantId,
+                eventId: entry.eventId,
+              });
+            }),
+          ),
       ).pipe(Effect.map(Array.flatten));
 
       yield* database

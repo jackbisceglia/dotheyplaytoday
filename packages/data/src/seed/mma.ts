@@ -13,7 +13,9 @@ export const validateMmaSubjects = Effect.fn("DataSeed.validateMmaSubjects")(
     if (mmaSubjects.length === 0) return;
 
     const subjects = yield* Subjects;
-    const existing = yield* subjects.list();
+    const existing = yield* subjects.list({
+      ids: mmaSubjects.map((subject) => subject.id),
+    });
     const existingTagsById = new Map(
       existing.map((subject) => [subject.id, subject._tag] as const),
     );

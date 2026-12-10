@@ -19,6 +19,10 @@ export class SubjectNotFound extends Schema.TaggedError<SubjectNotFound>()(
   { key: Schema.Literal("id"), value: Schema.String },
 ) {}
 
+export type ListSubjectsOptions = {
+  readonly ids?: readonly Subject["id"][];
+};
+
 export class Subjects extends Context.Service<
   Subjects,
   {
@@ -35,7 +39,9 @@ export class Subjects extends Context.Service<
       Subject,
       SubjectNotFound | DatabaseReadError | Schema.SchemaError
     >;
-    readonly list: () => Effect.Effect<
+    readonly list: (
+      opts?: ListSubjectsOptions,
+    ) => Effect.Effect<
       readonly Subject[],
       DatabaseReadError | Schema.SchemaError
     >;
@@ -115,16 +121,33 @@ export const SubjectsLayer = Layer.effect(
     );
 
     const list: Subjects["Service"]["list"] = Effect.fn("Subjects.list")(
-      function* () {
+      function* (opts) {
+        if (opts?.ids !== undefined) {
+          const ids = Array.dedupe(opts.ids);
+          if (Array.isReadonlyArrayEmpty(ids)) return [];
+
+          return yield* Effect.forEach(
+            Array.chunksOf(ids, BatchSize),
+            (chunk) =>
+              database.query.subjectsTable
+                .findMany({
+                  where: { id: { in: chunk } },
+                  orderBy: { id: "asc" },
+                })
+                .pipe(
+                  mapToReadError("Subjects.list", { batchSize: chunk.length }),
+                  Effect.flatMap((rows) => decodeSubjects(rows)),
+                ),
+          ).pipe(Effect.map(Array.flatten));
+        }
+
         const rows = yield* database.query.subjectsTable
           .findMany({
             orderBy: { id: "asc" },
           })
           .pipe(mapToReadError("Subjects.list"));
 
-        const subjects = yield* decodeSubjects(rows);
-
-        return subjects;
+        return yield* decodeSubjects(rows);
       },
     );
 
