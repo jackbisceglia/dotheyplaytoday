@@ -1,7 +1,6 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { ALCHEMY_PHASE, Stack } from "alchemy";
 import { getManagedServiceDomain } from "@dtpt/core/lib/alchemy/domain";
-import { isDevStage } from "@dtpt/core/lib/alchemy/stage";
 import { SeedConfig } from "@dtpt/core/lib/config/seed";
 import { DatabaseHyperdrive } from "@dtpt/core/lib/database/clients/postgres/resource";
 import { createDatabaseLayerFromHyperdriveResource } from "@dtpt/core/lib/database/service";
@@ -50,16 +49,13 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
   }),
   Effect.gen(function* () {
     // Resources
-    const stack = yield* Stack;
     const hyperdrive = yield* Cloudflare.Hyperdrive.Connect(DatabaseHyperdrive);
 
     // Read deferred auth/email config during init so Alchemy binds it to the Worker.
     yield* AuthConfig;
     yield* EmailConfig;
     yield* ResendConfig;
-    if (stack.stage !== "production" && isDevStage(stack.stage)) {
-      yield* SeedConfig;
-    }
+    yield* SeedConfig;
 
     // The Stack binds the Web URL after the API Worker is declared.
     if ((yield* ALCHEMY_PHASE) === "plan") {
