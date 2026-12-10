@@ -33,6 +33,7 @@ Both subscribed sides show their emoji and bold nickname within that one row.
 Rematches and doubleheaders at different start times have separate rows.
 Cancelled games are excluded. An empty window reads “No events in the next 14 days.” Editing replaces the list with the
 picker while keeping the heading, send-time sentence, and roster anchored.
+Roster tiles switch immediately on Edit, Cancel, and Save.
 
 Hovering a roster tile with a mouse previews that team's games: the tile
 takes the picker's selected fill, and every other row, and any day heading

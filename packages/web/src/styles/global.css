@@ -2364,21 +2364,11 @@ body:has(.dashboard-form[data-editing="true"]) .dev-catalog-notice {
   border-radius: 3px;
   background: var(--card);
   box-shadow: var(--raise);
-  opacity: 1;
-  transform: scale(1);
   transition:
     border-color 150ms ease,
     background 150ms ease,
     color 150ms ease,
-    opacity 180ms var(--ease-out),
     transform 160ms var(--ease-out);
-}
-
-.dashboard-form[data-editing="true"] .roster-team {
-  @starting-style {
-    opacity: 0;
-    transform: scale(0.96);
-  }
 }
 
 .roster-team-text {
