@@ -218,13 +218,13 @@ const normalizeName = (name: string) =>
 
 describe("UFC catalog", () => {
   it("links the upcoming lineups to their fighter and coverage feeds", () => {
-    expect(catalog.events).toHaveLength(9);
+    expect(catalog.events).toHaveLength(17);
     expect(catalog.events.map((event) => event.participants.length)).toEqual([
-      24, 26, 28, 24, 27, 21, 22, 28, 26,
+      24, 26, 28, 24, 27, 21, 22, 28, 26, 8, 10, 4, 4, 2, 0, 0, 0,
     ]);
-    expect(catalog.subjects).toHaveLength(352);
+    expect(catalog.subjects).toHaveLength(363);
     expect(new Set(catalog.subjects.map((subject) => subject.id)).size).toBe(
-      352,
+      363,
     );
 
     for (const event of catalog.events) {
@@ -551,6 +551,14 @@ describe("UFC catalog", () => {
       "1:00 PM EST",
       "1:00 PM EST",
       "9:00 PM EST",
+      "8:00 PM EST",
+      "8:00 PM EST",
+      "9:00 PM EST",
+      "8:00 PM EST",
+      "8:00 PM EST",
+      "5:00 PM EST",
+      "8:00 PM EST",
+      "8:00 PM EST",
     ]);
     expect(localStarts).toEqual([
       "5:00 PM EDT",
@@ -561,6 +569,14 @@ describe("UFC catalog", () => {
       "5:00 PM EST",
       "10:00 AM EST",
       "10:00 AM EST",
+      "5:00 PM EST",
+      "5:00 PM EST",
+      "5:00 PM EST",
+      "5:00 PM EST",
+      "5:00 PM EST",
+      "5:00 PM EST",
+      "3:00 PM EST",
+      "5:00 PM EST",
       "5:00 PM EST",
     ]);
   });

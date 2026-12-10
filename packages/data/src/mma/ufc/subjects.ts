@@ -13,6 +13,127 @@ type UfcSubjectSeed = MmaSeedEncoded["subjects"][number];
 
 // Champions, divisional top 15, and P4P: https://www.ufc.com/rankings (October 6, 2026).
 export const Fighters = {
+  RobertoSoldic: {
+    id: "c67a3516-4f1c-4c63-99e7-33fbd96551a1",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Roberto Soldić",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Roberto Soldić"),
+  },
+  ChidiNjokuani: {
+    id: "9cf7a4ac-678e-4961-89fc-45db99a847a0",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Chidi Njokuani",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Chidi Njokuani"),
+  },
+  IgnacioBahamondes: {
+    id: "fc0d37b7-c3ba-48d5-95be-b7b82b66aabd",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Ignacio Bahamondes",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Ignacio Bahamondes"),
+  },
+  GeoffNeal: {
+    id: "65404d8f-ade6-425e-98a1-86e81f9d0343",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Geoff Neal",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Geoff Neal"),
+  },
+  ChrisCurtis: {
+    id: "c31bd0a8-d21d-4942-95fe-282c4e04c99f",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Chris Curtis",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Chris Curtis"),
+  },
+  PatSabatini: {
+    id: "26fd3c40-cce8-4aa3-9ed5-891b38e7f808",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Pat Sabatini",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Pat Sabatini"),
+  },
+  ViniciusOliveira: {
+    id: "2dfe9ac9-73a2-460d-b3df-40c46b14ed74",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Vinicius Oliveira",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Vinicius Oliveira"),
+  },
+  DaniilDonchenko: {
+    id: "1b8caeb2-8f12-431c-8c06-940ffa63a19f",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Daniil Donchenko",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Daniil Donchenko"),
+  },
+  EricMcConico: {
+    id: "b66ccb22-2150-4d40-8c49-0b6203c72f81",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Eric McConico",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Eric McConico"),
+  },
+  YadierDelValle: {
+    id: "5a4adc10-efd6-46d1-9f96-4304dea00f37",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Yadier del Valle",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Yadier del Valle"),
+  },
+  EzraElliot: {
+    id: "11258dbb-cbf4-427d-b3c0-c5988140136c",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Ezra Elliot",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Ezra Elliot"),
+  },
   KingGreen: {
     id: "e72a7296-f412-43ad-8c91-20802e411b5a",
     _tag: "mma_fighter",

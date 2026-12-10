@@ -2266,6 +2266,447 @@ export const events: readonly UfcEventSeed[] = [
       },
     ],
   },
+  {
+    _tag: "mma_card",
+    id: "cc81f9ae-8718-4684-bee8-e06dd7b11cc4",
+    sourceId: "mma_card:ufc:cc81f9ae-8718-4684-bee8-e06dd7b11cc4",
+    sourceUrl: "https://www.ufc.com/event/ufc-fight-night-january-16-2027",
+    availability: "active",
+    startsAt: "2027-01-16T22:00:00.000Z",
+    details: {
+      _tag: "mma_card",
+      leagueId: "ufc",
+      title: "UFC Fight Night: Rodriguez vs Garcia",
+      category: "fight_night",
+      venue: {
+        title: "American Airlines Center",
+        location: "Dallas, Texas, United States",
+      },
+      timings: {
+        prelims: "2027-01-16T22:00:00.000Z",
+        main: "2027-01-17T01:00:00.000Z",
+      },
+    },
+    participants: [
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Yair Rodriguez",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Steve Garcia",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Daniel Rodriguez",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Roberto Soldić",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Chidi Njokuani",
+          fightId: "fight-3",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Ignacio Bahamondes",
+          fightId: "fight-3",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Geoff Neal",
+          fightId: "fight-4",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Chris Curtis",
+          fightId: "fight-4",
+          placement: "main",
+        },
+      },
+    ],
+  },
+  {
+    _tag: "mma_card",
+    id: "4a768563-e39a-48a8-8a55-21a73c05b481",
+    sourceId: "mma_card:ufc:4a768563-e39a-48a8-8a55-21a73c05b481",
+    sourceUrl: "https://www.ufc.com/event/ufc-fight-night-january-23-2027",
+    availability: "active",
+    startsAt: "2027-01-23T22:00:00.000Z",
+    details: {
+      _tag: "mma_card",
+      leagueId: "ufc",
+      title: "UFC Fight Night: Brady vs Bonfim",
+      category: "fight_night",
+      venue: {
+        title: "Meta APEX",
+        location: "Las Vegas, Nevada, United States",
+      },
+      timings: {
+        prelims: "2027-01-23T22:00:00.000Z",
+        main: "2027-01-24T01:00:00.000Z",
+      },
+    },
+    participants: [
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Sean Brady",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Gabriel Bonfim",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Pat Sabatini",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Vinicius Oliveira",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Neil Magny",
+          fightId: "fight-3",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Daniil Donchenko",
+          fightId: "fight-3",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Azamat Bekoev",
+          fightId: "fight-4",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Eric McConico",
+          fightId: "fight-4",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Yadier del Valle",
+          fightId: "fight-5",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Ezra Elliot",
+          fightId: "fight-5",
+          placement: "main",
+        },
+      },
+    ],
+  },
+  {
+    _tag: "mma_card",
+    id: "fce46aa0-dc42-424a-ab88-3df7e8452c6f",
+    sourceId: "mma_card:ufc:fce46aa0-dc42-424a-ab88-3df7e8452c6f",
+    sourceUrl: "https://www.ufc.com/event/ufc-336",
+    availability: "active",
+    startsAt: "2027-01-30T22:00:00.000Z",
+    details: {
+      _tag: "mma_card",
+      leagueId: "ufc",
+      title: "UFC 336: Van vs Kape",
+      category: "numbered",
+      venue: {
+        title: "Scotiabank Arena",
+        location: "Toronto, Ontario, Canada",
+      },
+      timings: {
+        prelims: "2027-01-30T22:00:00.000Z",
+        main: "2027-01-31T02:00:00.000Z",
+      },
+    },
+    participants: [
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Joshua Van",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Manel Kape",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Carlos Prates",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Michael Morales",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+    ],
+  },
+  {
+    _tag: "mma_card",
+    id: "ef879fc5-f6b2-49d8-a681-62bed5f8f058",
+    sourceId: "mma_card:ufc:ef879fc5-f6b2-49d8-a681-62bed5f8f058",
+    sourceUrl: "https://www.ufc.com/event/ufc-fight-night-february-06-2027",
+    availability: "active",
+    startsAt: "2027-02-06T22:00:00.000Z",
+    details: {
+      _tag: "mma_card",
+      leagueId: "ufc",
+      title: "UFC Fight Night: Salkilld vs Saint Denis",
+      category: "fight_night",
+      venue: {
+        title: "Afterpay Arena",
+        location: "Sydney Olympic Park, New South Wales, Australia",
+      },
+      timings: {
+        prelims: "2027-02-06T22:00:00.000Z",
+        main: "2027-02-07T01:00:00.000Z",
+      },
+    },
+    participants: [
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Quillan Salkilld",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Benoît Saint Denis",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Bogdan Guskov",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Robert Whittaker",
+          fightId: "fight-2",
+          placement: "main",
+        },
+      },
+    ],
+  },
+  {
+    _tag: "mma_card",
+    id: "f5f57a96-74b7-40b4-81f8-09019867ca82",
+    sourceId: "mma_card:ufc:f5f57a96-74b7-40b4-81f8-09019867ca82",
+    sourceUrl: "https://www.ufc.com/event/ufc-fight-night-february-13-2027",
+    availability: "active",
+    startsAt: "2027-02-13T22:00:00.000Z",
+    details: {
+      _tag: "mma_card",
+      leagueId: "ufc",
+      title: "UFC Fight Night: Pyfer vs Nickal",
+      category: "fight_night",
+      venue: {
+        title: "Rocket Arena",
+        location: "Cleveland, Ohio, United States",
+      },
+      timings: {
+        prelims: "2027-02-13T22:00:00.000Z",
+        main: "2027-02-14T01:00:00.000Z",
+      },
+    },
+    participants: [
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Joe Pyfer",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Bo Nickal",
+          fightId: "fight-1",
+          placement: "main",
+        },
+      },
+    ],
+  },
+  {
+    _tag: "mma_card",
+    id: "8ac0a855-bd30-4b0e-9ffe-d81d0e99f9a3",
+    sourceId: "mma_card:ufc:8ac0a855-bd30-4b0e-9ffe-d81d0e99f9a3",
+    sourceUrl: "https://www.ufc.com/event/ufc-337",
+    availability: "active",
+    startsAt: "2027-02-20T20:00:00.000Z",
+    details: {
+      _tag: "mma_card",
+      leagueId: "ufc",
+      title: "UFC 337",
+      category: "numbered",
+      venue: {
+        title: "Kia Center",
+        location: "Orlando, Florida, United States",
+      },
+      timings: {
+        prelims: "2027-02-20T20:00:00.000Z",
+        main: "2027-02-20T22:00:00.000Z",
+      },
+    },
+    participants: [],
+  },
+  {
+    _tag: "mma_card",
+    id: "592404b7-a28b-4ff6-88e4-0db374b1b168",
+    sourceId: "mma_card:ufc:592404b7-a28b-4ff6-88e4-0db374b1b168",
+    sourceUrl: "https://www.ufc.com/event/ufc-fight-night-february-27-2027",
+    availability: "active",
+    startsAt: "2027-02-27T22:00:00.000Z",
+    details: {
+      _tag: "mma_card",
+      leagueId: "ufc",
+      title: "UFC Fight Night: February 27, 2027",
+      category: "fight_night",
+      venue: {
+        title: "Meta APEX",
+        location: "Las Vegas, Nevada, United States",
+      },
+      timings: {
+        prelims: "2027-02-27T22:00:00.000Z",
+        main: "2027-02-28T01:00:00.000Z",
+      },
+    },
+    participants: [],
+  },
+  {
+    _tag: "mma_card",
+    id: "bac44a6b-6fb0-4583-99a8-24d7fe11297c",
+    sourceId: "mma_card:ufc:bac44a6b-6fb0-4583-99a8-24d7fe11297c",
+    sourceUrl: "https://www.ufc.com/event/ufc-fight-night-march-06-2027",
+    availability: "active",
+    startsAt: "2027-03-06T22:00:00.000Z",
+    details: {
+      _tag: "mma_card",
+      leagueId: "ufc",
+      title: "UFC Fight Night: March 6, 2027",
+      category: "fight_night",
+      venue: {
+        title: "Meta APEX",
+        location: "Las Vegas, Nevada, United States",
+      },
+      timings: {
+        prelims: "2027-03-06T22:00:00.000Z",
+        main: "2027-03-07T01:00:00.000Z",
+      },
+    },
+    participants: [],
+  },
 ];
 
 export const getFighterFeedIds = (title: string) =>
