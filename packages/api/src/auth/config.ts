@@ -5,12 +5,10 @@ export const AuthConfig = Config.all({
   secret: Config.Redacted("BETTER_AUTH_SECRET"),
 });
 
-export const DevSignInEmailBinding = "DEV_SIGN_IN_EMAIL";
+const decodeEmail = Schema.decodeUnknownOption(EmailAddressFromString);
 
-const decodeDevSignInEmail = Schema.decodeUnknownOption(EmailAddressFromString);
-
-export const DevSignInEmailConfig = Config.String(DevSignInEmailBinding).pipe(
+export const SeedEmailConfig = Config.String("SEED_EMAIL").pipe(
   Config.option,
-  Config.map(Option.flatMap(decodeDevSignInEmail)),
+  Config.map(Option.flatMap(decodeEmail)),
   Effect.orElseSucceed(() => Option.none()),
 );

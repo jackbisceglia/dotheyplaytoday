@@ -1,1 +1,3 @@
-export const DEV_SIGN_IN_OTP = "123456";
+export const DevSignIn = {
+  otp: "123456",
+} as const;

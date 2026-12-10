@@ -11,7 +11,7 @@ import { useApplicationPath } from "../paths.js";
 import { RuntimeClient } from "../platform.js";
 import {
   canFillDevSignInCode,
-  DEV_SIGN_IN_OTP,
+  DevSignIn,
   makeDevSignInEmailConfig,
   resolveDevSignInEmail,
 } from "./dev.js";
@@ -77,10 +77,10 @@ function DevCodeFill(props: {
         type="button"
         disabled={props.disabled}
         onClick={() => {
-          props.onFill(DEV_SIGN_IN_OTP);
+          props.onFill(DevSignIn.otp);
         }}
       >
-        Fill dev code ({DEV_SIGN_IN_OTP})
+        Fill dev code ({DevSignIn.otp})
       </button>
     </Show>
   );

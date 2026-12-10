@@ -167,10 +167,10 @@ message. Signup continues to request magic links.
 
 In isolated local development stacks (`AlchemyContext.dev` on a `dev_*` stage),
 `alchemy.run.ts` binds the configured seeded dev user's email (`SeedConfig`,
-defaulting to `fan@example.com`) to `ApiWorker` as `DEV_SIGN_IN_EMAIL`, and
+defaulting to `fan@example.com`) to `ApiWorker` as `SEED_EMAIL`, and
 `packages/web/resource.ts` exposes the same email to the Vite dev server as
-`VITE_DEV_SIGN_IN_EMAIL`. When the API Worker's compiled `Stage` is a `dev_*`
-stage and `DEV_SIGN_IN_EMAIL` is bound, Better Auth's `emailOTP` `generateOTP`
+`VITE_SEED_EMAIL`. When the API Worker's compiled `Stage` is a `dev_*`
+stage and `SEED_EMAIL` is bound, Better Auth's `emailOTP` `generateOTP`
 hook returns `123456` for that exact user's `sign-in` OTP requests and skips
 outbound email delivery for that issuance while preserving hashing, 10-minute
 expiry, three-attempt lockout, single-use redemption, confirmation state, and

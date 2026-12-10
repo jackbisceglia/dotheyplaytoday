@@ -7,7 +7,7 @@ import { ApiUrl } from "@dtpt/core/lib/config/api";
 import { WebUrl } from "@dtpt/core/lib/config/web";
 import { Id } from "@dtpt/core/lib/id/service";
 import { exactOptional } from "@dtpt/core/lib/utils";
-import { DEV_SIGN_IN_OTP } from "@dtpt/core/modules/auth/dev";
+import { DevSignIn } from "@dtpt/core/modules/auth/dev";
 import {
   sendSignInCode,
   sendSignInLink,
@@ -42,7 +42,7 @@ import {
 import type { Headers } from "effect/http/Headers";
 import { Pool } from "pg";
 
-import { AuthConfig, DevSignInEmailConfig } from "./config.js";
+import { AuthConfig, SeedEmailConfig } from "./config.js";
 
 const decodeRecipientContext = Schema.decodeUnknownOption(
   Schema.Struct({
@@ -86,7 +86,7 @@ const readDevSignInEmail = Effect.gen(function* () {
     return Option.none();
   }
 
-  return yield* DevSignInEmailConfig;
+  return yield* SeedEmailConfig;
 });
 
 export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
@@ -257,7 +257,7 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
         ...exactOptional(Option.getOrUndefined(devSignInEmail), (devEmail) => ({
           generateOTP: ({ email, type }) =>
             type === "sign-in" && email === devEmail
-              ? DEV_SIGN_IN_OTP
+              ? DevSignIn.otp
               : undefined,
         })),
         sendVerificationOTP: ({ otp }, endpoint) => {

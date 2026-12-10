@@ -15,7 +15,7 @@ import type { EmailAddress } from "@dtpt/core/modules/users/schema";
 import { Effect, Layer, pipe } from "effect";
 import { HttpRouter, HttpServerResponse } from "effect/http";
 import { createAuthLayerFromHyperdriveResource } from "./auth/auth.js";
-import { AuthConfig, DevSignInEmailBinding } from "./auth/config.js";
+import { AuthConfig } from "./auth/config.js";
 import { HttpApiLayer } from "./index.js";
 import { RateLimiterLayer } from "./rate-limit/service.js";
 
@@ -100,15 +100,12 @@ export const bindApiUrl = (worker: Cloudflare.Worker, api: Cloudflare.Worker) =>
  * Must only be called for isolated local development stacks.
  * @returns {Effect.Effect<void>}
  */
-export const bindDevSignInEmail = (
-  worker: Cloudflare.Worker,
-  email: EmailAddress,
-) =>
-  worker.bind("DevSignInEmail", {
+export const bindSeedEmail = (worker: Cloudflare.Worker, email: EmailAddress) =>
+  worker.bind("SeedEmail", {
     bindings: [
       {
         type: "plain_text",
-        name: DevSignInEmailBinding,
+        name: "SEED_EMAIL",
         text: email,
       },
     ],

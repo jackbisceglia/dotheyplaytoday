@@ -7,7 +7,7 @@ import { Effect, Layer } from "effect";
 
 import ApiWorker, {
   bindApiUrl,
-  bindDevSignInEmail,
+  bindSeedEmail,
 } from "./packages/api/dist/worker.js";
 import { Domain } from "./packages/core/dist/lib/alchemy/domain/resource.js";
 import { isDevStage } from "./packages/core/dist/lib/alchemy/stage.js";
@@ -63,7 +63,7 @@ export default Alchemy.Stack(
 
     if (context.dev && isDevStage(stage)) {
       const seed = yield* SeedConfig;
-      yield* bindDevSignInEmail(apiWorker, seed.email);
+      yield* bindSeedEmail(apiWorker, seed.email);
     }
 
     return {

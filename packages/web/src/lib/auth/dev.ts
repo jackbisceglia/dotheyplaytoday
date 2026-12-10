@@ -1,16 +1,16 @@
-import { DEV_SIGN_IN_OTP } from "@dtpt/core/modules/auth/dev";
+import { DevSignIn } from "@dtpt/core/modules/auth/dev";
 import {
   type EmailAddress,
   EmailAddressFromString,
 } from "@dtpt/core/modules/users/schema";
 import { Config, Effect, Option, Schema } from "effect";
 
-export { DEV_SIGN_IN_OTP };
+export { DevSignIn };
 
 export const makeDevSignInEmailConfig = () => {
   const decodeEmail = Schema.decodeUnknownOption(EmailAddressFromString);
 
-  return Config.String("VITE_DEV_SIGN_IN_EMAIL").pipe(
+  return Config.String("VITE_SEED_EMAIL").pipe(
     Config.option,
     Config.map(Option.flatMap(decodeEmail)),
     Effect.orElseSucceed(() => Option.none()),

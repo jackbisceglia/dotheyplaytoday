@@ -35,7 +35,7 @@ export default class Web extends Cloudflare.Website.Vite<Web>()(
         API: apiWorker,
         VITE_API_URL_BASE: apiWorker.url.as<string>(),
         ...exactOptional(devSignInEmail, (email) => ({
-          VITE_DEV_SIGN_IN_EMAIL: email,
+          VITE_SEED_EMAIL: email,
         })),
       },
     };
