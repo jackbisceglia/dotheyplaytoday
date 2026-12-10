@@ -273,17 +273,17 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
         sendVerificationOTP: ({ otp }, endpoint) => {
           const recipient = decodeRecipientContext(endpoint?.context);
 
-          if (Option.isNone(recipient)) return Promise.resolve();
+          if (Option.isSome(recipient)) {
+            const { email, emailVerified } = recipient.value.user;
 
-          const { email, emailVerified } = recipient.value.user;
+            if (isDevUserStaticOtp(email)) return Promise.resolve();
 
-          if (isDevUserStaticOtp(email)) return Promise.resolve();
+            const send = emailVerified
+              ? sendSignInCode(email, otp)
+              : sendConfirmationCode(email, otp);
 
-          const send = emailVerified
-            ? sendSignInCode(email, otp)
-            : sendConfirmationCode(email, otp);
-
-          cloudflare.raw.waitUntil(runPromise(send.pipe(Effect.ignore)));
+            cloudflare.raw.waitUntil(runPromise(send.pipe(Effect.ignore)));
+          }
 
           return Promise.resolve();
         },
