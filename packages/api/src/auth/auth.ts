@@ -42,7 +42,7 @@ import {
 import type { Headers } from "effect/http/Headers";
 import { Pool } from "pg";
 
-import { AuthConfig, DevSignIn } from "./config.js";
+import { AuthConfig, constants } from "./config.js";
 
 const decodeRecipientContext = Schema.decodeUnknownOption(
   Schema.Struct({
@@ -262,7 +262,7 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
             return {
               generateOTP({ email, type }: { email: string; type: string }) {
                 if (type === "sign-in" && email === devUserEmail) {
-                  return DevSignIn.otp;
+                  return constants.devUserOtp;
                 }
 
                 // Fall back to Better Auth's default OTP generator outside the dev user case.

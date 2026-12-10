@@ -2,7 +2,7 @@ import { makeAuthFixture } from "./fixtures.js";
 import { describe, expect, it } from "vitest";
 import { Schema } from "effect";
 
-import { DevSignIn } from "../config.js";
+import { constants } from "../config.js";
 
 type Fixture = Awaited<ReturnType<typeof makeAuthFixture>>;
 
@@ -263,21 +263,25 @@ describe("dev seeded user sign-in code", () => {
 
     const [stored] = await f.rows("auth_verifications");
     expect(stored?.identifier).toBe("sign-in-otp-user@example.com");
-    expect(stored?.value).not.toContain(DevSignIn.otp);
+    expect(stored?.value).not.toContain(constants.devUserOtp);
     const expiresAt = stored?.expires_at;
     if (!(expiresAt instanceof Date)) throw new Error("Missing expiry");
     const ttl = expiresAt.getTime() - Date.now();
     expect(ttl).toBeGreaterThan(9 * 60 * 1000);
     expect(ttl).toBeLessThanOrEqual(10 * 60 * 1000);
 
-    const redeemed = await signIn(f, DevSignIn.otp, " User@Example.COM ");
+    const redeemed = await signIn(
+      f,
+      constants.devUserOtp,
+      " User@Example.COM ",
+    );
     expect(redeemed.status).toBe(200);
     expect(redeemed.headers.get("set-cookie")).toContain("session_token");
     expect(await redeemed.json()).toHaveProperty("confirmation", true);
     expect(await isVerified(f)).toBe(true);
     expect(await f.rows("auth_sessions")).toHaveLength(1);
 
-    const reused = await signIn(f, DevSignIn.otp);
+    const reused = await signIn(f, constants.devUserOtp);
     expect(reused.status).toBe(400);
     expect(await errorCode(reused)).toBe("INVALID_OTP");
     expect(await f.rows("auth_sessions")).toHaveLength(1);
@@ -287,7 +291,7 @@ describe("dev seeded user sign-in code", () => {
     await Promise.all(f.pending);
     expect(f.sendSignInCode).not.toHaveBeenCalled();
 
-    const secondRedeemed = await signIn(f, DevSignIn.otp);
+    const secondRedeemed = await signIn(f, constants.devUserOtp);
     expect(secondRedeemed.status).toBe(200);
     expect(await secondRedeemed.json()).not.toHaveProperty("confirmation");
     expect(await f.rows("auth_sessions")).toHaveLength(2);
@@ -296,7 +300,7 @@ describe("dev seeded user sign-in code", () => {
   it("preserves issuance requirement, expiry, and attempt lockout for the dev fixed code", async () => {
     const f = await makeDevSeededFixture();
 
-    const unissued = await signIn(f, DevSignIn.otp);
+    const unissued = await signIn(f, constants.devUserOtp);
     expect(unissued.status).toBe(400);
     expect(await errorCode(unissued)).toBe("INVALID_OTP");
 
@@ -304,17 +308,17 @@ describe("dev seeded user sign-in code", () => {
     await f.database.exec(
       "UPDATE auth_verifications SET expires_at = now() - interval '1 second'",
     );
-    const expired = await signIn(f, DevSignIn.otp);
+    const expired = await signIn(f, constants.devUserOtp);
     expect(expired.status).toBe(400);
     expect(await errorCode(expired)).toBe("OTP_EXPIRED");
 
     await sendCode(f, "user@example.com");
     for (let attempt = 0; attempt < 3; attempt++) {
-      const response = await signIn(f, wrong(DevSignIn.otp));
+      const response = await signIn(f, wrong(constants.devUserOtp));
       expect(response.status).toBe(400);
       expect(await errorCode(response)).toBe("INVALID_OTP");
     }
-    const locked = await signIn(f, DevSignIn.otp);
+    const locked = await signIn(f, constants.devUserOtp);
     expect(locked.status).toBe(403);
     expect(await errorCode(locked)).toBe("TOO_MANY_ATTEMPTS");
     expect(await f.rows("auth_sessions")).toEqual([]);
@@ -355,7 +359,11 @@ describe("dev seeded user sign-in code", () => {
     expect(f.sendSignInCode).not.toHaveBeenCalled();
     expect(await f.rows("auth_verifications")).toEqual([]);
 
-    const redeemed = await signIn(f, DevSignIn.otp, "missing@example.com");
+    const redeemed = await signIn(
+      f,
+      constants.devUserOtp,
+      "missing@example.com",
+    );
     expect(redeemed.status).toBe(400);
     expect(await errorCode(redeemed)).toBe("INVALID_OTP");
     expect(await f.rows("users")).toHaveLength(1);
