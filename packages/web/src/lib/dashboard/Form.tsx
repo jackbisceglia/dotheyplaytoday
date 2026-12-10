@@ -31,7 +31,6 @@ const subjectKey = (subject: Subject) =>
 type FormState = {
   mode: "view" | "editing" | "saving";
   picks: readonly Subject[];
-  addedPickId: string | undefined;
   seconds: number;
   error: string | undefined;
   message: string | undefined;
@@ -55,7 +54,6 @@ export function Form(props: {
   const [state, setState] = createStore<FormState>({
     mode: "view",
     picks: [],
-    addedPickId: undefined,
     seconds: sendTime.default,
     error: undefined,
     message: undefined,
@@ -86,7 +84,6 @@ export function Form(props: {
     setState((draft) => {
       draft.mode = "editing";
       draft.picks = savedSubjects();
-      draft.addedPickId = undefined;
       draft.seconds = savedTimes()[0] ?? sendTime.default;
       draft.error = undefined;
       draft.message = undefined;
@@ -96,7 +93,6 @@ export function Form(props: {
   const finishEdit = (saved: boolean) => {
     setState((draft) => {
       draft.mode = "view";
-      draft.addedPickId = undefined;
       draft.error = undefined;
       draft.message = saved ? "Your picks and send time are saved." : undefined;
     });
@@ -111,8 +107,6 @@ export function Form(props: {
       return;
     }
     setState((draft) => {
-      draft.addedPickId =
-        next.length > draft.picks.length ? subject.id : undefined;
       draft.picks = next;
       draft.error = undefined;
     });
@@ -196,7 +190,6 @@ export function Form(props: {
       </p>
       <Roster
         subjects={picks()}
-        addedPickId={state.addedPickId}
         capacity={capacity}
         editing={isEditing()}
         saving={isSaving()}
