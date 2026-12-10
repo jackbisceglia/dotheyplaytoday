@@ -78,9 +78,7 @@ window is frozen at stage creation. Ordinary
 `pnpm dev` restarts reuse that stage's seed data. In local `dev_*` stacks
 started with `pnpm dev` or `pnpm dev:seed`, requesting a sign-in code for the
 seeded development user issues the fixed code `123456` through normal hashed,
-expiring, single-use OTP issuance without sending an email, and the sign-in
-modal exposes dev-only buttons to fill the seeded email and code without
-auto-submitting. Before removing a worktree, record its
+expiring, single-use OTP issuance without sending an email. Before removing a worktree, record its
 stage with `pnpm -s alchemy:stage` and run `pnpm dev:destroy`. If the worktree has
 already been removed, reconstruct the documented name from its former
 directory and user components, then clean it up from another checkout with

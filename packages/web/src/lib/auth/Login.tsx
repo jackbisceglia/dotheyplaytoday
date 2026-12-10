@@ -8,25 +8,12 @@ import { createEffect, createSignal, Show } from "solid-js";
 
 import { auth } from "../auth.js";
 import { useApplicationPath } from "../paths.js";
-import { RuntimeClient } from "../platform.js";
-import {
-  canFillDevSignInCode,
-  DevSignIn,
-  makeDevSignInEmailConfig,
-  resolveDevSignInEmail,
-} from "./dev.js";
 
 const decodeEmail = Schema.decodeUnknownResult(EmailAddressFromString);
 const decodeConfirmation = Schema.decodeUnknownOption(
   Schema.Struct({ confirmation: Schema.Literal(true) }),
 );
 const codeLength = 6;
-const devSignInEmail = import.meta.env.DEV
-  ? resolveDevSignInEmail(
-      import.meta.env.DEV,
-      RuntimeClient.runSync(makeDevSignInEmailConfig()),
-    )
-  : undefined;
 
 function codeError(code: string | undefined) {
   switch (code) {
@@ -38,52 +25,6 @@ function codeError(code: string | undefined) {
     default:
       return "We couldn't sign you in. Try again.";
   }
-}
-
-function DevEmailFill(props: {
-  readonly disabled: boolean;
-  readonly onFill: (email: EmailAddress) => void;
-}) {
-  if (!import.meta.env.DEV || devSignInEmail === undefined) return null;
-  const email = devSignInEmail;
-
-  return (
-    <div class="login-actions">
-      <button
-        class="login-reset"
-        type="button"
-        disabled={props.disabled}
-        onClick={() => {
-          props.onFill(email);
-        }}
-      >
-        Fill dev email ({email})
-      </button>
-    </div>
-  );
-}
-
-function DevCodeFill(props: {
-  readonly address: EmailAddress;
-  readonly disabled: boolean;
-  readonly onFill: (otp: string) => void;
-}) {
-  if (!import.meta.env.DEV) return null;
-
-  return (
-    <Show when={canFillDevSignInCode(devSignInEmail, props.address)}>
-      <button
-        class="login-reset"
-        type="button"
-        disabled={props.disabled}
-        onClick={() => {
-          props.onFill(DevSignIn.otp);
-        }}
-      >
-        Fill dev code ({DevSignIn.otp})
-      </button>
-    </Show>
-  );
 }
 
 function FormError(props: { readonly message: string | undefined }) {
@@ -261,13 +202,6 @@ export function Login() {
                 </button>
                 <FormError message={error()} />
               </form>
-              <DevEmailFill
-                disabled={isPending()}
-                onFill={(devEmail) => {
-                  setEmail(devEmail);
-                  setError(undefined);
-                }}
-              />
             </div>
           }
         >
@@ -317,14 +251,6 @@ export function Login() {
                 </Show>
               </form>
               <div class="login-actions">
-                <DevCodeFill
-                  address={address()}
-                  disabled={isPending()}
-                  onFill={(otp) => {
-                    setCode(otp);
-                    setError(undefined);
-                  }}
-                />
                 <button
                   class="login-reset"
                   type="button"

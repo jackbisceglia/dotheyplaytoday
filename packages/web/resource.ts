@@ -1,9 +1,7 @@
 import ApiWorker from "@dtpt/api/worker";
 import { getManagedServiceDomain } from "@dtpt/core/lib/alchemy/domain";
-import { isDevStage } from "@dtpt/core/lib/alchemy/stage";
 import { exactOptional } from "@dtpt/core/lib/utils";
-import { SeedConfig } from "@dtpt/data/seed/config";
-import { AlchemyContext, Stage } from "alchemy";
+import { Stage } from "alchemy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Effect } from "effect";
 import { fileURLToPath } from "node:url";
@@ -13,14 +11,9 @@ const getWebDomain = (stage: string) => getManagedServiceDomain("web", stage);
 export default class Web extends Cloudflare.Website.Vite<Web>()(
   "Web",
   Effect.gen(function* () {
-    const context = yield* AlchemyContext;
     const stage = yield* Stage;
     const apiWorker = yield* ApiWorker;
     const domain = getWebDomain(stage);
-    const devSignInEmail =
-      context.dev && isDevStage(stage)
-        ? (yield* SeedConfig.pipe(Effect.orDie)).email
-        : undefined;
 
     return {
       name: `dotheyplaytoday-web-${stage}`,
@@ -34,9 +27,6 @@ export default class Web extends Cloudflare.Website.Vite<Web>()(
       env: {
         API: apiWorker,
         VITE_API_URL_BASE: apiWorker.url.as<string>(),
-        ...exactOptional(devSignInEmail, (email) => ({
-          VITE_SEED_EMAIL: email,
-        })),
       },
     };
   }),

@@ -1,8 +1,9 @@
 import { exactOptional } from "@dtpt/core/lib/utils";
-import { DevSignIn } from "@dtpt/core/modules/auth/dev";
 import { makeAuthFixture } from "./fixtures.js";
 import { describe, expect, it } from "vitest";
 import { Schema } from "effect";
+
+import { DevSignIn } from "../config.js";
 
 type Fixture = Awaited<ReturnType<typeof makeAuthFixture>>;
 

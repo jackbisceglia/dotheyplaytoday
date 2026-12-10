@@ -7,7 +7,6 @@ import { ApiUrl } from "@dtpt/core/lib/config/api";
 import { WebUrl } from "@dtpt/core/lib/config/web";
 import { Id } from "@dtpt/core/lib/id/service";
 import { exactOptional } from "@dtpt/core/lib/utils";
-import { DevSignIn } from "@dtpt/core/modules/auth/dev";
 import {
   sendSignInCode,
   sendSignInLink,
@@ -42,7 +41,7 @@ import {
 import type { Headers } from "effect/http/Headers";
 import { Pool } from "pg";
 
-import { AuthConfig, SeedEmailConfig } from "./config.js";
+import { AuthConfig, DevSignIn, SeedEmailConfig } from "./config.js";
 
 const decodeRecipientContext = Schema.decodeUnknownOption(
   Schema.Struct({
