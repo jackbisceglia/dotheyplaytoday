@@ -264,6 +264,7 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
                   return DevSignIn.otp;
                 }
 
+                // Fall back to Better Auth's default OTP generator outside the dev user case.
                 return undefined;
               },
             };
