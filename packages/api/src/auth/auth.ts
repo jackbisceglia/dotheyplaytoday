@@ -1,9 +1,13 @@
+import { Stage } from "alchemy";
 import type { RuntimeContext } from "alchemy/RuntimeContext";
 import { makeExecutionMemo } from "alchemy/Runtime/ExecutionMemo";
 import * as Cloudflare from "@alchemy.run/cloudflare";
+import { isDevStage } from "@dtpt/core/lib/alchemy/stage";
 import { ApiUrl } from "@dtpt/core/lib/config/api";
+import { SeedConfig } from "@dtpt/core/lib/config/seed";
 import { WebUrl } from "@dtpt/core/lib/config/web";
 import { Id } from "@dtpt/core/lib/id/service";
+import { exactOptional } from "@dtpt/core/lib/utils";
 import {
   sendSignInCode,
   sendSignInLink,
@@ -38,7 +42,7 @@ import {
 import type { Headers } from "effect/http/Headers";
 import { Pool } from "pg";
 
-import { AuthConfig } from "./config.js";
+import { AuthConfig, constants } from "./config.js";
 
 const decodeRecipientContext = Schema.decodeUnknownOption(
   Schema.Struct({
@@ -75,17 +79,35 @@ export class AuthRequestError extends Schema.TaggedError<AuthRequestError>()(
   { cause: Schema.Defect() },
 ) {}
 
+const getDevUserEmail = Effect.fn("Auth.getDevUserEmail")(function* (
+  stage: string,
+) {
+  if (stage === "production" || !isDevStage(stage)) {
+    return Option.none();
+  }
+
+  return yield* SeedConfig.pipe(
+    Effect.map((config) => config.email),
+    Effect.option,
+  );
+});
+
 export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
   connectionString: string,
 ) {
   const config = yield* AuthConfig;
+  const stage = yield* Stage;
   const apiUrl = new URL(yield* ApiUrl);
   const webUrl = new URL("/", yield* WebUrl);
+  const devUserEmail = yield* getDevUserEmail(stage);
   const homeUrl = new URL("/home", webUrl);
   const pool = yield* createAuthPool(connectionString);
   const cloudflare = yield* Cloudflare.WorkerExecutionContext;
   // Preserve runtime config and Id when Better Auth calls back into Effect.
   const runPromise = Effect.runPromiseWith(yield* Effect.context<Id>());
+
+  const isDevUserStaticOtp = (email: string) =>
+    Option.isSome(devUserEmail) && email === devUserEmail.value;
 
   const client = betterAuth({
     appName: "dotheyplaytoday",
@@ -237,11 +259,29 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
         expiresIn: 10 * 60,
         storeOTP: "hashed",
         allowedAttempts: 3,
+        ...exactOptional(
+          Option.getOrUndefined(devUserEmail),
+          function (devUserEmail) {
+            return {
+              generateOTP({ email, type }: { email: string; type: string }) {
+                if (type === "sign-in" && email === devUserEmail) {
+                  return constants.devUserOtp;
+                }
+
+                // Fall back to Better Auth's default OTP generator outside the dev user case.
+                return undefined;
+              },
+            };
+          },
+        ),
         sendVerificationOTP: ({ otp }, endpoint) => {
           const recipient = decodeRecipientContext(endpoint?.context);
 
           if (Option.isSome(recipient)) {
             const { email, emailVerified } = recipient.value.user;
+
+            if (isDevUserStaticOtp(email)) return Promise.resolve();
+
             const send = emailVerified
               ? sendSignInCode(email, otp)
               : sendConfirmationCode(email, otp);
@@ -289,6 +329,7 @@ export class Auth extends Context.Service<
     connectionString: Cloudflare.Hyperdrive.ConnectClient["connectionString"],
   ) {
     const id = yield* Id;
+    const stage = yield* Stage;
     // Better Auth holds its pool and email callbacks for the current execution.
     const acquire = yield* makeExecutionMemo(
       connectionString.pipe(
@@ -296,6 +337,7 @@ export class Auth extends Context.Service<
           makeAuthInstance(Redacted.value(connection)),
         ),
         Effect.provideService(Id, id),
+        Effect.provideService(Stage, stage),
         Effect.orDie,
       ),
     );

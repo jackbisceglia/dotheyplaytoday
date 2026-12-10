@@ -1,3 +1,4 @@
+import { Stage } from "alchemy";
 import { exactOptional } from "@dtpt/core/lib/utils";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Id } from "@dtpt/core/lib/id/service";
@@ -64,7 +65,12 @@ afterAll(async () => {
 
 let client = 0;
 
-export const makeAuthFixture = async () => {
+export type AuthFixtureOptions = {
+  readonly stage?: string;
+  readonly env?: Record<string, string | undefined>;
+};
+
+export const makeAuthFixture = async (options?: AuthFixtureOptions) => {
   const database = storage.current;
   if (!database) throw new Error("Missing test database");
   // Per-test PGlite WASM heaps accumulate before GC. Reuse one per file while
@@ -94,9 +100,11 @@ export const makeAuthFixture = async () => {
             "test-secret-that-is-at-least-thirty-two-characters",
           VITE_API_URL_BASE: "https://api.example.com",
           VITE_WEB_URL_BASE: "https://www.example.com",
+          ...options?.env,
         },
       }),
     ),
+    Layer.succeed(Stage, options?.stage ?? "production"),
     Layer.mock(Id, {}),
     Layer.mock(Cloudflare.WorkerExecutionContext, {
       exports: {},

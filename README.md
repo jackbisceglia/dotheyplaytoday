@@ -73,8 +73,12 @@ pnpm dev:seed       # destroy --yes, recreate, seed, and start this checkout's s
 
 `pnpm dev:seed` affects only the calling worktree's stage. It seeds every
 subject, real events starting within the current UTC day and the next one, and
-the development user; the event window is frozen at stage creation. Ordinary
-`pnpm dev` restarts reuse that stage's seed data. Before removing a worktree, record its
+the development user (`SEED_EMAIL`, defaulting to `fan@example.com`); the event
+window is frozen at stage creation. Ordinary
+`pnpm dev` restarts reuse that stage's seed data. In local `dev_*` stacks
+started with `pnpm dev` or `pnpm dev:seed`, requesting a sign-in code for the
+seeded development user issues the fixed code `123456` through normal hashed,
+expiring, single-use OTP issuance without sending an email. Before removing a worktree, record its
 stage with `pnpm -s alchemy:stage` and run `pnpm dev:destroy`. If the worktree has
 already been removed, reconstruct the documented name from its former
 directory and user components, then clean it up from another checkout with
