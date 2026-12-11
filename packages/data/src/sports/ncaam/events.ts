@@ -11,8 +11,8 @@ type NcaamScheduleEntry = readonly [
 ];
 
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-10.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-10.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-11.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-11.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -822,7 +822,7 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401918075", "2026-11-17T00:00:00Z", "Clemson Tigers", "The Citadel Bulldogs"],
   ["401918079", "2026-12-12T21:30:00Z", "TCU Horned Frogs", "Clemson Tigers"],
   ["401918080", "2026-12-16T02:00:00Z", "South Carolina Gamecocks", "Clemson Tigers"],
-  ["401918095", "2026-12-29T23:00:00Z", "Clemson Tigers", "Virginia Cavaliers"],
+  ["401918095", "2026-12-29T17:00:00Z", "Clemson Tigers", "Virginia Cavaliers"],
   ["401918128", "2027-01-13T02:00:00Z", "Clemson Tigers", "Georgia Tech Yellow Jackets"],
   ["401918152", "2027-01-23T17:00:00Z", "Clemson Tigers", "Florida State Seminoles"],
   ["401918164", "2027-01-28T00:00:00Z", "Miami Hurricanes", "Clemson Tigers"],
@@ -2113,6 +2113,8 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401927752", "2026-12-31T23:00:00Z", "Florida Atlantic Owls", "Charlotte 49ers"],
   ["401927753", "2027-01-01T01:00:00Z", "Wichita State Shockers", "North Texas Mean Green"],
   ["401924727", "2027-01-01T01:00:00Z", "Gonzaga Bulldogs", "Cornell Big Red"],
+  // Confirmed December 11; see docs/catalogs/ncaam-maintenance-2026-12-11.md.
+  ["401922527", "2027-01-01T22:00:00Z", "Belmont Bruins", "UIC Flames"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
