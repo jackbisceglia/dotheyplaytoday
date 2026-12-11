@@ -95,15 +95,14 @@ export type EmailViewProps = {
 };
 
 const color = {
-  canvas: "#f8f6f0",
   ink: "#131711",
   kelly: "#169b4d",
   muted: "#5d6455",
   rule: "#dcd8cc",
 };
 
-/** Alt text on the headline tile, legible against its ink backing. */
-const onInk = "#f4f2ec";
+/** Alt text on the headline banner, legible against its kelly backing. */
+const onKelly = "#ffffff";
 
 /**
  * Body copy uses each platform's own UI face; brand type lives in the headline
@@ -221,9 +220,9 @@ const element = {
 </table>`,
 
   // Gmail dark mode can lighten background-color while the remote image loads.
-  // A solid gradient keeps the loading surface ink without changing the tile.
+  // A solid gradient keeps the loading surface kelly without changing the tile.
   headlineImage: (src: string, alt: string) =>
-    `<img src="${escapeHtml(src)}" width="${HeadlineImageSize.width.toString()}" height="${HeadlineImageSize.height.toString()}" alt="${alt}" style="display: block; width: 100%; max-width: ${HeadlineImageSize.width.toString()}px; height: auto; border: 0; border-radius: 18px; background-color: ${color.ink}; background-image: linear-gradient(${color.ink}, ${color.ink}); font-family: ${font.display}; font-weight: 900; font-size: 28px; line-height: 1.1; text-transform: uppercase; color: ${onInk};" />`,
+    `<img src="${escapeHtml(src)}" width="${HeadlineImageSize.width.toString()}" height="${HeadlineImageSize.height.toString()}" alt="${alt}" style="display: block; width: 100%; max-width: ${HeadlineImageSize.width.toString()}px; height: auto; border: 0; border-radius: 4px; background-color: ${color.kelly}; background-image: linear-gradient(${color.kelly}, ${color.kelly}); font-family: ${font.body}; font-weight: 800; font-size: 28px; line-height: 1.1; color: ${onKelly};" />`,
 
   headlineText: (lines: string) =>
     `<h1 class="email-ink email-display" style="margin: 0; mso-line-height-rule: exactly; font-family: ${font.display}; font-weight: 900; font-stretch: condensed; font-size: 36px; line-height: 0.95; text-transform: uppercase; color: ${color.ink}; word-break: break-word;">${lines}</h1>`,
@@ -379,13 +378,12 @@ const previewText = (blocks: readonly Block[]) => {
 };
 
 /** Dark palette for clients that honor it; Outlook marks its own dark mode. */
-const darkRules = (scope: (selector: string, background: boolean) => string) =>
+const darkRules = (scope: (selector: string) => string) =>
   [
-    `${scope(".email-bg", true)} { background-color: #12160f !important; }`,
-    `${scope(".email-ink", false)} { color: #f1efe8 !important; }`,
-    `${scope(".email-muted", false)} { color: #a9af9d !important; }`,
-    `${scope(".email-accent", false)} { color: #4fcf7f !important; }`,
-    `${scope(".email-rule", false)} { border-color: #343b2f !important; }`,
+    `${scope(".email-ink")} { color: #f1efe8 !important; }`,
+    `${scope(".email-muted")} { color: #a9af9d !important; }`,
+    `${scope(".email-accent")} { color: #4fcf7f !important; }`,
+    `${scope(".email-rule")} { border-color: #343b2f !important; }`,
   ].join("\n      ");
 
 const html = (input: EmailViewProps) => {
@@ -437,13 +435,13 @@ const html = (input: EmailViewProps) => {
       ${darkRules((selector) => selector)}
       }
 
-      ${darkRules((selector, background) => `[data-${background ? "ogsb" : "ogsc"}] ${selector}`)}
+      ${darkRules((selector) => `[data-ogsc] ${selector}`)}
     </style>
     <!--[if mso]><style>.email-display { font-family: Arial, sans-serif !important; }</style><![endif]-->
   </head>
-  <body class="body email-bg" style="margin: 0; padding: 0; background-color: ${color.canvas}; font-family: ${font.body}; color: ${color.ink};">
+  <body class="body" style="margin: 0; padding: 0; font-family: ${font.body}; color: ${color.ink};">
     <div style="display: none; max-height: 0; max-width: 0; overflow: hidden; opacity: 0; font-size: 1px; line-height: 1px; color: transparent; mso-hide: all;">${escapeHtml(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
-    <table role="presentation" class="email-bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: ${color.canvas};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%;">
       <tr>
         <td align="center" style="padding: 24px 16px 40px;">
           <!--[if mso]><table role="presentation" width="${HeadlineImageSize.width.toString()}" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->

@@ -96,7 +96,7 @@ describe("email rendering", () => {
       expect(payload.text).toContain("New York Football @ Test Opponent");
       expect(payload.text).toContain("7:30 PM EST");
       expect(payload.html).toContain(
-        "/email/headlines/football-play-today.png",
+        "/email/headlines/football-play-today--ncaaf-bos.png",
       );
     }),
   );
@@ -350,7 +350,7 @@ describe("email rendering", () => {
         expect(payload.html).toContain("@media (prefers-color-scheme: dark)");
         // The headline is the team's pre-rendered tile, with its text as alt.
         expect(payload.html).toContain(
-          'src="https://example.com:8080/email/headlines/celtics-play-today.png"',
+          'src="https://example.com:8080/email/headlines/celtics-play-today--nba-bos.png"',
         );
         expect(payload.html).toContain('alt="Celtics play today."');
         // The game count restates the subject line, so it is not rendered.
@@ -524,7 +524,9 @@ describe("nfl season opener header", () => {
       const payload = lastPayload();
 
       expect(payload.subject).toBe("Eagles play today");
-      expect(payload.html).toContain("/email/headlines/eagles-play-today.png");
+      expect(payload.html).toContain(
+        "/email/headlines/eagles-play-today--nfl-phi.png",
+      );
       expect(payload.html).not.toContain("football-is-back.png");
       expect(payload.text).not.toContain("Football is back.");
     }),

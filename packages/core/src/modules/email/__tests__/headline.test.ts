@@ -16,6 +16,15 @@ describe("email headline", () => {
     );
   });
 
+  it("separates tiles that share copy by variant", () => {
+    expect(buildHeadlineImagePath(["Giants", "play today."], "nfl-NYG")).toBe(
+      "email/headlines/giants-play-today--nfl-nyg.png",
+    );
+    expect(
+      buildHeadlineImagePath(["Aggies", "play today."], "ncaaf-TA&M"),
+    ).toBe("email/headlines/aggies-play-today--ncaaf-ta-m.png");
+  });
+
   it("sets the final word of the last line as the accent", () => {
     expect(emphasize(["Knicks", "play today."])).toEqual([
       { lead: "Knicks", accent: "" },
