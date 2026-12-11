@@ -2851,12 +2851,13 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   text-align: center;
 }
 
-/* Time, emoji and badge sit on the headline, under any label. */
+/* Time, emoji and badge sit on the headline, over any label, so they stay on
+   its first line when it wraps. */
 .dashboard-schedule-line {
   display: grid;
   /* Fits the widest time, "10:00 AM", with a little room to spare. */
   grid-template-columns: var(--time-col) var(--glyph-col) minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: start;
   gap: 8px;
 }
 
@@ -2987,7 +2988,7 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
 /* Sized to the widest label so the tags line up down the edge. */
 .dashboard-schedule-league {
   min-width: 52px;
-  margin-bottom: 1px;
+  margin-top: 1px;
   padding: 0 6px;
   border: 1px solid var(--line);
   border-radius: 2px;

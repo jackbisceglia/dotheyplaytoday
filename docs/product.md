@@ -179,7 +179,7 @@ older records decode as null.
 
 Cards match coverage or participating fighters. The dashboard merges
 matches by card ID. Each card's row labels it with its event name (“UFC 333”,
-or “Fight Night”) above the main-event matchup, bolding only followed
+or “Fight Night”) beneath the main-event matchup, bolding only followed
 fighters. Tapping the row expands its lineup by surname in billing order: the
 main card, then the prelims, each beside its local start time. Time, emoji,
 and league badge sit on the matchup line, including expanded cards.
