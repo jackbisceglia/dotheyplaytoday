@@ -226,19 +226,24 @@ email delivery, which needs no further database access. Delivery failures are
 logged without changing the registration response. The old team-picks signup
 email is no longer sent.
 
-Email headlines are pre-rendered PNG tiles rather than live text. No Gmail
+Email headlines are pre-rendered PNG banners rather than live text. No Gmail
 client loads web fonts, and forced dark modes recolor text but leave images
-alone, so the brand's condensed display type on an ink panel only survives as
-an image. Each email owns its headline copy as lines, the last word of which the
-brand sets in kelly, and passes `EmailView` a `Headline` from `core`'s
+alone, so the brand's display type only survives as an image. Each banner is
+the site's raised primary button in kelly, with the headline in Archivo, the
+raised mascot in the top-right corner, and, for subject emails, the subject's
+emoji multiplied into the green like a selected Home tile. Each email owns its
+headline copy as lines and passes `EmailView` a `Headline` from `core`'s
 `email/headline.ts`: a tiled headline built with `makeTiledHeadline`, or a
-live-text `TextHeadline` like the feedback digest's. `buildHeadlineImagePath`
-names each image after its copy, so the email and the renderer agree on the
-file. `pnpm @web assets:generate` collects every tiled headline's lines,
-including one per catalog team and the generic UFC tile, and renders them into the web app's
-`public/email/headlines/`, which is committed and served with the site. Rerun
-it after building core and data whenever headline copy, the catalog, or the
-artwork changes. Body copy uses each platform's system UI font.
+live-text `TextHeadline` like the feedback digest's, whose last word is set in
+kelly. `buildHeadlineImagePath` names each image after its copy, so the email
+and the renderer agree on the file; team banners add a league and
+abbreviation variant, because team names repeat across leagues with different
+emoji. `pnpm @web assets:generate` collects every tiled headline, including one
+per catalog team and the generic UFC banner, and renders them into the web
+app's `public/email/headlines/`, which is committed and served with the site.
+Rerun it after building core and data whenever headline copy, the catalog,
+team emoji, or the artwork changes. Body copy uses each platform's system UI
+font on the client's own background.
 
 The operations Worker owns feedback's administrator config, digest rendering,
 and a static Resend email layer with its operations-specific sender; `core`

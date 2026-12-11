@@ -2,7 +2,7 @@ import { Schema } from "effect";
 
 import { TaggedUnion } from "../../lib/effect/index.js";
 
-/** The brand sets the final word of the last line in kelly. */
+/** Live-text headlines set the final word of the last line in kelly. */
 export type Lines = typeof Lines.Type;
 export const Lines = Schema.NonEmptyArray(Schema.String);
 
@@ -21,19 +21,25 @@ export const TextHeadline = Schema.TaggedStruct("text", { lines: Lines });
 export type Headline = typeof Headline.Type;
 export const Headline = TaggedUnion([TiledHeadline, TextHeadline]);
 
-/** CSS pixels; the PNGs are drawn at twice this. */
-export const HeadlineImageSize = { width: 480, height: 192 } as const;
+/**
+ * CSS pixels, including the 1px ledge beneath the banner; the PNGs are drawn
+ * at twice this.
+ */
+export const HeadlineImageSize = { width: 480, height: 149 } as const;
 
-/** Named after the copy, so the email and `assets:generate` agree on the file. */
-export const buildHeadlineImagePath = (lines: Lines) => {
-  const slug = lines
-    .join(" ")
+const slugify = (value: string) =>
+  value
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-  return `email/headlines/${slug}.png`;
-};
+/**
+ * Named after the copy, so the email and `assets:generate` agree on the file.
+ * A variant separates tiles that share copy but not artwork, such as two
+ * leagues' Giants with different emoji.
+ */
+export const buildHeadlineImagePath = (lines: Lines, variant?: string) =>
+  `email/headlines/${slugify(lines.join(" "))}${variant === undefined ? "" : `--${slugify(variant)}`}.png`;
 
 export const emphasize = (lines: Lines) =>
   lines.map((line, index) => {
@@ -47,9 +53,13 @@ export const emphasize = (lines: Lines) =>
     };
   });
 
-export const makeTiledHeadline = (home: string, lines: Lines) =>
+export const makeTiledHeadline = (
+  home: string,
+  lines: Lines,
+  variant?: string,
+) =>
   TiledHeadline.make({
     lines,
-    image: `${home.replace(/\/+$/, "")}/${buildHeadlineImagePath(lines)}`,
+    image: `${home.replace(/\/+$/, "")}/${buildHeadlineImagePath(lines, variant)}`,
     href: home,
   });

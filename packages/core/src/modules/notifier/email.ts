@@ -167,6 +167,13 @@ export const gameDayLines = (team: Pick<SportTeamSubject, "name">): Lines => [
   "play today.",
 ];
 
+/** Team names repeat across leagues, and each team's tile carries its emoji. */
+export const gameDayVariant = (
+  team: Pick<SportTeamSubject, "abbreviation"> & {
+    readonly league: Pick<SportTeamSubject["league"], "id">;
+  },
+) => `${team.league.id}-${team.abbreviation}`;
+
 export const kickoffLines: Lines = ["Football is", "back."];
 
 export const ufcLines: Lines = ["UFC is on", "today."];
@@ -313,6 +320,9 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
               kickoff
                 ? kickoffLines
                 : gameDayLines(notification.subject.details),
+              kickoff
+                ? undefined
+                : gameDayVariant(notification.subject.details),
             ),
             blocks: [
               Matchups.make({ items: matchups }),
