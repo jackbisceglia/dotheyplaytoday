@@ -187,10 +187,10 @@ function RowLine(props: { readonly row: ScheduleRow }) {
         {getSubjectLogo(props.row.subjects[0].details)}
       </span>
       <div class="dashboard-schedule-matchup">
+        <Headline row={props.row} />
         <Show when={props.row.label}>
           {(label) => <span class="dashboard-schedule-label">{label()}</span>}
         </Show>
-        <Headline row={props.row} />
       </div>
       <span class="dashboard-schedule-league">
         {props.row.subjects[0].details.league.id.toUpperCase()}
