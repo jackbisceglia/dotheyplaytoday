@@ -9,10 +9,10 @@ import { useApplicationPath } from "../lib/paths.js";
 import { getSubjects } from "../lib/subjects.js";
 import { Login } from "../lib/auth/Login.jsx";
 import { Form as SignupForm, SignupTitle } from "../lib/signup/Form.jsx";
-import { Ticker as ScoreTicker } from "../lib/ui/Ticker.jsx";
+import { HeroMascot } from "../lib/ui/HeroMascot.jsx";
 
 const description =
-  "Game-day emails for your teams. Pick your team, pick a time, and get an update on game day.";
+  "Game-day emails for your teams. Pick your team, pick a time, and get an email on game day.";
 
 export function preload() {
   return getSubjects();
@@ -56,15 +56,14 @@ export function Landing() {
           </h1>
           <div class="hero-sub">
             <p class="hero-copy">
-              Pick your team, pick a time, and get an update on game day.
+              Pick your team, pick a time, and get an email on game day.
             </p>
             <a class="btn btn-primary btn-large" href="#signup">
               Get game-day updates
             </a>
           </div>
+          <HeroMascot />
         </section>
-
-        <ScoreTicker />
 
         <section class="signup" id="signup" aria-labelledby="signup-title">
           <Loading
