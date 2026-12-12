@@ -11,11 +11,18 @@ import {
   makeLoginCommandLayers,
   type LoginAuthClient,
 } from "../../features/auth/Login.js";
+import { UpdateSubscriptions } from "../../features/dashboard/EditPicks.js";
 import { SubmitSignup } from "../../features/signup/SignupForm.js";
 import { AuthClient, createWebAuthClient } from "../../lib/auth/client.js";
 import { RefetchSession } from "../../lib/auth/session.js";
+import { GetEvents, RetryEvents } from "../../lib/queries/events.js";
+import {
+  GetPreferences,
+  RetryPreferences,
+} from "../../lib/queries/preferences.js";
 import { GetSubjects, RetrySubjects } from "../../lib/queries/subjects.js";
 import { AppRoute } from "../../lib/routes.js";
+import { SignOut } from "../Home.js";
 
 const isValidUnsubscribeToken = Schema.is(UnsubscribeToken);
 
@@ -47,8 +54,23 @@ async function renderPath(
     Effect.succeed([numbered]),
   ),
 ) {
+  const privateReads = { preferences: 0, events: 0 };
   const services = Layer.mergeAll(
     subjectsLayer,
+    GetPreferences.toLayer(() =>
+      Effect.sync(() => {
+        privateReads.preferences += 1;
+      }).pipe(Effect.andThen(Effect.fail("PreferencesLoadFailed" as const))),
+    ),
+    GetEvents.toLayer(() =>
+      Effect.sync(() => {
+        privateReads.events += 1;
+      }).pipe(Effect.andThen(Effect.fail("EventsLoadFailed" as const))),
+    ),
+    RetryPreferences.layer,
+    RetryEvents.layer,
+    UpdateSubscriptions.layer.pipe(Layer.provide(FetchHttpClient.layer)),
+    SignOut.layer.pipe(Layer.provide(Layer.succeed(AuthClient, testWebAuth))),
     RetrySubjects.layer,
     SubmitSignup.layer.pipe(Layer.provide(FetchHttpClient.layer)),
     RefetchSession.toLayer(() => Effect.void),
@@ -81,7 +103,11 @@ async function renderPath(
   });
   try {
     const response = await handler(new Request(url));
-    return { status: response.status, html: await response.text() };
+    return {
+      status: response.status,
+      html: await response.text(),
+      privateReads,
+    };
   } finally {
     await dispose();
   }
@@ -110,6 +136,24 @@ describe("web-v2 SSR routes and hydration payload", () => {
     );
     expect(status).toBe(200);
     expect(html).toContain("We couldn't load the team list.");
+  });
+
+  it("renders Home metadata without querying or serializing private data", async () => {
+    const { status, html, privateReads } = await renderPath(
+      "/home?confirmation=1",
+    );
+    expect(status).toBe(200);
+    expect(html).toContain("<title data-eui>Home | dotheyplaytoday</title>");
+    expect(html).toContain('content="Your game-day subscriptions."');
+    expect(html).not.toContain("You're on the roster.");
+    expect(html).not.toContain('class="dashboard"');
+    expect(privateReads).toEqual({ preferences: 0, events: 0 });
+    const state = /<script[^>]*id="state"[^>]*>(.*?)<\/script>/s.exec(
+      html,
+    )?.[1];
+    expect(state).toBeDefined();
+    expect(state).not.toContain("GetPreferences");
+    expect(state).not.toContain("GetEvents");
   });
 
   it("returns 200 for /?modal=login and /unsubscribe, and 404 for unknown routes and malformed tokens", async () => {
