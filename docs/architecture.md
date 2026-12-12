@@ -9,13 +9,13 @@
   `src/ops`, grouped by concern.
 - `packages/data` owns catalog, event, and development seed data and writes through `core` domain services, including NCAA Division I men's basketball snapshots.
 - `packages/web` is the Solid 2 Start-mode frontend and consumes shared `core` contracts.
-- `packages/web-v2` is the in-progress Effect UI frontend. Its landing route
-  loads subjects during SSR and renders the signup form with a shared subject
-  picker. Signup and the authenticated dashboard share the picker and use the
-  same API contracts. The `/home` server render emits page metadata and leaves
-  the authenticated body unmounted. Once the browser confirms the session, the
-  dashboard loads preferences and upcoming events. Saving picks invalidates
-  both queries.
+- `packages/web-v2` is the Effect UI frontend with Solid route parity across
+  Landing and signup, Login, the authenticated Home dashboard, Feedback,
+  Unsubscribe, and NotFound. It is available through the non-production
+  `WEB_TARGET=v2` switch ahead of cutover. Landing loads subjects during SSR
+  and shares its subject picker with Home. Home renders metadata during SSR
+  and loads preferences and upcoming events once the browser confirms the
+  session. Saving picks invalidates both queries.
 
 The feedback write path is intentionally small: its API handler validates the
 shared contract and inserts directly through the `Database` service. The
