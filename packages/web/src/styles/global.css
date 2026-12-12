@@ -551,81 +551,186 @@ body::before {
   outline-offset: 2px;
 }
 
-/* Hero: three lines on one left edge with the key word on its own, then
-   the copy and call to action beneath. The header carries the mascot. */
-
+/* Anchor the mascot to the roster edge. The phone offsets keep the ball
+   clear of the button at the leftmost point of its roll. */
 .hero {
-  padding: 32px 0 0;
-  display: grid;
-  justify-items: start;
-  text-align: left;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-inline: -16px;
+  overflow: clip;
+  padding: 24px 16px 107px;
 }
 
 .hero-headline {
-  font-size: clamp(1.75rem, 8.4vw, 2.25rem);
-  line-height: 1.1;
-  animation: hero-enter 420ms var(--ease-out) both;
+  font-size: min(10vw, 2.25rem);
+  line-height: 1.07;
 }
 
-/* The key word in kelly, rocking back and forth once as the
-   headline lands and settling upright. */
 .hero-sticker {
   display: block;
-  width: fit-content;
   color: var(--kelly);
-  transform-origin: 50% 80%;
-  animation: hero-wobble 900ms var(--ease-out) 380ms both;
-}
-
-@keyframes hero-wobble {
-  0% {
-    rotate: 0deg;
-  }
-
-  20% {
-    rotate: -6deg;
-  }
-
-  42% {
-    rotate: 4deg;
-  }
-
-  62% {
-    rotate: -2deg;
-  }
-
-  80% {
-    rotate: 1deg;
-  }
-
-  100% {
-    rotate: 0deg;
-  }
 }
 
 .hero-sub {
   display: grid;
   justify-items: start;
   gap: 20px;
-  padding-top: 16px;
-  animation: hero-enter 360ms var(--ease-out) 65ms both;
+  padding-top: 14px;
 }
 
 .hero-copy {
-  max-width: 30ch;
-  font-size: 1rem;
+  max-width: 312px;
   line-height: 1.5;
   color: var(--muted);
 }
 
-@keyframes hero-enter {
+.hero-mascot {
+  position: absolute;
+  bottom: 0;
+  right: clamp(-63px, 100vw - 443px, -55px);
+  width: 261px;
+  height: auto;
+  pointer-events: none;
+}
+
+@media (max-width: 379px) {
+  .hero {
+    padding-bottom: 82px;
+  }
+
+  .hero-mascot {
+    width: 214px;
+    right: clamp(-52px, 100vw - 407px, -43px);
+  }
+}
+
+/* The narrowest phones fit the ball just below the button. */
+@media (max-width: 354px) {
+  .hero {
+    padding-bottom: 134px;
+  }
+
+  .hero-mascot {
+    width: 206px;
+    right: -42px;
+  }
+}
+
+@media (min-width: 720px) {
+  .hero {
+    justify-content: center;
+    min-height: 422px;
+    margin-inline: 0;
+    overflow: visible;
+    padding: 32px 0;
+  }
+
+  .hero-headline {
+    font-size: min(5.6vw, 3.5rem);
+  }
+
+  .hero-sub {
+    gap: 24px;
+    padding-top: 20px;
+  }
+
+  .hero-copy {
+    max-width: 335px;
+    font-size: 1.05rem;
+  }
+
+  .hero-mascot {
+    width: min(49vw, 511px);
+    right: -32px;
+  }
+}
+
+/* Both rotations share the head's center. The ball sits one radius
+   above the rim, so it stays in contact throughout the roll. */
+.hero-face,
+.hero-roll {
+  transform-origin: 340px 539px;
+}
+
+.hero-face {
+  transform: rotate(4.5deg);
+}
+
+.hero-seams {
+  transform: rotate(-47deg);
+}
+
+.hero-gaze {
+  transform: translate(-30px, -9px);
+}
+
+/* On phones the headline is above the mascot. */
+@media (max-width: 719px) {
+  .hero-gaze {
+    transform: translate(-18px, -25px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-roll {
+    animation: hero-roll 1.85s ease-in-out;
+  }
+
+  .hero-face {
+    animation: hero-tilt 1.85s ease-in-out 0.1s backwards;
+  }
+
+  .hero-seams {
+    animation: hero-spin 1.95s ease-in-out;
+  }
+
+  .hero-gaze {
+    animation: hero-follow 1.76s ease-in-out;
+  }
+}
+
+@keyframes hero-roll {
   from {
-    opacity: 0;
-    transform: translateY(10px);
+    transform: rotate(-17.8deg);
+  }
+  49% {
+    transform: rotate(9.1deg);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes hero-tilt {
+  from {
+    transform: rotate(8.5deg);
+  }
+  49% {
+    transform: rotate(2.45deg);
+  }
+}
+
+@keyframes hero-spin {
+  from {
+    transform: rotate(-155deg);
+  }
+  47% {
+    transform: rotate(8deg);
+  }
+}
+
+/* Move the pupils together, then glance at the headline. */
+@keyframes hero-follow {
+  from {
+    transform: translate(-17px, -32px);
+  }
+  52% {
+    transform: translate(13px, -34px);
+  }
+  85% {
+    transform: translate(1px, -36px);
   }
 }
 
@@ -704,71 +809,6 @@ body::before {
   }
 }
 
-/* Ticker */
-
-.ticker {
-  margin: 18px -32px 0;
-  overflow: hidden;
-}
-
-.ticker-track {
-  display: flex;
-  width: max-content;
-  gap: 8px;
-  padding: 6px 0;
-  animation: ticker-scroll 38s linear infinite;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ticker:hover .ticker-track {
-    animation-play-state: paused;
-  }
-}
-
-.ticker-mask {
-  overflow: hidden;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 8%,
-    #000 92%,
-    transparent
-  );
-}
-
-.ticker-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
-  background: var(--card);
-  box-shadow: var(--raise);
-  font-weight: 600;
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.ticker-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--kelly);
-  box-shadow: 0 0 0 3px rgba(22, 155, 77, 0.15);
-}
-
-@keyframes ticker-scroll {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 /* Pickers: the signup's and Home's editor share one rhythm, so tiles, pills
    and the filter line up on the same columns and gaps. */
 .signup,
@@ -790,7 +830,6 @@ body::before {
   --band-pad: 40px;
   position: relative;
   isolation: isolate;
-  margin-top: 40px;
   padding: var(--band-pad) 0;
   scroll-margin-top: 0;
 }
@@ -1876,36 +1915,12 @@ select.form-input {
   }
 }
 
-/* Desktop landing: a larger hero, and the delivery fields share a row with
-   Sign up. */
+/* Desktop delivery fields share a row with Sign up. */
 @media (min-width: 900px) {
-  .hero {
-    padding-top: 56px;
-  }
-
-  .hero-headline {
-    font-size: 3.5rem;
-  }
-
-  .hero-sub {
-    gap: 24px;
-    padding-top: 24px;
-  }
-
-  .hero-copy {
-    max-width: none;
-    font-size: 1.05rem;
-  }
-
-  .ticker {
-    margin: 40px 0 0;
-  }
-
   .signup {
     --row-gap: 24px;
     --title-gap: 24px;
     --band-pad: 48px;
-    margin-top: 48px;
   }
 
   /* One six-column grid: the team cards and the delivery row (Email over
@@ -2031,10 +2046,6 @@ select.form-input {
     padding: 0 8px;
   }
 
-  .hero {
-    padding-top: 20px;
-  }
-
   .unsubscribe {
     min-height: 0;
     justify-content: flex-start;
@@ -2061,11 +2072,6 @@ select.form-input {
   .unsubscribe-actions .btn,
   .unsubscribe-actions .btn-primary {
     width: 100%;
-  }
-
-  .ticker {
-    margin-right: -16px;
-    margin-left: -16px;
   }
 }
 
@@ -2105,13 +2111,7 @@ select.form-input {
     scroll-behavior: auto;
   }
 
-  .ticker-track {
-    animation: none;
-  }
-
   /* Collapse choreography and movement, keeping gentle opacity feedback. */
-  .hero-headline,
-  .hero-sub,
   .unsubscribe-confirm > *,
   .unsubscribe-success > * {
     animation: reduced-fade 180ms ease both;
@@ -2122,10 +2122,6 @@ select.form-input {
   .signup-success-check path {
     animation: none;
     stroke-dashoffset: 0;
-  }
-
-  .hero-sticker {
-    animation: none;
   }
 
   .btn,
@@ -3095,4 +3091,9 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   font-stretch: 112%;
   font-weight: 800;
   letter-spacing: -0.01em;
+}
+
+.hero-headline {
+  font-stretch: 108%;
+  letter-spacing: -0.022em;
 }

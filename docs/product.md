@@ -6,6 +6,8 @@
 
 **Subject** and **Event** are intentionally reusable domain terms. Sports teams and games are the current production implementation, but the model can support other event-driven subjects without redefining the core behavior.
 
+On the signed-out landing page, both “Sign up” and “Get game-day updates” jump to the roster form. The decorative mascot balances a basketball once and looks toward the headline. With reduced motion enabled, it starts in that final pose.
+
 Registration uses `POST /api/user`. Users can select up to four picks shared across teams, UFC fighters, and UFC card coverage. New registration saves the user, timezone, teams, and schedule together. Submitting signup again preserves all existing preferences and returns `DuplicateSignup` (HTTP 409), while requesting another magic link.
 
 ## Dashboard
