@@ -11,8 +11,8 @@ type NcaamScheduleEntry = readonly [
 ];
 
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-11.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-11.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-12.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-12.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -2115,6 +2115,33 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401924727", "2027-01-01T01:00:00Z", "Gonzaga Bulldogs", "Cornell Big Red"],
   // Confirmed December 11; see docs/catalogs/ncaam-maintenance-2026-12-11.md.
   ["401922527", "2027-01-01T22:00:00Z", "Belmont Bruins", "UIC Flames"],
+  // Confirmed December 12; see docs/catalogs/ncaam-maintenance-2026-12-12.md.
+  ["401911422", "2027-01-02T22:00:00Z", "San José State Spartans", "Hawai'i Rainbow Warriors"],
+  ["401927638", "2027-01-02T19:00:00Z", "Temple Owls", "UTSA Roadrunners"],
+  ["401922528", "2027-01-02T19:00:00Z", "Northern Iowa Panthers", "Evansville Purple Aces"],
+  ["401911072", "2027-01-02T19:00:00Z", "Akron Zips", "Western Michigan Broncos"],
+  ["401911071", "2027-01-02T19:00:00Z", "Miami (OH) RedHawks", "Eastern Michigan Eagles"],
+  ["401927216", "2027-01-02T19:30:00Z", "Davidson Wildcats", "Dayton Flyers"],
+  ["401922530", "2027-01-02T20:00:00Z", "Valparaiso Beacons", "Southern Illinois Salukis"],
+  ["401911074", "2027-01-02T20:00:00Z", "Central Michigan Chippewas", "Toledo Rockets"],
+  ["401927637", "2027-01-02T21:00:00Z", "UAB Blazers", "East Carolina Pirates"],
+  ["401927222", "2027-01-02T21:00:00Z", "Saint Louis Billikens", "St. Bonaventure Bonnies"],
+  ["401927221", "2027-01-02T21:00:00Z", "George Washington Revolutionaries", "Saint Joseph's Hawks"],
+  ["401927218", "2027-01-02T21:00:00Z", "La Salle Explorers", "Fordham Rams"],
+  ["401922775", "2027-01-02T21:00:00Z", "UCF Knights", "Utah Utes"],
+  ["401927219", "2027-01-02T21:30:00Z", "Rhode Island Rams", "George Mason Patriots"],
+  ["401922529", "2027-01-02T22:00:00Z", "Illinois State Redbirds", "Indiana State Sycamores"],
+  ["401927220", "2027-01-02T23:00:00Z", "Richmond Spiders", "Loyola Chicago Ramblers"],
+  ["401929178", "2027-01-02T23:30:00Z", "Colorado State Rams", "CSU Pueblo Thunderwolves"],
+  ["401927217", "2027-01-02T17:30:00Z", "VCU Rams", "Duquesne Dukes"],
+  ["401917599", "2027-01-03T00:00:00Z", "San Francisco Dons", "Denver Pioneers"],
+  ["401917597", "2027-01-03T00:00:00Z", "Pacific Tigers", "Santa Clara Broncos"],
+  ["401917598", "2027-01-03T01:00:00Z", "Portland Pilots", "Pepperdine Waves"],
+  ["401911537", "2027-01-03T01:00:00Z", "UTEP Miners", "New Mexico Lobos"],
+  ["401911403", "2027-01-03T01:00:00Z", "UC Davis Aggies", "Grand Canyon Lopes"],
+  ["401911438", "2027-01-03T01:15:00Z", "Wyoming Cowboys", "Nevada Wolf Pack"],
+  ["401917596", "2027-01-03T03:00:00Z", "Seattle U Redhawks", "Loyola Marymount Lions"],
+  ["401917595", "2027-01-03T03:00:00Z", "Saint Mary's Gaels", "San Diego Toreros"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
