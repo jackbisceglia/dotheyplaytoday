@@ -10,9 +10,10 @@ type NcaamScheduleEntry = readonly [
 
 ];
 
+
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-12.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-12.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-13.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-13.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -194,7 +195,7 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909710", "2026-12-02T00:00:00Z", "Missouri Tigers", "Pittsburgh Panthers"],
   ["401909791", "2026-12-06T22:00:00Z", "Missouri Tigers", "Kansas Jayhawks"],
   ["401921690", "2026-12-13T00:00:00Z", "Missouri Tigers", "Nebraska Cornhuskers"],
-  ["401916294", "2026-12-18T23:00:00Z", "Indiana Hoosiers", "Missouri Tigers"],
+  ["401916294", "2026-12-18T22:30:00Z", "Indiana Hoosiers", "Missouri Tigers"],
   ["401913533", "2026-12-21T00:30:00Z", "Missouri Tigers", "Illinois Fighting Illini"],
   ["401919742", "2026-12-23T01:00:00Z", "Missouri Tigers", "Chicago State Cougars"],
   ["401902303", "2027-01-02T21:00:00Z", "Arkansas Razorbacks", "Missouri Tigers"],
@@ -2142,6 +2143,12 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401911438", "2027-01-03T01:15:00Z", "Wyoming Cowboys", "Nevada Wolf Pack"],
   ["401917596", "2027-01-03T03:00:00Z", "Seattle U Redhawks", "Loyola Marymount Lions"],
   ["401917595", "2027-01-03T03:00:00Z", "Saint Mary's Gaels", "San Diego Toreros"],
+  // Confirmed December 13; see docs/catalogs/ncaam-maintenance-2026-12-13.md.
+  ["401927641", "2027-01-03T18:00:00Z", "South Florida Bulls", "Memphis Tigers"],
+  ["401927640", "2027-01-03T19:00:00Z", "Tulsa Golden Hurricane", "Florida Atlantic Owls"],
+  ["401927639", "2027-01-03T20:00:00Z", "Charlotte 49ers", "Wichita State Shockers"],
+  ["401927754", "2027-01-03T21:00:00Z", "Fresno State Bulldogs", "Washington State Cougars"],
+  ["401927642", "2027-01-03T22:00:00Z", "Tulane Green Wave", "Rice Owls"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
