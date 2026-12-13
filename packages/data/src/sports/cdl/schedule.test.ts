@@ -4,15 +4,15 @@ import { cdlCollection } from "./index.js";
 
 it("links each franchise to its confirmed CDL matches", () => {
   const { subjects, events } = cdlCollection;
-  expect(events).toHaveLength(142);
-  expect(new Set(events.map((event) => event.sourceId)).size).toBe(142);
+  expect(events).toHaveLength(146);
+  expect(new Set(events.map((event) => event.sourceId)).size).toBe(146);
   expect(subjects).toHaveLength(12);
   expect(new Set(subjects.map((subject) => subject.id)).size).toBe(12);
 
   const kickoffGames = events.filter(
     (event) => event.details.event === "CDL Kickoff Minor",
   );
-  expect(kickoffGames).toHaveLength(28);
+  expect(kickoffGames).toHaveLength(32);
 
   for (const subject of subjects) {
     const games = events.filter((event) =>
