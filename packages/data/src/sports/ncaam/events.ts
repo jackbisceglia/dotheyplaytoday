@@ -12,8 +12,8 @@ type NcaamScheduleEntry = readonly [
 
 
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-13.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-13.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-14.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-14.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -2149,6 +2149,8 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401927639", "2027-01-03T20:00:00Z", "Charlotte 49ers", "Wichita State Shockers"],
   ["401927754", "2027-01-03T21:00:00Z", "Fresno State Bulldogs", "Washington State Cougars"],
   ["401927642", "2027-01-03T22:00:00Z", "Tulane Green Wave", "Rice Owls"],
+  // Confirmed December 14; see docs/catalogs/ncaam-maintenance-2026-12-14.md.
+  ["401922531", "2027-01-05T00:30:00Z", "Bradley Braves", "Murray State Racers"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
