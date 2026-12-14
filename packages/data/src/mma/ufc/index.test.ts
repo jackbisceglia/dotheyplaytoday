@@ -220,11 +220,11 @@ describe("UFC catalog", () => {
   it("links the upcoming lineups to their fighter and coverage feeds", () => {
     expect(catalog.events).toHaveLength(17);
     expect(catalog.events.map((event) => event.participants.length)).toEqual([
-      24, 26, 28, 24, 27, 21, 22, 28, 26, 8, 10, 4, 4, 2, 0, 0, 0,
+      24, 26, 28, 24, 27, 21, 22, 28, 26, 12, 10, 4, 4, 2, 0, 0, 0,
     ]);
-    expect(catalog.subjects).toHaveLength(363);
+    expect(catalog.subjects).toHaveLength(367);
     expect(new Set(catalog.subjects.map((subject) => subject.id)).size).toBe(
-      363,
+      367,
     );
 
     for (const event of catalog.events) {
