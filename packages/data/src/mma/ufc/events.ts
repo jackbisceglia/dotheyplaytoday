@@ -2360,6 +2360,42 @@ export const events: readonly UfcEventSeed[] = [
           placement: "main",
         },
       },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Diego Ferreira",
+          fightId: "fight-5",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "MarQuel Mederos",
+          fightId: "fight-5",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Magomed Zaynukov",
+          fightId: "fight-6",
+          placement: "main",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Piero Guaylupo",
+          fightId: "fight-6",
+          placement: "main",
+        },
+      },
     ],
   },
   {

@@ -4154,6 +4154,50 @@ export const Fighters = {
     },
     feedIds: getFighterFeedIds("John Yannis"),
   },
+  DiegoFerreira: {
+    id: "6d16276a-d44e-43aa-90ce-b29c02521471",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Diego Ferreira",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Diego Ferreira"),
+  },
+  MarQuelMederos: {
+    id: "1ccc775a-a114-42b4-8dc3-91093635cd6e",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "MarQuel Mederos",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("MarQuel Mederos"),
+  },
+  MagomedZaynukov: {
+    id: "d77adbcb-5f04-432e-b105-fbfd123cccb8",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Magomed Zaynukov",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Magomed Zaynukov"),
+  },
+  PieroGuaylupo: {
+    id: "c6a56e84-b6ef-49d6-a0f5-4380fa84fcc8",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Piero Guaylupo",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Piero Guaylupo"),
+  },
 } as const satisfies Record<string, UfcSubjectSeed>;
 
 export const Tracking = {
