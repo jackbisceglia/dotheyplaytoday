@@ -4,7 +4,7 @@ import { subjects } from "./subjects.js";
 
 export const cdlCollection = SportsCatalogSeedEncoded.make({
   id: "sports.cdl",
-  revision: "2026-12-13.1",
+  revision: "2026-12-14.1",
   subjects,
   events,
 });

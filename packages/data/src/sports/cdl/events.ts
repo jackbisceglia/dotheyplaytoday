@@ -46,6 +46,8 @@ const Schedule: readonly CdlScheduleEntry[] = [
   [13497, "2026-12-13T01:00:00Z", "OpTic Texas", "Houston Empire", "CDL Kickoff Minor"],
   [13499, "2026-12-13T19:00:00Z", "OpTic Texas", "Paris Gentle Mates", "CDL Kickoff Minor"],
   [13492, "2026-12-13T20:30:00Z", "FaZe Vegas", "Toronto KOI", "CDL Kickoff Minor"],
+  [13500, "2026-12-13T22:00:00Z", "Toronto KOI", "Paris Gentle Mates", "CDL Kickoff Minor"],
+  [13493, "2026-12-13T23:30:00Z", "FaZe Vegas", "Paris Gentle Mates", "CDL Kickoff Minor"],
   [13893, "2027-01-15T19:00:00Z", "FaZe Vegas", "Paris Gentle Mates"],
   [13894, "2027-01-15T20:30:00Z", "Cloud9 New York", "Miami Heretics"],
   [13895, "2027-01-15T22:00:00Z", "M80 Boston", "Houston Empire"],
