@@ -12,8 +12,8 @@ type NcaamScheduleEntry = readonly [
 
 
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-14.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-14.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-15.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-15.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -2151,6 +2151,19 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401927642", "2027-01-03T22:00:00Z", "Tulane Green Wave", "Rice Owls"],
   // Confirmed December 14; see docs/catalogs/ncaam-maintenance-2026-12-14.md.
   ["401922531", "2027-01-05T00:30:00Z", "Bradley Braves", "Murray State Racers"],
+  // Confirmed December 15; see docs/catalogs/ncaam-maintenance-2026-12-15.md.
+  ["401927643", "2027-01-05T23:30:00Z", "Temple Owls", "UAB Blazers"],
+  ["401922534", "2027-01-06T00:00:00Z", "Northern Iowa Panthers", "Valparaiso Beacons"],
+  ["401922533", "2027-01-06T00:00:00Z", "UIC Flames", "Southern Illinois Salukis"],
+  ["401911079", "2027-01-06T00:00:00Z", "Western Michigan Broncos", "Eastern Michigan Eagles"],
+  ["401911078", "2027-01-06T00:00:00Z", "Toledo Rockets", "Miami (OH) RedHawks"],
+  ["401911075", "2027-01-06T00:00:00Z", "Ohio Bobcats", "Akron Zips"],
+  ["401922532", "2027-01-06T00:30:00Z", "Drake Bulldogs", "Belmont Bruins"],
+  ["401922535", "2027-01-06T01:00:00Z", "Evansville Purple Aces", "Indiana State Sycamores"],
+  ["401911480", "2027-01-06T01:30:00Z", "Air Force Falcons", "San José State Spartans"],
+  ["401911538", "2027-01-06T02:00:00Z", "UTEP Miners", "Wyoming Cowboys"],
+  ["401911423", "2027-01-06T02:00:00Z", "UC Davis Aggies", "Hawai'i Rainbow Warriors"],
+  ["401911439", "2027-01-06T03:00:00Z", "New Mexico Lobos", "Nevada Wolf Pack"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
