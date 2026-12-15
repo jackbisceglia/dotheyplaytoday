@@ -6650,7 +6650,7 @@ export const Games = {
       id: "00000000-0000-4000-8000-000401873144",
       _tag: "sports_game",
       sourceId: "sports_game:espn:00000000-0000-4000-8000-000401873144",
-      startsAt: "2026-12-27T05:00:00Z",
+      startsAt: "2026-12-27T18:00:00Z",
       availability: "active",
       details: {
         _tag: "sports_game",
@@ -6679,7 +6679,7 @@ export const Games = {
       id: "00000000-0000-4000-8000-000401873145",
       _tag: "sports_game",
       sourceId: "sports_game:espn:00000000-0000-4000-8000-000401873145",
-      startsAt: "2026-12-27T05:00:00Z",
+      startsAt: "2026-12-26T21:30:00Z",
       availability: "active",
       details: {
         _tag: "sports_game",
@@ -6708,7 +6708,7 @@ export const Games = {
       id: "00000000-0000-4000-8000-000401873146",
       _tag: "sports_game",
       sourceId: "sports_game:espn:00000000-0000-4000-8000-000401873146",
-      startsAt: "2026-12-27T05:00:00Z",
+      startsAt: "2026-12-27T18:00:00Z",
       availability: "active",
       details: {
         _tag: "sports_game",
@@ -6737,7 +6737,7 @@ export const Games = {
       id: "00000000-0000-4000-8000-000401873147",
       _tag: "sports_game",
       sourceId: "sports_game:espn:00000000-0000-4000-8000-000401873147",
-      startsAt: "2026-12-27T05:00:00Z",
+      startsAt: "2026-12-27T01:00:00Z",
       availability: "active",
       details: {
         _tag: "sports_game",
