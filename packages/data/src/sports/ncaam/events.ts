@@ -12,8 +12,8 @@ type NcaamScheduleEntry = readonly [
 
 
 // NCAA Division I men's basketball 2026-27 schedule snapshot from ESPN team feeds.
-// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-15.
-// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-15.md.
+// Initially fetched 2026-10-13; confirmed schedule maintenance applied 2026-12-16.
+// Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-16.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
@@ -1181,7 +1181,7 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401922758", "2027-03-03T04:00:00Z", "Utah Utes", "Texas Tech Red Raiders"],
   ["401917570", "2026-12-13T00:00:00Z", "Murray State Racers", "Santa Clara Broncos"],
   ["401917573", "2026-12-15T02:00:00Z", "McNeese Cowboys", "Santa Clara Broncos"],
-  ["401917583", "2026-12-21T22:00:00Z", "Boise State Broncos", "Santa Clara Broncos"],
+  ["401917583", "2026-12-21T22:30:00Z", "Boise State Broncos", "Santa Clara Broncos"],
   ["401917506", "2026-11-03T04:59:00Z", "Hawai'i Rainbow Warriors", "Seattle U Redhawks"],
   ["401917533", "2026-11-18T03:00:00Z", "California Baptist Lancers", "Seattle U Redhawks"],
   ["401917542", "2026-11-23T02:30:00Z", "UC San Diego Tritons", "Seattle U Redhawks"],
@@ -2164,6 +2164,24 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401911538", "2027-01-06T02:00:00Z", "UTEP Miners", "Wyoming Cowboys"],
   ["401911423", "2027-01-06T02:00:00Z", "UC Davis Aggies", "Hawai'i Rainbow Warriors"],
   ["401911439", "2027-01-06T03:00:00Z", "New Mexico Lobos", "Nevada Wolf Pack"],
+  // Confirmed December 16; see docs/catalogs/ncaam-maintenance-2026-12-16.md.
+  ["401944365", "2026-12-30T02:00:00Z", "New Mexico Lobos", "Northern New Mexico Eagles"],
+  ["401927756", "2027-01-07T01:00:00Z", "Colorado State Rams", "Texas State Bobcats"],
+  ["401927223", "2027-01-06T23:00:00Z", "VCU Rams", "Davidson Wildcats"],
+  ["401927228", "2027-01-07T00:00:00Z", "St. Bonaventure Bonnies", "Saint Joseph's Hawks"],
+  ["401927227", "2027-01-07T00:00:00Z", "Duquesne Dukes", "Rhode Island Rams"],
+  ["401927226", "2027-01-07T00:00:00Z", "Dayton Flyers", "Loyola Chicago Ramblers"],
+  ["401927225", "2027-01-07T00:00:00Z", "La Salle Explorers", "George Washington Revolutionaries"],
+  ["401927224", "2027-01-07T00:00:00Z", "George Mason Patriots", "Fordham Rams"],
+  ["401927645", "2027-01-07T01:00:00Z", "Memphis Tigers", "Rice Owls"],
+  ["401927644", "2027-01-07T01:00:00Z", "North Texas Mean Green", "Florida Atlantic Owls"],
+  ["401927229", "2027-01-07T01:00:00Z", "Richmond Spiders", "Saint Louis Billikens"],
+  ["401927758", "2027-01-07T02:00:00Z", "Washington State Cougars", "Gonzaga Bulldogs"],
+  ["401917601", "2027-01-07T02:00:00Z", "Denver Pioneers", "Saint Mary's Gaels"],
+  ["401927755", "2027-01-07T03:00:00Z", "Utah State Aggies", "Boise State Broncos"],
+  ["401927757", "2027-01-07T03:00:00Z", "Oregon State Beavers", "San Diego State Aztecs"],
+  ["401917603", "2027-01-07T03:00:00Z", "Portland Pilots", "Pacific Tigers"],
+  ["401917600", "2027-01-07T03:00:00Z", "Seattle U Redhawks", "Pepperdine Waves"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
