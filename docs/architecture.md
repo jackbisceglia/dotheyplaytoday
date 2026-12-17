@@ -330,17 +330,19 @@ participants, and sets `Cache-Control: no-store`. Core `Events.listForUser`
 accepts the session's user ID and composes `Users.get`,
 `Subscriptions.listForUser`, and concurrent `Events.listBySubject` calls,
 querying active events from today's local midnight through the exclusive
-midnight fourteen calendar days later. With `?week=N`, it instead reads
-the block of `EventsBlockWeeks` (four) local Monday-to-Sunday weeks starting
-`N` weeks after the current one, no earlier than today, via
-`SubscriptionTiming.localWeeksUtcRange`. `SubscriptionTiming.localUtcRange` accepts
+midnight fourteen calendar days later. The endpoint instead reads a block of
+`EventsBlockWeeks` (four) local weeks via `SubscriptionTiming.localWeeksUtcRange`:
+the current Monday-to-Sunday week onward, or with `?week=YYYY-MM-DD` the weeks
+starting on that local date, either way no earlier than today. Naming the date
+keeps a block where the client counted it after the user's week rolls over. `SubscriptionTiming.localUtcRange` accepts
 a day count and preserves local midnight boundaries across DST;
 `localDayUtcRange` is its one-day wrapper. The UI flattens subscription events
 into rows, deduplicates normalized participant sets within the same league and
 start time, and sorts by start time then event ID, using the timezone already
 loaded by `getPreferences` for dates and times. `scheduleWeeks` lists the twelve
-local weeks the dashboard pages through, and `getEvents(block)` reads them four
-at a time. The page holds for block 0 and `/home` preloads block 1; `Schedule`
+local weeks the dashboard pages through, and `getEvents(week)` reads them four
+at a time, by the first week's date or `undefined` for the current block. The
+page holds for the current block, which `/home` preloads; `Schedule`
 keeps reading every block paged into so far plus the one after, so the router
 keeps them cached and paging back never refetches. Each later block sits
 in its own `Loading` and `Errored` boundaries, so one still loading or failed

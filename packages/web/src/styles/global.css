@@ -2627,7 +2627,8 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   min-width: 100px;
 }
 
-.dashboard-actions .btn-secondary:disabled {
+.dashboard-actions .btn-secondary:disabled,
+.dashboard-schedule-error .btn-secondary:disabled {
   opacity: 0.6;
   cursor: wait;
 }

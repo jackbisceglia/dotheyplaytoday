@@ -16,8 +16,7 @@ export function preload() {
   // them; they load alongside the session check instead of after it.
   if (!import.meta.env.SSR) {
     void getPreferences();
-    void getEvents(0);
-    void getEvents(1);
+    void getEvents(undefined);
   }
   return getSubjects();
 }

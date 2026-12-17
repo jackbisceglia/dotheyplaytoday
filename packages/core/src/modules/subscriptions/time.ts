@@ -1,4 +1,4 @@
-import { DateTime, Duration } from "effect";
+import { DateTime, Duration, Match } from "effect";
 
 import type { User } from "../users/schema.js";
 import type { Schedule, Subscription } from "./schema.js";
@@ -48,27 +48,35 @@ const localUtcRange = (input: {
 };
 
 /**
- * Covers `weeks` local Monday-to-Sunday weeks, starting `week` weeks after the
- * one containing `nowUtc`, but no earlier than today's local midnight.
+ * Covers `weeks` local weeks, starting on the local date `week` or else the
+ * Monday of the one containing `nowUtc`, but no earlier than today's local
+ * midnight.
  */
 const localWeeksUtcRange = (input: {
   readonly nowUtc: DateTime.Utc;
   readonly timezone: User["timezone"];
-  readonly week: number;
+  readonly week: string | undefined;
   readonly weeks: number;
 }): Range<DateTime.Utc> => {
   const today = DateTime.startOf(
     DateTime.setZone(input.nowUtc, input.timezone),
     "day",
   );
-  const monday = DateTime.add(
-    DateTime.startOf(today, "week", { weekStartsOn: 1 }),
-    { weeks: input.week },
+  const start = Match.value(input.week).pipe(
+    Match.when(Match.undefined, () =>
+      DateTime.startOf(today, "week", { weekStartsOn: 1 }),
+    ),
+    Match.orElse((week) =>
+      DateTime.makeZonedUnsafe(DateTime.toParts(DateTime.makeUnsafe(week)), {
+        timeZone: input.timezone,
+        adjustForTimeZone: true,
+      }),
+    ),
   );
 
   return {
-    from: DateTime.toUtc(DateTime.max(monday, today)),
-    to: DateTime.toUtc(DateTime.add(monday, { weeks: input.weeks })),
+    from: DateTime.toUtc(DateTime.max(start, today)),
+    to: DateTime.toUtc(DateTime.add(start, { weeks: input.weeks })),
   };
 };
 

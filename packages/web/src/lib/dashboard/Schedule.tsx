@@ -8,6 +8,7 @@ import { Array, Match } from "effect";
 import {
   createEffect,
   createMemo,
+  createOptimistic,
   createSignal,
   Errored,
   For,
@@ -48,6 +49,13 @@ export function Schedule(props: {
   const [weekIndex, setWeekIndex] = createSignal(0);
   const week = () => props.weeks[weekIndex()] ?? props.weeks[0];
   const block = () => Math.floor(weekIndex() / EventsBlockWeeks);
+  // This week's block is the API's default, so it can load before the
+  // timezone does; later ones are named by their first week.
+  const blockWeek = (index: number) =>
+    Match.value(index).pipe(
+      Match.when(0, () => undefined),
+      Match.orElse(() => props.weeks[index * EventsBlockWeeks]?.start),
+    );
   // Every block paged into so far, and the one after the furthest, stay read
   // so the router keeps them cached; paging back never waits on a refetch.
   const reached = createMemo((furthest: number | undefined) =>
@@ -127,7 +135,7 @@ export function Schedule(props: {
   };
   const weekRows = (index: number) => (
     <WeekRows
-      block={index}
+      block={blockWeek(index)}
       week={week()}
       toRows={props.toRows}
       isFocused={isFocused}
@@ -176,24 +184,31 @@ export function Schedule(props: {
       <For each={[block()]}>
         {(index) => (
           <Errored
-            fallback={(_error, reset) => (
-              <div
-                class="dashboard-load-error dashboard-schedule-error"
-                role="alert"
-              >
-                <p class="form-error">We couldn't load this week.</p>
-                <button
-                  class="btn btn-secondary"
-                  type="button"
-                  onClick={() => {
-                    revalidate(getEvents.keyFor(index));
-                    reset();
-                  }}
+            fallback={(_error, reset) => {
+              // The error stays up until the retry settles, so the button
+              // shows it's busy until then.
+              const [retrying, setRetrying] = createOptimistic(false);
+              return (
+                <div
+                  class="dashboard-load-error dashboard-schedule-error"
+                  role="alert"
                 >
-                  Try again
-                </button>
-              </div>
-            )}
+                  <p class="form-error">We couldn't load this week.</p>
+                  <button
+                    class="btn btn-secondary"
+                    type="button"
+                    disabled={retrying()}
+                    onClick={() => {
+                      setRetrying(true);
+                      revalidate(getEvents.keyFor(blockWeek(index)));
+                      reset();
+                    }}
+                  >
+                    Try again
+                  </button>
+                </div>
+              );
+            }}
           >
             <Show when={index > 0} fallback={weekRows(index)}>
               <Loading fallback={<SkeletonDay />}>{weekRows(index)}</Loading>
@@ -205,7 +220,7 @@ export function Schedule(props: {
         {(index) => (
           <Errored fallback={null}>
             <Loading>
-              <Preload block={index} />
+              <Preload block={blockWeek(index)} />
             </Loading>
           </Errored>
         )}
@@ -216,7 +231,7 @@ export function Schedule(props: {
 
 // The week's games from its block of events, grouped by day.
 function WeekRows(props: {
-  readonly block: number;
+  readonly block: string | undefined;
   readonly week: ScheduleWeek;
   readonly toRows: (events: EventsResponse) => readonly ScheduleRow[];
   readonly isFocused: (row: ScheduleRow) => boolean;
@@ -286,7 +301,7 @@ function WeekRows(props: {
 
 // Reads a block so the router keeps it cached. It renders nothing, and a
 // failure stays silent until the block is shown.
-function Preload(props: { readonly block: number }) {
+function Preload(props: { readonly block: string | undefined }) {
   const events = createMemo(() => getEvents(props.block));
   return <>{void events()}</>;
 }

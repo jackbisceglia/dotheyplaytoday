@@ -116,19 +116,26 @@ describe("subscription time utilities", () => {
   it.each([
     // Wednesday: this week starts today, and four weeks cross spring forward.
     [
-      0,
+      undefined,
       "2026-03-04T12:00:00.000Z",
       "2026-03-04T05:00:00.000Z",
       "2026-03-30T04:00:00.000Z",
     ],
-    // A later block starts on its Monday.
+    // A later block starts on the week it names.
     [
-      4,
+      "2026-03-30",
       "2026-03-04T12:00:00.000Z",
       "2026-03-30T04:00:00.000Z",
       "2026-04-27T04:00:00.000Z",
     ],
-  ])("builds four local weeks from week %i at %s", (week, now, from, to) => {
+    // A named week already under way starts today.
+    [
+      "2026-03-02",
+      "2026-03-04T12:00:00.000Z",
+      "2026-03-04T05:00:00.000Z",
+      "2026-03-30T04:00:00.000Z",
+    ],
+  ])("builds four local weeks from %s at %s", (week, now, from, to) => {
     const range = SubscriptionTiming.localWeeksUtcRange({
       nowUtc: utc(now),
       timezone: makeUser("America/New_York").timezone,

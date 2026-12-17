@@ -44,10 +44,10 @@ export type ListBySubjectOptions = {
   readonly availability?: EventAvailability | "all";
 };
 
-// Local weeks to read instead of the next fourteen days, counted from the
-// current one.
+// Local weeks to read instead of the next fourteen days, from the local date
+// `week` or else the current week.
 export type ListForUserOptions = {
-  readonly week: number;
+  readonly week: string | undefined;
   readonly weeks: number;
 };
 
