@@ -33,7 +33,7 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/** Holiday artwork for the same copy: lights, snow, and a snowcap. */
+/** Holiday artwork for the same copy: lights and snow. */
 export const HeadlineSeasons = ["winter"] as const;
 export type HeadlineSeason = (typeof HeadlineSeasons)[number];
 

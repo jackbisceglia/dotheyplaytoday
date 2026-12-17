@@ -4,8 +4,6 @@
 export type Decor = {
   /** Behind the mascot and copy. */
   readonly under: string;
-  /** Over everything, for what sits on the mascot. */
-  readonly over: string;
   /** Extra top padding so the copy clears the light strand. */
   readonly padTop: number;
 };
@@ -20,12 +18,6 @@ type Frame = {
     readonly size: number;
   };
 };
-
-/** SVG markup with numeric coordinates interpolated as written. */
-const svg = (
-  strings: TemplateStringsArray,
-  ...values: readonly (number | string)[]
-) => String.raw({ raw: strings }, ...values.map(String));
 
 /** A fixed scatter, so every banner and every run draws the same snow. */
 const random = (seed: number) => {
@@ -115,11 +107,7 @@ const lights = ({ width, mascot }: Frame) => {
   return `<defs>${glows}</defs><path d="${wire}" fill="none" stroke="#123b22" stroke-width="1.4"/>${bulbs}`;
 };
 
-const snowcap = ({ mascot: { x, y } }: Frame) =>
-  svg`<path d="M${x - 1.5} ${y + 5} C${x - 2} ${y - 1} ${x + 4} ${y - 3} ${x + 9} ${y - 2} C${x + 14} ${y - 4} ${x + 22} ${y - 3} ${x + 26} ${y - 2} C${x + 31} ${y - 2} ${x + 34} ${y + 1} ${x + 33.5} ${y + 5} C${x + 31} ${y + 3} ${x + 30} ${y + 7} ${x + 27} ${y + 5} C${x + 24} ${y + 3} ${x + 22} ${y + 6} ${x + 18} ${y + 4.5} C${x + 14} ${y + 3} ${x + 11} ${y + 8} ${x + 7} ${y + 5} C${x + 4} ${y + 3} ${x + 1} ${y + 7} ${x - 1.5} ${y + 5} Z" fill="#fff"/>`;
-
 export const holidayDecor = (frame: Frame): Decor => ({
   under: snowflakes(frame, 23, 44) + drift(frame, 139, 5) + lights(frame),
-  over: snowcap(frame),
   padTop: 4,
 });

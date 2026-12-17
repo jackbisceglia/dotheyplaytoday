@@ -214,7 +214,6 @@ const tile = (
           raisedMascot(MASCOT * SCALE),
         ),
         ...lines.map((text) => line(text, size)),
-        ...(decor === undefined ? [] : [overlay(decor.over)]),
       ],
     ),
   );
