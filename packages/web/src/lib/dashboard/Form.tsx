@@ -1,4 +1,5 @@
 import { toggleSubscriptionSelection } from "@dtpt/core/modules/subscriptions/selection";
+import type { EventsResponse } from "@dtpt/core/contracts/events";
 import type { Subject } from "@dtpt/core/modules/subjects/schema";
 import { SubscriptionPolicy } from "@dtpt/core/modules/subscriptions/policy";
 import { type Array, Match } from "effect";
@@ -39,8 +40,8 @@ type FormState = {
 export function Form(props: {
   readonly preferences: Preferences;
   readonly subjects: SubjectsResult;
-  readonly scheduleRows: readonly ScheduleRow[];
   readonly scheduleWeeks: Array.NonEmptyReadonlyArray<ScheduleWeek>;
+  readonly toScheduleRows: (events: EventsResponse) => readonly ScheduleRow[];
   readonly onSaved: () => void;
 }) {
   const savedSubjects = () =>
@@ -206,8 +207,8 @@ export function Form(props: {
 
       <Show when={!isEditing()}>
         <Schedule
-          rows={props.scheduleRows}
           weeks={props.scheduleWeeks}
+          toRows={props.toScheduleRows}
           previewId={hoveredId()}
           pinnedSubject={pinnedSubject()}
         />

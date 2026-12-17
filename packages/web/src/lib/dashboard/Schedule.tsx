@@ -1,15 +1,24 @@
+import {
+  EventsBlockWeeks,
+  type EventsResponse,
+} from "@dtpt/core/contracts/events";
 import type { Subject } from "@dtpt/core/modules/subjects/schema";
+import { revalidate } from "@solidjs/router";
 import { Array, Match } from "effect";
 import {
   createEffect,
   createMemo,
+  createOptimistic,
   createSignal,
+  Errored,
   For,
+  Loading,
   Show,
   untrack,
 } from "solid-js";
 
 import { getSubjectLogo } from "../catalog/index.js";
+import { getEvents } from "./events.js";
 import type { ScheduleDay, ScheduleRow, ScheduleWeek } from "./schedule.js";
 
 // A previewed team fades everyone else's games; a pinned team collapses them,
@@ -32,26 +41,34 @@ const spot = (el: Element, rect = el.getBoundingClientRect()): Spot => ({
 });
 
 export function Schedule(props: {
-  readonly rows: readonly ScheduleRow[];
   readonly weeks: Array.NonEmptyReadonlyArray<ScheduleWeek>;
+  readonly toRows: (events: EventsResponse) => readonly ScheduleRow[];
   readonly previewId: string | undefined;
   readonly pinnedSubject: Subject | undefined;
 }) {
   const [weekIndex, setWeekIndex] = createSignal(0);
   const week = () => props.weeks[weekIndex()] ?? props.weeks[0];
-  const rows = createMemo(() =>
-    props.rows.filter(
-      (row) => row.day.date >= week().start && row.day.date <= week().end,
-    ),
+  const block = () => Math.floor(weekIndex() / EventsBlockWeeks);
+  // This week's block is the API's default, so it can load before the
+  // timezone does; later ones are named by their first week.
+  const blockWeek = (index: number) =>
+    Match.value(index).pipe(
+      Match.when(0, () => undefined),
+      Match.orElse(() => props.weeks[index * EventsBlockWeeks]?.start),
+    );
+  // Every block paged into so far, and the one after the furthest, stay read
+  // so the router keeps them cached; paging back never waits on a refetch.
+  const reached = createMemo((furthest: number | undefined) =>
+    Math.max(furthest ?? 0, block()),
   );
-  const days = createMemo(() =>
-    Object.entries(
-      Array.groupBy(
-        rows().map((row, index) => ({ row, index })),
-        ({ row }) => row.day.date,
+  const kept = () =>
+    Array.range(
+      0,
+      Math.min(
+        reached() + 1,
+        Math.ceil(props.weeks.length / EventsBlockWeeks) - 1,
       ),
-    ),
-  );
+    );
   // The pin on screen trails the prop just long enough to measure the old
   // layout, and slides run once the new one renders.
   const [pinnedSubject, setPinnedSubject] = createSignal(
@@ -116,6 +133,16 @@ export function Schedule(props: {
     const subject = pinnedSubject()?.details.display;
     return subject ? `No ${subject} events listed.` : "No events listed.";
   };
+  const weekRows = (index: number) => (
+    <WeekRows
+      block={blockWeek(index)}
+      week={week()}
+      toRows={props.toRows}
+      isFocused={isFocused}
+      pinned={pinnedSubject() !== undefined}
+      emptyMessage={emptyMessage()}
+    />
+  );
 
   return (
     <section
@@ -150,46 +177,150 @@ export function Schedule(props: {
           />
         </div>
       </div>
-      <Show
-        when={rows().length > 0}
-        fallback={<p class="dashboard-schedule-empty">{emptyMessage()}</p>}
-      >
-        <For each={days()}>
-          {([, rows]) => (
-            <div
-              class="dashboard-schedule-group"
-              data-focused={
-                rows.some(({ row }) => isFocused(row)) ? "true" : undefined
-              }
-            >
-              <DayHeading day={rows[0].row.day} />
-              <ol class="dashboard-schedule-list">
-                <For each={rows}>
-                  {({ row, index }) => (
-                    <li
-                      class="dashboard-schedule-row"
-                      style={{ "--row-index": index }}
-                      data-focused={isFocused(row) ? "true" : undefined}
-                    >
-                      {row._tag === "mma_card" ? (
-                        <UfcCard card={row} />
-                      ) : (
-                        <div class="dashboard-schedule-line">
-                          <RowLine row={row} />
-                        </div>
-                      )}
-                    </li>
-                  )}
-                </For>
-              </ol>
-            </div>
+      {/* Each block gets its own boundaries, so paging into one that hasn't
+          loaded shows placeholders while the heading moves on. The first
+          has no Loading: the page holds for it, as it does for the rest of
+          its data. */}
+      <For each={[block()]}>
+        {(index) => (
+          <Errored
+            fallback={(_error, reset) => {
+              // The error stays up until the retry settles, so the button
+              // shows it's busy until then.
+              const [retrying, setRetrying] = createOptimistic(false);
+              return (
+                <div
+                  class="dashboard-load-error dashboard-schedule-error"
+                  role="alert"
+                >
+                  <p class="form-error">We couldn't load this week.</p>
+                  <button
+                    class="btn btn-secondary"
+                    type="button"
+                    disabled={retrying()}
+                    onClick={() => {
+                      setRetrying(true);
+                      revalidate(getEvents.keyFor(blockWeek(index)));
+                      reset();
+                    }}
+                  >
+                    Try again
+                  </button>
+                </div>
+              );
+            }}
+          >
+            <Show when={index > 0} fallback={weekRows(index)}>
+              <Loading fallback={<SkeletonDay />}>{weekRows(index)}</Loading>
+            </Show>
+          </Errored>
+        )}
+      </For>
+      <For each={kept()}>
+        {(index) => (
+          <Errored fallback={null}>
+            <Loading>
+              <Preload block={blockWeek(index)} />
+            </Loading>
+          </Errored>
+        )}
+      </For>
+    </section>
+  );
+}
+
+// The week's games from its block of events, grouped by day.
+function WeekRows(props: {
+  readonly block: string | undefined;
+  readonly week: ScheduleWeek;
+  readonly toRows: (events: EventsResponse) => readonly ScheduleRow[];
+  readonly isFocused: (row: ScheduleRow) => boolean;
+  readonly pinned: boolean;
+  readonly emptyMessage: string;
+}) {
+  const events = createMemo(() => getEvents(props.block));
+  const rows = createMemo(() =>
+    props
+      .toRows(events())
+      .filter(
+        (row) =>
+          row.day.date >= props.week.start && row.day.date <= props.week.end,
+      ),
+  );
+  const days = createMemo(() =>
+    Object.entries(
+      Array.groupBy(
+        rows().map((row, index) => ({ row, index })),
+        ({ row }) => row.day.date,
+      ),
+    ),
+  );
+
+  return (
+    <Show
+      when={rows().length > 0}
+      fallback={<p class="dashboard-schedule-empty">{props.emptyMessage}</p>}
+    >
+      <For each={days()}>
+        {([, rows]) => (
+          <div
+            class="dashboard-schedule-group"
+            data-focused={
+              rows.some(({ row }) => props.isFocused(row)) ? "true" : undefined
+            }
+          >
+            <DayHeading day={rows[0].row.day} />
+            <ol class="dashboard-schedule-list">
+              <For each={rows}>
+                {({ row, index }) => (
+                  <li
+                    class="dashboard-schedule-row"
+                    style={{ "--row-index": index }}
+                    data-focused={props.isFocused(row) ? "true" : undefined}
+                  >
+                    {row._tag === "mma_card" ? (
+                      <UfcCard card={row} />
+                    ) : (
+                      <div class="dashboard-schedule-line">
+                        <RowLine row={row} />
+                      </div>
+                    )}
+                  </li>
+                )}
+              </For>
+            </ol>
+          </div>
+        )}
+      </For>
+      <Show when={props.pinned && !rows().some(props.isFocused)}>
+        <p class="dashboard-schedule-empty">{props.emptyMessage}</p>
+      </Show>
+    </Show>
+  );
+}
+
+// Reads a block so the router keeps it cached. It renders nothing, and a
+// failure stays silent until the block is shown.
+function Preload(props: { readonly block: string | undefined }) {
+  const events = createMemo(() => getEvents(props.block));
+  return <>{void events()}</>;
+}
+
+// Holds a day's place while its block loads.
+function SkeletonDay() {
+  return (
+    <div class="dashboard-schedule-group" aria-busy="true">
+      <span class="dashboard-schedule-placeholder" />
+      <ol class="dashboard-schedule-list">
+        <For each={[0, 1, 2]}>
+          {() => (
+            <li class="dashboard-schedule-row">
+              <span class="dashboard-schedule-placeholder" />
+            </li>
           )}
         </For>
-        <Show when={pinnedSubject() && !rows().some(isFocused)}>
-          <p class="dashboard-schedule-empty">{emptyMessage()}</p>
-        </Show>
-      </Show>
-    </section>
+      </ol>
+    </div>
   );
 }
 

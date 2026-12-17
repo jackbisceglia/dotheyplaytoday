@@ -23,12 +23,14 @@ remaining teams. The send time applies to all selected teams. Cancel discards
 the draft; Save persists the picks and time together. Retained teams keep their
 delivery history. Email and timezone are not shown.
 
-In view mode, the schedule below the roster covers today plus the next thirteen
-local calendar days, one Monday-to-Sunday week at a time, grouped by day and
+In view mode, the schedule below the roster pages through twelve local
+Monday-to-Sunday weeks one at a time, grouped by day and
 ordered by game start, with quiet group headings and light row separators. It
 opens on this week, showing today onward. A bold heading names the week, “This
 week”, “Next week”, or a later week's dates as in “Dec 28 – Jan 3”, beside
-previous and next keys that stop at the window's first and last weeks. Every day heading pairs a bold day name,
+previous and next keys that stop at the first and twelfth weeks. Later weeks
+load in the background; one still loading shows placeholder rows, and one that
+fails reads “We couldn't load this week.” with Try again. Every day heading pairs a bold day name,
 “Today”, “Tomorrow”, or the weekday, with its lighter date, as in
 “Tomorrow Oct 5”. Each row
 puts a neutral, medium-weight local start time beside the teams and home/away
