@@ -1,7 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { Predicate } from "effect";
-import { buildHeadlineImagePath } from "@dtpt/core/modules/email/headline";
+import {
+  buildHeadlineImagePath,
+  HeadlineSeasons,
+} from "@dtpt/core/modules/email/headline";
 import {
   gameDayLines,
   gameDayVariant,
@@ -10,18 +13,19 @@ import { weeklyDigestLines } from "@dtpt/core/modules/weekly-digest/email";
 
 import { SeedCollections } from "./index.js";
 
-it("ships a valid headline PNG for every catalog team and the weekly digest", () => {
+it("ships a valid headline PNG for every catalog team, in every season, and the weekly digest", () => {
   const headlines = [
     buildHeadlineImagePath(weeklyDigestLines),
     ...SeedCollections.flatMap((collection) =>
-      collection.subjects.flatMap((subject) =>
-        Predicate.isTagged(subject.details, "sports_team")
-          ? [
+      collection.subjects.flatMap(({ details }) =>
+        Predicate.isTagged(details, "sports_team")
+          ? [undefined, ...HeadlineSeasons].map((season) =>
               buildHeadlineImagePath(
-                gameDayLines(subject.details),
-                gameDayVariant(subject.details),
+                gameDayLines(details),
+                gameDayVariant(details),
+                season,
               ),
-            ]
+            )
           : [],
       ),
     ),

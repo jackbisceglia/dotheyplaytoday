@@ -36,6 +36,11 @@ export function HeroMascot() {
         <clipPath id={`${id}-head`}>
           <circle cx="340" cy="539" r="320" />
         </clipPath>
+        <radialGradient id={`${id}-ornament`} cx=".35" cy=".3" r=".8">
+          <stop stop-color="#ff6b5f" />
+          <stop offset=".6" stop-color="#d7302a" />
+          <stop offset="1" stop-color="#9c1d18" />
+        </radialGradient>
         <clipPath id={`${id}-ball`}>
           <circle r="64" />
         </clipPath>
@@ -108,14 +113,64 @@ export function HeroMascot() {
             stroke-width="1.7"
           />
           <g clip-path={`url(#${id}-ball)`}>
-            <path
-              class="hero-seams"
-              d="M-65 0H65M0 -65V65M-45 -49Q8 0 -45 49M45 -49Q-8 0 45 49"
-              stroke="#683518"
-              stroke-width="3.6"
-            />
+            <g class="hero-spin">
+              <path
+                class="hero-seams"
+                d="M-65 0H65M0 -65V65M-45 -49Q8 0 -45 49M45 -49Q-8 0 45 49"
+                stroke="#683518"
+                stroke-width="3.6"
+              />
+            </g>
           </g>
           <circle r="62.4" stroke={`url(#${id}-rim)`} stroke-width="3" />
+        </g>
+        {/* On Christmas the ball is swapped for an ornament. */}
+        <g class="holiday-ornament" transform="translate(340 154)">
+          <circle
+            r="64"
+            fill={`url(#${id}-ornament)`}
+            stroke="#8e1a15"
+            stroke-width="1.7"
+          />
+          <g class="hero-spin">
+            <path
+              d="M-6 -78C-6 -92 6 -92 6 -78"
+              stroke="#b8913a"
+              stroke-width="4"
+            />
+            <rect
+              x="-15"
+              y="-76"
+              width="30"
+              height="14"
+              rx="3"
+              fill="#e9c46a"
+              stroke="#a7822d"
+              stroke-width="1.6"
+            />
+            <path
+              d="M-63 -8Q0 8 63 -8V10Q0 26 -63 10Z"
+              fill="#f2d47e"
+              stroke="#b8913a"
+              stroke-width="1.4"
+            />
+            <g fill="#fff" fill-opacity=".9">
+              <circle cx="-34" cy="-30" r="3" />
+              <circle cy="-40" r="3" />
+              <circle cx="34" cy="-30" r="3" />
+              <circle cx="-28" cy="38" r="3" />
+              <circle cx="28" cy="38" r="3" />
+            </g>
+          </g>
+          <ellipse
+            cx="-24"
+            cy="-32"
+            rx="14"
+            ry="8"
+            fill="#fff"
+            fill-opacity=".28"
+            transform="rotate(-30 -24 -32)"
+          />
         </g>
       </g>
     </svg>

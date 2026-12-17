@@ -14,7 +14,11 @@ import { exactOptional } from "../../lib/utils.js";
 import { buildUnsubscribeUrl } from "../../lib/unsubscribe.js";
 import { EmailLayerResend } from "../email/resend.js";
 import { Email, type EmailDelivery } from "../email/service.js";
-import { type Lines, makeTiledHeadline } from "../email/headline.js";
+import {
+  headlineSeasonOn,
+  type Lines,
+  makeTiledHeadline,
+} from "../email/headline.js";
 import {
   EmailView,
   EventSummary,
@@ -271,6 +275,9 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
       notification.user.unsubscribeToken,
     );
     const cases = createFeedCases();
+    const season = headlineSeasonOn(
+      DateTime.setZone(notification.sendAt, timezone),
+    );
 
     return yield* Match.value(notification).pipe(
       Match.when(cases.sportsTeamFeed, (notification) =>
@@ -323,6 +330,7 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
               kickoff
                 ? undefined
                 : gameDayVariant(notification.subject.details),
+              kickoff ? undefined : season,
             ),
             blocks: [
               Matchups.make({ items: matchups }),
@@ -345,7 +353,7 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
             followed === undefined
               ? "UFC is on today"
               : `${followed} fights today`,
-          headline: makeTiledHeadline(home, ufcLines),
+          headline: makeTiledHeadline(home, ufcLines, undefined, season),
           blocks: [
             ...notification.events.map((event) =>
               mmaCardSummary(event, followed, timezone),

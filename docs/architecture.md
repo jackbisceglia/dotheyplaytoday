@@ -245,6 +245,21 @@ Rerun it after building core and data whenever headline copy, the catalog,
 team emoji, or the artwork changes. Body copy uses each platform's system UI
 font on the client's own background.
 
+Daily team and UFC reminders also ship holiday artwork. `headlineSeasonOn`
+reads the recipient's local send date: December 1 through January 1 is
+`winter` (lights, snow, a snowcap on the mascot) and December 25 is
+`christmas` (a Santa hat instead). Seasonal banners keep their copy and live in
+`email/headlines/<season>/`, so the season ends without a deploy; the
+renderer's overlays are in `web/scripts/holiday.ts`. The web app keys the same
+dates off the visitor's clock: `Document` sets `data-season` on `<html>`
+before first paint, and `global.css` hangs a light strand along the top of every
+page, snows on the landing hero, and on Christmas swaps the hero ball for an
+ornament. Dev builds accept `?season=winter|christmas` to preview either.
+
+Mail clients cannot load a dev stage's `localhost` images, so the Resend layer
+fetches any loopback `<img>` source and sends it as an inline `cid:`
+attachment. Public production URLs pass through untouched.
+
 The operations Worker owns feedback's administrator config, digest rendering,
 and a static Resend email layer with its operations-specific sender; `core`
 retains the generic email rendering and provider boundaries used by that
