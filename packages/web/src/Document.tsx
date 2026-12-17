@@ -3,12 +3,14 @@ import type { ParentProps } from "solid-js";
 
 import { hint } from "./lib/auth/hint.js";
 import { paths } from "./lib/paths.js";
+import { activeThemes } from "./lib/themes.js";
 
 const authHintScript = `try{if(location.pathname==="${paths.landing}"&&localStorage.getItem("${hint.key}")==="1")location.replace("${paths.home}")}catch{}`;
 
 export default function Document(props: ParentProps) {
+  const themes = activeThemes().join(" ");
   return (
-    <html lang="en">
+    <html lang="en" data-themes={themes || undefined}>
       <head>
         <meta charset="utf-8" />
         <meta

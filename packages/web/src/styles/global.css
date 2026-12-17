@@ -682,8 +682,8 @@ body::before {
     animation: hero-tilt 1.85s ease-in-out 0.1s backwards;
   }
 
-  .hero-seams {
-    animation: hero-spin 1.95s ease-in-out;
+  .hero-spin {
+    animation: hero-spin 1.85s ease-in-out;
   }
 
   .hero-gaze {
@@ -712,12 +712,17 @@ body::before {
   }
 }
 
+/* Rolling without slipping on the head turns the ball 320 / 64 = 5 times the
+   orbit angle, on the orbit's own timeline, so its contact point travels. */
 @keyframes hero-spin {
   from {
-    transform: rotate(-155deg);
+    transform: rotate(-89deg);
   }
-  47% {
-    transform: rotate(8deg);
+  49% {
+    transform: rotate(45.5deg);
+  }
+  to {
+    transform: rotate(0deg);
   }
 }
 
@@ -3096,4 +3101,107 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
 .hero-headline {
   font-stretch: 108%;
   letter-spacing: -0.022em;
+}
+
+/* Holidays. Document lists the active themes from lib/themes.ts in
+   data-themes on <html> when it renders, so nothing shifts once it shows. */
+.holiday-lights,
+.holiday-ornament {
+  display: none;
+}
+
+/* A light strand along the top of every page; the header drops below it. */
+[data-themes~="winter"] .holiday-lights {
+  display: block;
+  position: absolute;
+  z-index: 41;
+  top: env(safe-area-inset-top);
+  right: 0;
+  left: 0;
+  height: 30px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22384%22%20height%3D%2230%22%3E%3CradialGradient%20id%3D%22g0%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff4b3e%22%20stop-opacity%3D%22.5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff4b3e%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2220%22%20r%3D%2211%22%20fill%3D%22url(%23g0)%22%2F%3E%3Cg%20transform%3D%22rotate(-14%2048%2014)%22%3E%3Crect%20x%3D%2246%22%20y%3D%2212.5%22%20width%3D%224%22%20height%3D%223.5%22%20rx%3D%22.8%22%20fill%3D%22%2326302a%22%2F%3E%3Cellipse%20cx%3D%2248%22%20cy%3D%2220%22%20rx%3D%223.4%22%20ry%3D%224.8%22%20fill%3D%22%23ff4b3e%22%2F%3E%3Cellipse%20cx%3D%2246.9%22%20cy%3D%2218.4%22%20rx%3D%221%22%20ry%3D%221.8%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.55%22%2F%3E%3C%2Fg%3E%3CradialGradient%20id%3D%22g1%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffc93c%22%20stop-opacity%3D%22.5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffc93c%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3Ccircle%20cx%3D%22144%22%20cy%3D%2220%22%20r%3D%2211%22%20fill%3D%22url(%23g1)%22%2F%3E%3Cg%20transform%3D%22rotate(14%20144%2014)%22%3E%3Crect%20x%3D%22142%22%20y%3D%2212.5%22%20width%3D%224%22%20height%3D%223.5%22%20rx%3D%22.8%22%20fill%3D%22%2326302a%22%2F%3E%3Cellipse%20cx%3D%22144%22%20cy%3D%2220%22%20rx%3D%223.4%22%20ry%3D%224.8%22%20fill%3D%22%23ffc93c%22%2F%3E%3Cellipse%20cx%3D%22142.9%22%20cy%3D%2218.4%22%20rx%3D%221%22%20ry%3D%221.8%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.55%22%2F%3E%3C%2Fg%3E%3CradialGradient%20id%3D%22g2%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235ab0ff%22%20stop-opacity%3D%22.5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235ab0ff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3Ccircle%20cx%3D%22240%22%20cy%3D%2220%22%20r%3D%2211%22%20fill%3D%22url(%23g2)%22%2F%3E%3Cg%20transform%3D%22rotate(-14%20240%2014)%22%3E%3Crect%20x%3D%22238%22%20y%3D%2212.5%22%20width%3D%224%22%20height%3D%223.5%22%20rx%3D%22.8%22%20fill%3D%22%2326302a%22%2F%3E%3Cellipse%20cx%3D%22240%22%20cy%3D%2220%22%20rx%3D%223.4%22%20ry%3D%224.8%22%20fill%3D%22%235ab0ff%22%2F%3E%3Cellipse%20cx%3D%22238.9%22%20cy%3D%2218.4%22%20rx%3D%221%22%20ry%3D%221.8%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.55%22%2F%3E%3C%2Fg%3E%3CradialGradient%20id%3D%22g3%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff7fc8%22%20stop-opacity%3D%22.5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff7fc8%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3Ccircle%20cx%3D%22336%22%20cy%3D%2220%22%20r%3D%2211%22%20fill%3D%22url(%23g3)%22%2F%3E%3Cg%20transform%3D%22rotate(14%20336%2014)%22%3E%3Crect%20x%3D%22334%22%20y%3D%2212.5%22%20width%3D%224%22%20height%3D%223.5%22%20rx%3D%22.8%22%20fill%3D%22%2326302a%22%2F%3E%3Cellipse%20cx%3D%22336%22%20cy%3D%2220%22%20rx%3D%223.4%22%20ry%3D%224.8%22%20fill%3D%22%23ff7fc8%22%2F%3E%3Cellipse%20cx%3D%22334.9%22%20cy%3D%2218.4%22%20rx%3D%221%22%20ry%3D%221.8%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.55%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%203%20Q48%2023%2096%203%20Q144%2023%20192%203%20Q240%2023%20288%203%20Q336%2023%20384%203%22%20fill%3D%22none%22%20stroke%3D%22%233a443c%22%20stroke-width%3D%221.3%22%2F%3E%3C%2Fsvg%3E") -40px
+    0 / 384px 30px repeat-x;
+  pointer-events: none;
+  animation: holiday-lights-tuck linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 30px;
+}
+
+/* The strand sits above the header's blur band so it stays crisp, so as the
+   page scrolls it is clipped at the top safe-area line and never draws over
+   the status bar. */
+@keyframes holiday-lights-tuck {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(30px 0 0 0);
+  }
+}
+
+[data-themes~="winter"] .site-header {
+  margin-top: calc(34px + env(safe-area-inset-top));
+}
+
+/* Without scroll timelines nothing clips the strand, so phones, which have a
+   status bar to cover, go without it. */
+@supports not (animation-timeline: scroll()) {
+  @media (max-width: 560px) {
+    [data-themes~="winter"] .holiday-lights {
+      display: none;
+    }
+
+    [data-themes~="winter"] .site-header {
+      margin-top: calc(12px + env(safe-area-inset-top));
+    }
+  }
+}
+
+/* Landing: still flakes on the mascot's side, and a snowbank it peeks out of
+   that runs into the white signup band. */
+[data-themes~="winter"] .hero {
+  isolation: isolate;
+}
+
+[data-themes~="winter"] .hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40px 0 0;
+  background-image:
+    radial-gradient(circle, rgba(140, 170, 195, 0.55) 1.6px, transparent 2px),
+    radial-gradient(circle, rgba(140, 170, 195, 0.4) 1.1px, transparent 1.5px),
+    radial-gradient(circle, rgba(140, 170, 195, 0.35) 2.2px, transparent 2.6px);
+  background-position:
+    10px 20px,
+    55px 5px,
+    120px 70px;
+  background-size:
+    140px 120px,
+    90px 80px,
+    230px 190px;
+  mask-image: linear-gradient(90deg, transparent 30%, #000 70%);
+  pointer-events: none;
+}
+
+[data-themes~="winter"] .hero::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: calc(50% - 50vw);
+  bottom: -1px;
+  left: calc(50% - 50vw);
+  height: 26px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%2226%22%3E%3Cpath%20d%3D%22M0%2026V14C14%208%2026%206%2040%2010C52%2013%2060%205%2076%206C92%207%2098%2014%20114%2012C128%2010%20136%203%20154%204C170%205%20178%2012%20194%2011C208%2010%20218%204%20234%206C250%208%20258%2013%20272%2012C284%2011%20292%2012%20300%2014V26Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M0%2014C14%208%2026%206%2040%2010C52%2013%2060%205%2076%206C92%207%2098%2014%20114%2012C128%2010%20136%203%20154%204C170%205%20178%2012%20194%2011C208%2010%20218%204%20234%206C250%208%20258%2013%20272%2012C284%2011%20292%2012%20300%2014%22%20fill%3D%22none%22%20stroke%3D%22%23c7d3dc%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E")
+    0 0 / 300px 26px repeat-x;
+  pointer-events: none;
+}
+
+/* Christmas: the ball becomes an ornament. */
+[data-themes~="christmas"] .hero-roll > g:not(.holiday-ornament) {
+  display: none;
+}
+
+[data-themes~="christmas"] .holiday-ornament {
+  display: inline;
 }

@@ -4,7 +4,9 @@
 import { Resvg } from "@resvg/resvg-js";
 import {
   HeadlineImageSize,
+  HeadlineSeasons,
   buildHeadlineImagePath,
+  type HeadlineSeason,
   type Lines,
 } from "@dtpt/core/modules/email/headline";
 import { confirmationLines } from "@dtpt/core/modules/email/transactional/confirmation";
@@ -38,6 +40,7 @@ import {
   svgImage,
   type Node,
 } from "./brand.ts";
+import { type Decor, holidayDecor } from "./holiday.ts";
 
 /** Drawn at twice the CSS size for dense screens. */
 const SCALE = 2;
@@ -132,11 +135,36 @@ const glyph = (svg: Buffer): Node =>
     transform: "rotate(-8deg)",
   });
 
+/** An SVG overlay across the banner face, drawn in CSS pixels. */
+const overlay = (body: string): Node =>
+  svgImage(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH.toString()} ${FACE.toString()}" width="${(WIDTH * SCALE).toString()}" height="${(FACE * SCALE).toString()}">${body}</svg>`,
+    WIDTH * SCALE,
+    FACE * SCALE,
+    { position: "absolute", top: 0, left: 0 },
+  );
+
+const decorFor = () =>
+  holidayDecor({
+    width: WIDTH,
+    height: FACE,
+    mascot: {
+      x: WIDTH - (MASCOT_INSET - 1) - MASCOT,
+      y: MASCOT_INSET - 1,
+      size: MASCOT,
+    },
+  });
+
 /**
  * The site's primary button (`.btn-primary`) as a banner: a top-lit kelly
  * gradient, a darker rim, a faint top highlight, and a 1px kelly-deep ledge.
  */
-const tile = (lines: Lines, size: number, emoji: Buffer | undefined): Node =>
+const tile = (
+  lines: Lines,
+  size: number,
+  emoji: Buffer | undefined,
+  decor: Decor | undefined,
+): Node =>
   el(
     "div",
     {
@@ -158,7 +186,7 @@ const tile = (lines: Lines, size: number, emoji: Buffer | undefined): Node =>
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        padding: `0 ${(PAD_X * SCALE).toString()}px`,
+        padding: `${((decor?.padTop ?? 0) * SCALE).toString()}px ${(PAD_X * SCALE).toString()}px 0`,
         overflow: "hidden",
         border: `${SCALE.toString()}px solid #0f7a3c`,
         borderRadius: 4 * SCALE,
@@ -174,6 +202,7 @@ const tile = (lines: Lines, size: number, emoji: Buffer | undefined): Node =>
           height: SCALE,
           backgroundColor: "rgba(255, 255, 255, 0.2)",
         }),
+        ...(decor === undefined ? [] : [overlay(decor.under)]),
         el(
           "div",
           {
@@ -223,19 +252,24 @@ type Headline = {
   readonly lines: Lines;
   readonly variant?: string;
   readonly emoji?: string;
+  readonly season?: HeadlineSeason;
 };
+
+/** Daily reminders also ship each season's artwork. */
+const withSeasons = (headline: Headline): Headline[] => [
+  headline,
+  ...HeadlineSeasons.map((season) => ({ ...headline, season })),
+];
 
 const teams = SeedCollections.flatMap((collection) =>
   collection.subjects.flatMap((subject) =>
     Predicate.isTagged(subject.details, "sports_team")
-      ? [
-          {
-            lines: gameDayLines(subject.details),
-            variant: gameDayVariant(subject.details),
-            // lint(anti-slop/require-safety-comment-for-type-assertion): Seed details only leave `apRank` optional, and getSportsLogo reads just the league id and abbreviation.
-            emoji: catalog.getSportsLogo(subject.details as SportTeamSubject),
-          } satisfies Headline,
-        ]
+      ? withSeasons({
+          lines: gameDayLines(subject.details),
+          variant: gameDayVariant(subject.details),
+          // lint(anti-slop/require-safety-comment-for-type-assertion): Seed details only leave `apRank` optional, and getSportsLogo reads just the league id and abbreviation.
+          emoji: catalog.getSportsLogo(subject.details as SportTeamSubject),
+        })
       : [],
   ),
 );
@@ -248,10 +282,10 @@ const headlines = [
       { lines: confirmationLines },
       { lines: weeklyDigestLines },
       { lines: kickoffLines, emoji: "🏈" },
-      { lines: ufcLines, emoji: "🥊" },
+      ...withSeasons({ lines: ufcLines, emoji: "🥊" }),
       ...teams,
     ].map((headline: Headline) => [
-      buildHeadlineImagePath(headline.lines, headline.variant),
+      buildHeadlineImagePath(headline.lines, headline.variant, headline.season),
       headline,
     ]),
   ),
@@ -263,10 +297,15 @@ await rm(path.join(publicDir, "email/headlines"), {
   force: true,
 });
 
-for (const [file, { lines, emoji }] of headlines) {
+for (const [file, { lines, emoji, season }] of headlines) {
   const size = await fit(lines, file);
   const svg = await satori(
-    tile(lines, size, emoji === undefined ? undefined : await loadEmoji(emoji)),
+    tile(
+      lines,
+      size,
+      emoji === undefined ? undefined : await loadEmoji(emoji),
+      season === undefined ? undefined : decorFor(),
+    ),
     { width: WIDTH * SCALE, height: HEIGHT * SCALE, fonts },
   );
   const png = new Resvg(svg).render().asPng();
