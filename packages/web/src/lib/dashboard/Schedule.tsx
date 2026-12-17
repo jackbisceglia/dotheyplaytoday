@@ -30,8 +30,8 @@ const slide = {
 type Spot = { readonly top: number; readonly inFlow: boolean };
 
 type Block =
-  | { readonly status: "loading" | "failed" }
-  | { readonly status: "ready"; readonly rows: readonly ScheduleRow[] };
+  | { readonly _tag: "loading" | "failed" }
+  | { readonly _tag: "ready"; readonly rows: readonly ScheduleRow[] };
 
 const spot = (el: Element, rect = el.getBoundingClientRect()): Spot => ({
   top: rect.top,
@@ -53,7 +53,7 @@ export function Schedule(props: {
   const [blocks, setBlocks] = createStore<Record<number, Block>>({});
   const blockOf = (index: number) => Math.floor(index / EventsBlockWeeks);
   const load = (block: number) => {
-    const status = blocks[block]?.status;
+    const status = blocks[block]?._tag;
     if (
       block === 0 ||
       block * EventsBlockWeeks >= props.weeks.length ||
@@ -63,17 +63,17 @@ export function Schedule(props: {
       return;
     }
     setBlocks((draft) => {
-      draft[block] = { status: "loading" };
+      draft[block] = { _tag: "loading" };
     });
     void props.loadRows(block).then(
       (rows) => {
         setBlocks((draft) => {
-          draft[block] = { status: "ready", rows };
+          draft[block] = { _tag: "ready", rows };
         });
       },
       () => {
         setBlocks((draft) => {
-          draft[block] = { status: "failed" };
+          draft[block] = { _tag: "failed" };
         });
       },
     );
@@ -86,18 +86,22 @@ export function Schedule(props: {
   onSettled(() => {
     load(1);
   });
-  const block = (): Block =>
-    blockOf(weekIndex()) === 0
-      ? { status: "ready", rows: props.rows }
-      : (blocks[blockOf(weekIndex())] ?? { status: "loading" });
-  const rows = createMemo(() => {
-    const current = block();
-    return current.status === "ready"
-      ? current.rows.filter(
+  const block = () =>
+    Match.value(blockOf(weekIndex())).pipe(
+      Match.withReturnType<Block>(),
+      Match.when(0, () => ({ _tag: "ready", rows: props.rows })),
+      Match.orElse((index) => blocks[index] ?? { _tag: "loading" }),
+    );
+  const rows = createMemo(() =>
+    Match.value(block()).pipe(
+      Match.tag("ready", ({ rows }) =>
+        rows.filter(
           (row) => row.day.date >= week().start && row.day.date <= week().end,
-        )
-      : [];
-  });
+        ),
+      ),
+      Match.orElse(() => []),
+    ),
+  );
   const days = createMemo(() =>
     Object.entries(
       Array.groupBy(
@@ -204,10 +208,10 @@ export function Schedule(props: {
           />
         </div>
       </div>
-      <Show when={block().status === "loading"}>
+      <Show when={block()._tag === "loading"}>
         <SkeletonDay />
       </Show>
-      <Show when={block().status === "failed"}>
+      <Show when={block()._tag === "failed"}>
         <div class="dashboard-load-error dashboard-schedule-error" role="alert">
           <p class="form-error">We couldn't load this week.</p>
           <button
@@ -222,9 +226,9 @@ export function Schedule(props: {
         </div>
       </Show>
       <Show
-        when={block().status === "ready" && rows().length > 0}
+        when={block()._tag === "ready" && rows().length > 0}
         fallback={
-          <Show when={block().status === "ready"}>
+          <Show when={block()._tag === "ready"}>
             <p class="dashboard-schedule-empty">{emptyMessage()}</p>
           </Show>
         }

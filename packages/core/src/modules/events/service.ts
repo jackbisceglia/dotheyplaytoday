@@ -186,19 +186,23 @@ export const EventsLayer = Layer.effect(
     )(function* (userId, opts) {
       const user = yield* users.get(userId);
       const nowUtc = yield* DateTime.now;
-      const range =
-        opts === undefined
-          ? SubscriptionTiming.localUtcRange({
-              nowUtc,
-              timezone: user.timezone,
-              days: 14,
-            })
-          : SubscriptionTiming.localWeeksUtcRange({
-              nowUtc,
-              timezone: user.timezone,
-              week: opts.week,
-              weeks: opts.weeks,
-            });
+      const range = Match.value(opts).pipe(
+        Match.when(Match.undefined, () =>
+          SubscriptionTiming.localUtcRange({
+            nowUtc,
+            timezone: user.timezone,
+            days: 14,
+          }),
+        ),
+        Match.orElse(({ week, weeks }) =>
+          SubscriptionTiming.localWeeksUtcRange({
+            nowUtc,
+            timezone: user.timezone,
+            week,
+            weeks,
+          }),
+        ),
+      );
 
       const picks = yield* subscriptions.listForUser(userId);
 
