@@ -12,8 +12,8 @@ const on = (date: string) => {
 };
 
 it("runs winter through December and adds Christmas on the 25th", () => {
-  expect(on("2026-11-30T12:00:00")).toEqual([]);
-  expect(on("2026-12-01T12:00:00")).toEqual(["winter"]);
-  expect(on("2026-12-25T12:00:00")).toEqual(["winter", "christmas"]);
-  expect(on("2027-01-01T12:00:00")).toEqual([]);
+  expect(on("2026-11-30T12:00:00Z")).toEqual([]);
+  expect(on("2026-12-01T12:00:00Z")).toEqual(["winter"]);
+  expect(on("2026-12-25T12:00:00Z")).toEqual(["winter", "christmas"]);
+  expect(on("2027-01-01T12:00:00Z")).toEqual([]);
 });
