@@ -45,7 +45,7 @@ export type ListBySubjectOptions = {
 };
 
 // Local weeks to read instead of the next fourteen days, from the local date
-// `week` or else the current week.
+// `week` or else this week's Monday.
 export type ListForUserOptions = {
   readonly week: string | undefined;
   readonly weeks: number;
@@ -198,7 +198,8 @@ export const EventsLayer = Layer.effect(
           SubscriptionTiming.localWeeksUtcRange({
             nowUtc,
             timezone: user.timezone,
-            week,
+            week:
+              week ?? SubscriptionTiming.formatLocalWeek(nowUtc, user.timezone),
             weeks,
           }),
         ),

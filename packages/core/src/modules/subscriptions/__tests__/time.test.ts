@@ -114,13 +114,6 @@ describe("subscription time utilities", () => {
   });
 
   it.each([
-    // Wednesday: this week starts today, and four weeks cross spring forward.
-    [
-      undefined,
-      "2026-03-04T12:00:00.000Z",
-      "2026-03-04T05:00:00.000Z",
-      "2026-03-30T04:00:00.000Z",
-    ],
     // A later block starts on the week it names.
     [
       "2026-03-30",
@@ -128,7 +121,8 @@ describe("subscription time utilities", () => {
       "2026-03-30T04:00:00.000Z",
       "2026-04-27T04:00:00.000Z",
     ],
-    // A named week already under way starts today.
+    // A week already under way starts today, and four weeks cross spring
+    // forward.
     [
       "2026-03-02",
       "2026-03-04T12:00:00.000Z",
@@ -144,6 +138,20 @@ describe("subscription time utilities", () => {
     });
     expect(DateTime.formatIso(range.from)).toBe(from);
     expect(DateTime.formatIso(range.to)).toBe(to);
+  });
+
+  it.each([
+    ["2026-03-04T12:00:00.000Z", "2026-03-02"],
+    // Still Sunday locally, so still that week.
+    ["2026-03-09T03:00:00.000Z", "2026-03-02"],
+    ["2026-03-09T05:00:00.000Z", "2026-03-09"],
+  ])("formats the local week of %s", (now, week) => {
+    expect(
+      SubscriptionTiming.formatLocalWeek(
+        utc(now),
+        makeUser("America/New_York").timezone,
+      ),
+    ).toBe(week);
   });
 
   it("converts fixed local schedule intent to UTC across DST", () => {

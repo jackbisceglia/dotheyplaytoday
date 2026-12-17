@@ -1,4 +1,4 @@
-import { DateTime, Duration, Match } from "effect";
+import { DateTime, Duration } from "effect";
 
 import type { User } from "../users/schema.js";
 import type { Schedule, Subscription } from "./schema.js";
@@ -21,6 +21,12 @@ const CONSTRAINTS = {
  */
 const formatLocalDate = (utc: DateTime.Utc, tz: User["timezone"]) =>
   DateTime.formatIsoDate(DateTime.setZone(utc, tz));
+
+/** Formats the local date of the Monday starting the week `utc` lands in. */
+const formatLocalWeek = (utc: DateTime.Utc, tz: User["timezone"]) =>
+  DateTime.formatIsoDate(
+    DateTime.startOf(DateTime.setZone(utc, tz), "week", { weekStartsOn: 1 }),
+  );
 
 /**
  * Covers `days` local calendar days starting at today's local midnight.
@@ -48,30 +54,22 @@ const localUtcRange = (input: {
 };
 
 /**
- * Covers `weeks` local weeks, starting on the local date `week` or else the
- * Monday of the one containing `nowUtc`, but no earlier than today's local
- * midnight.
+ * Covers `weeks` local weeks starting on the local date `week`, but no earlier
+ * than today's local midnight.
  */
 const localWeeksUtcRange = (input: {
   readonly nowUtc: DateTime.Utc;
   readonly timezone: User["timezone"];
-  readonly week: string | undefined;
+  readonly week: string;
   readonly weeks: number;
 }): Range<DateTime.Utc> => {
   const today = DateTime.startOf(
     DateTime.setZone(input.nowUtc, input.timezone),
     "day",
   );
-  const start = Match.value(input.week).pipe(
-    Match.when(Match.undefined, () =>
-      DateTime.startOf(today, "week", { weekStartsOn: 1 }),
-    ),
-    Match.orElse((week) =>
-      DateTime.makeZonedUnsafe(DateTime.toParts(DateTime.makeUnsafe(week)), {
-        timeZone: input.timezone,
-        adjustForTimeZone: true,
-      }),
-    ),
+  const start = DateTime.makeZonedUnsafe(
+    DateTime.toParts(DateTime.makeUnsafe(input.week)),
+    { timeZone: input.timezone, adjustForTimeZone: true },
   );
 
   return {
@@ -160,6 +158,7 @@ const wasSentOnLocalDate = (input: {
 export const SubscriptionTiming = {
   computeScheduleSendAtUtc,
   formatLocalDate,
+  formatLocalWeek,
   isDue,
   localDayUtcRange,
   localUtcRange,
