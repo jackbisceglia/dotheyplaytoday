@@ -144,8 +144,8 @@ const overlay = (body: string): Node =>
     { position: "absolute", top: 0, left: 0 },
   );
 
-const decorFor = (season: HeadlineSeason) =>
-  holidayDecor(season, {
+const decorFor = () =>
+  holidayDecor({
     width: WIDTH,
     height: FACE,
     mascot: {
@@ -305,7 +305,7 @@ for (const [file, { lines, emoji, season }] of headlines) {
       lines,
       size,
       emoji === undefined ? undefined : await loadEmoji(emoji),
-      season === undefined ? undefined : decorFor(season),
+      season === undefined ? undefined : decorFor(),
     ),
     { width: WIDTH * SCALE, height: HEIGHT * SCALE, fonts },
   );

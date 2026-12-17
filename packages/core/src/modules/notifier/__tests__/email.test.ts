@@ -521,16 +521,16 @@ describe("nfl season opener header", () => {
         sendAt: DateTime.makeUnsafe("2026-12-25T14:00:00.000Z"),
       });
       expect(lastPayload().html).toContain(
-        "/email/headlines/christmas/celtics-play-today--nba-bos.png",
+        "/email/headlines/winter/celtics-play-today--nba-bos.png",
       );
 
-      // 9:00 PM on Christmas Eve in New York.
+      // 10:00 PM on November 30 in New York.
       yield* send({
         ...notification,
-        sendAt: DateTime.makeUnsafe("2026-12-25T02:00:00.000Z"),
+        sendAt: DateTime.makeUnsafe("2026-12-01T03:00:00.000Z"),
       });
       expect(resendMock.send.mock.calls[1]?.[0].html).toContain(
-        "/email/headlines/winter/celtics-play-today--nba-bos.png",
+        "/email/headlines/celtics-play-today--nba-bos.png",
       );
     }),
   );

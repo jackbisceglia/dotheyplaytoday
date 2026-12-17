@@ -247,10 +247,9 @@ font on the client's own background.
 
 Daily team and UFC reminders also ship holiday artwork. `headlineSeasonOn`
 reads the recipient's local send date: December 1 through January 1 is
-`winter` (lights, snow, a snowcap on the mascot) and December 25 is
-`christmas` (a Santa hat instead). Seasonal banners keep their copy and live in
-`email/headlines/<season>/`, so the season ends without a deploy; the
-renderer's overlays are in `web/scripts/holiday.ts`. The web app keys the same
+`winter` (lights, snow, a snowcap on the mascot). Seasonal banners keep their
+copy and live in `email/headlines/<season>/`, so the season ends without a
+deploy; the renderer's overlays are in `web/scripts/holiday.ts`. The web app keys the same
 dates off the visitor's clock: `Document` sets `data-season` on `<html>`
 before first paint, and `global.css` hangs a light strand along the top of every
 page, snows on the landing hero, and on Christmas swaps the hero ball for an

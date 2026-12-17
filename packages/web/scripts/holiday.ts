@@ -1,8 +1,6 @@
 // Holiday overlays for the email headline banner, drawn in CSS pixels over
 // its face. `email-headlines.ts` places them around the mascot and copy.
 
-import type { HeadlineSeason } from "@dtpt/core/modules/email/headline";
-
 export type Decor = {
   /** Behind the mascot and copy. */
   readonly under: string;
@@ -120,21 +118,8 @@ const lights = ({ width, mascot }: Frame) => {
 const snowcap = ({ mascot: { x, y } }: Frame) =>
   svg`<path d="M${x - 1.5} ${y + 5} C${x - 2} ${y - 1} ${x + 4} ${y - 3} ${x + 9} ${y - 2} C${x + 14} ${y - 4} ${x + 22} ${y - 3} ${x + 26} ${y - 2} C${x + 31} ${y - 2} ${x + 34} ${y + 1} ${x + 33.5} ${y + 5} C${x + 31} ${y + 3} ${x + 30} ${y + 7} ${x + 27} ${y + 5} C${x + 24} ${y + 3} ${x + 22} ${y + 6} ${x + 18} ${y + 4.5} C${x + 14} ${y + 3} ${x + 11} ${y + 8} ${x + 7} ${y + 5} C${x + 4} ${y + 3} ${x + 1} ${y + 7} ${x - 1.5} ${y + 5} Z" fill="#fff"/>`;
 
-const santaHat = ({ mascot: { x, y } }: Frame) =>
-  svg`<g transform="rotate(-12 ${x + 14} ${y + 2})">
-<path d="M${x + 1} ${y + 3} C${x + 4} ${y - 10} ${x + 18} ${y - 16} ${x + 34} ${y - 9} C${x + 38} ${y - 7} ${x + 39} ${y - 2} ${x + 38} ${y + 3} C${x + 33} ${y - 4} ${x + 28} ${y - 2} ${x + 27} ${y + 3} Z" fill="#d7372f"/>
-<path d="M${x + 9} ${y - 6} C${x + 16} ${y - 11} ${x + 26} ${y - 12} ${x + 34} ${y - 9}" fill="none" stroke="#b02a23" stroke-width="1"/>
-<rect x="${x - 1}" y="${y}" width="31" height="7" rx="3.5" fill="#fbfaf6"/>
-<circle cx="${x + 38.5}" cy="${y + 4}" r="4" fill="#fbfaf6"/>
-</g>`;
-
-export const holidayDecor = (season: HeadlineSeason, frame: Frame): Decor => {
-  const winter =
-    snowflakes(frame, 23, 44) + drift(frame, 139, 5) + lights(frame);
-
-  return {
-    under: winter,
-    over: season === "christmas" ? santaHat(frame) : snowcap(frame),
-    padTop: 4,
-  };
-};
+export const holidayDecor = (frame: Frame): Decor => ({
+  under: snowflakes(frame, 23, 44) + drift(frame, 139, 5) + lights(frame),
+  over: snowcap(frame),
+  padTop: 4,
+});

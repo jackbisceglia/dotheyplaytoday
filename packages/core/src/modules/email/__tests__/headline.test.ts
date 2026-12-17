@@ -44,7 +44,7 @@ describe("email headline", () => {
       "winter",
     );
     expect(headlineSeasonOn(localDay("2026-12-25T17:00:00Z", "UTC"))).toBe(
-      "christmas",
+      "winter",
     );
     expect(headlineSeasonOn(localDay("2027-01-01T17:00:00Z", "UTC"))).toBe(
       "winter",
@@ -52,10 +52,10 @@ describe("email headline", () => {
     expect(headlineSeasonOn(localDay("2027-01-02T17:00:00Z", "UTC"))).toBe(
       undefined,
     );
-    // Still Christmas Eve in Los Angeles at 02:00 UTC on the 25th.
+    // Still November 30 in Los Angeles at 02:00 UTC on December 1.
     expect(
-      headlineSeasonOn(localDay("2026-12-25T02:00:00Z", "America/Los_Angeles")),
-    ).toBe("winter");
+      headlineSeasonOn(localDay("2026-12-01T02:00:00Z", "America/Los_Angeles")),
+    ).toBe(undefined);
   });
 
   it("sets the final word of the last line as the accent", () => {

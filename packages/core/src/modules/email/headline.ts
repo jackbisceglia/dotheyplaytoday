@@ -33,20 +33,16 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/** Holiday artwork for the same copy: lights and snow, then a Santa hat. */
-export const HeadlineSeasons = ["winter", "christmas"] as const;
+/** Holiday artwork for the same copy: lights, snow, and a snowcap. */
+export const HeadlineSeasons = ["winter"] as const;
 export type HeadlineSeason = (typeof HeadlineSeasons)[number];
 
-/**
- * The season on the recipient's calendar day: Christmas on December 25,
- * winter from December 1 through New Year's Day.
- */
+/** Winter on the recipient's calendar day, December 1 through New Year's Day. */
 export const headlineSeasonOn = (
   local: DateTime.Zoned,
 ): HeadlineSeason | undefined => {
   const monthDay = DateTime.formatIsoDate(local).slice(5);
 
-  if (monthDay === "12-25") return "christmas";
   if (monthDay.startsWith("12-") || monthDay === "01-01") return "winter";
   return undefined;
 };
