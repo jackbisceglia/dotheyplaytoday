@@ -1,3 +1,4 @@
+import { EventsBlockWeeks } from "@dtpt/core/contracts/events";
 import type { Subject } from "@dtpt/core/modules/subjects/schema";
 import { Array, Match } from "effect";
 import {
@@ -12,7 +13,6 @@ import {
 } from "solid-js";
 
 import { getSubjectLogo } from "../catalog/index.js";
-import { scheduleBlockWeeks } from "./events.js";
 import type { ScheduleDay, ScheduleRow, ScheduleWeek } from "./schedule.js";
 
 // A previewed team fades everyone else's games; a pinned team collapses them,
@@ -51,12 +51,12 @@ export function Schedule(props: {
   // The page brings the first block's rows; later blocks load one ahead of
   // the week on screen, so paging rarely waits.
   const [blocks, setBlocks] = createStore<Record<number, Block>>({});
-  const blockOf = (index: number) => Math.floor(index / scheduleBlockWeeks);
+  const blockOf = (index: number) => Math.floor(index / EventsBlockWeeks);
   const load = (block: number) => {
     const status = blocks[block]?.status;
     if (
       block === 0 ||
-      block * scheduleBlockWeeks >= props.weeks.length ||
+      block * EventsBlockWeeks >= props.weeks.length ||
       status === "loading" ||
       status === "ready"
     ) {

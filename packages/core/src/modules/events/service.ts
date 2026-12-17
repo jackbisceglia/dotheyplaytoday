@@ -47,8 +47,8 @@ export type ListBySubjectOptions = {
 // Local weeks to read instead of the next fourteen days, counted from the
 // current one.
 export type ListForUserOptions = {
-  readonly week?: number | undefined;
-  readonly weeks?: number | undefined;
+  readonly week: number;
+  readonly weeks: number;
 };
 
 const BatchSize = 500;
@@ -187,7 +187,7 @@ export const EventsLayer = Layer.effect(
       const user = yield* users.get(userId);
       const nowUtc = yield* DateTime.now;
       const range =
-        opts?.week === undefined
+        opts === undefined
           ? SubscriptionTiming.localUtcRange({
               nowUtc,
               timezone: user.timezone,
@@ -197,7 +197,7 @@ export const EventsLayer = Layer.effect(
               nowUtc,
               timezone: user.timezone,
               week: opts.week,
-              weeks: opts.weeks ?? 1,
+              weeks: opts.weeks,
             });
 
       const picks = yield* subscriptions.listForUser(userId);

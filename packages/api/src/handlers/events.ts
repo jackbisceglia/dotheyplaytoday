@@ -1,4 +1,5 @@
 import { Api } from "@dtpt/core/contracts/api";
+import { EventsBlockWeeks } from "@dtpt/core/contracts/events";
 import { whenSchemaIssue } from "@dtpt/core/lib/effect/index";
 import { Events } from "@dtpt/core/modules/events/service";
 import { UserId } from "@dtpt/core/modules/users/schema";
@@ -31,7 +32,11 @@ export const EventsGroupLayer = HttpApiBuilder.group(
           if (!session) return yield* new HttpApiError.Unauthorized({});
 
           const userId = yield* UserId.makeEffect(session.user.id);
-          return yield* events.listForUser(userId, ctx.query);
+          const { week } = ctx.query;
+          return yield* events.listForUser(
+            userId,
+            week === undefined ? undefined : { week, weeks: EventsBlockWeeks },
+          );
         },
         Effect.tapError(
           whenSchemaIssue((error) =>

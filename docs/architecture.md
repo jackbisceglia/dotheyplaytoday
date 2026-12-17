@@ -330,9 +330,9 @@ participants, and sets `Cache-Control: no-store`. Core `Events.listForUser`
 accepts the session's user ID and composes `Users.get`,
 `Subscriptions.listForUser`, and concurrent `Events.listBySubject` calls,
 querying active events from today's local midnight through the exclusive
-midnight fourteen calendar days later. With `?week=N&weeks=M` (up to four
-weeks), it instead reads `M` local Monday-to-Sunday weeks starting `N` weeks
-after the current one, no earlier than today, via
+midnight fourteen calendar days later. With `?week=N`, it instead reads
+the block of `EventsBlockWeeks` (four) local Monday-to-Sunday weeks starting
+`N` weeks after the current one, no earlier than today, via
 `SubscriptionTiming.localWeeksUtcRange`. `SubscriptionTiming.localUtcRange` accepts
 a day count and preserves local midnight boundaries across DST;
 `localDayUtcRange` is its one-day wrapper. The UI flattens subscription events
