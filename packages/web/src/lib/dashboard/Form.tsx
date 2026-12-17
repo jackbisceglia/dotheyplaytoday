@@ -1,7 +1,7 @@
 import { toggleSubscriptionSelection } from "@dtpt/core/modules/subscriptions/selection";
 import type { Subject } from "@dtpt/core/modules/subjects/schema";
 import { SubscriptionPolicy } from "@dtpt/core/modules/subscriptions/policy";
-import { Match } from "effect";
+import { type Array, Match } from "effect";
 import { useSearchParams } from "@solidjs/router";
 import { createSignal, createStore, Show } from "solid-js";
 
@@ -13,7 +13,7 @@ import { CatalogPicker } from "./CatalogPicker.jsx";
 import type { Preferences } from "./preferences.js";
 import { Roster } from "./Roster.jsx";
 import { Schedule } from "./Schedule.jsx";
-import type { ScheduleRow } from "./schedule.js";
+import type { ScheduleRow, ScheduleWeek } from "./schedule.js";
 import { SendTimeSentence } from "./SendTimeSentence.jsx";
 
 const capacity = SubscriptionPolicy.subject.constraints.max;
@@ -40,6 +40,7 @@ export function Form(props: {
   readonly preferences: Preferences;
   readonly subjects: SubjectsResult;
   readonly scheduleRows: readonly ScheduleRow[];
+  readonly scheduleWeeks: Array.NonEmptyReadonlyArray<ScheduleWeek>;
   readonly onSaved: () => void;
 }) {
   const savedSubjects = () =>
@@ -206,6 +207,7 @@ export function Form(props: {
       <Show when={!isEditing()}>
         <Schedule
           rows={props.scheduleRows}
+          weeks={props.scheduleWeeks}
           previewId={hoveredId()}
           pinnedSubject={pinnedSubject()}
         />

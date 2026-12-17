@@ -11,7 +11,7 @@ import {
   makeGame,
 } from "@dtpt/core/modules/weekly-digest/__tests__/fixtures";
 
-import { scheduleRows } from "../schedule.js";
+import { scheduleRows, scheduleWeeks } from "../schedule.js";
 
 const team = (id: string, display: string, name: string) =>
   Schema.decodeUnknownSync(Subject)({
@@ -319,6 +319,47 @@ describe("dashboard schedule", () => {
     expect(rows([subscription(celtics, [])])).toEqual([]);
     expect(rows([subscription(celtics, [todayGame])], [])).toMatchObject([
       { matchup: "vs", opponent: "New York Knicks", day: { name: "Today" } },
+    ]);
+  });
+});
+
+describe("dashboard schedule weeks", () => {
+  it("pages Monday-to-Sunday local weeks from today's through the window's last day", () => {
+    // Thursday Dec 17 in New York, though already Friday in UTC.
+    const weeks = scheduleWeeks(
+      timezone,
+      DateTime.makeUnsafe("2026-12-18T03:00:00Z"),
+    );
+    expect(weeks).toEqual([
+      {
+        start: "2026-12-14",
+        end: "2026-12-20",
+        name: "This week",
+        range: "Dec 14 – 20",
+      },
+      {
+        start: "2026-12-21",
+        end: "2026-12-27",
+        name: "Next week",
+        range: "Dec 21 – 27",
+      },
+      {
+        start: "2026-12-28",
+        end: "2027-01-03",
+        name: "Dec 28 – Jan 3",
+        range: "Dec 28 – Jan 3",
+      },
+    ]);
+  });
+
+  it("stops at next week when the window starts on a Monday", () => {
+    const weeks = scheduleWeeks(
+      timezone,
+      DateTime.makeUnsafe("2026-03-09T12:00:00Z"),
+    );
+    expect(weeks.map((week) => week.range)).toEqual([
+      "Mar 9 – 15",
+      "Mar 16 – 22",
     ]);
   });
 });

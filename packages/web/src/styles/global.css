@@ -2707,7 +2707,7 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
    day spaces itself from what's above, so collapsed days take their gap with
    them; the flow root keeps those gaps from merging with the schedule's own.
    Rows that slide in from below a collapse surface at its edge, not over the
-   footer. */
+   footer; only that edge clips, so the pager's focus ring shows in full. */
 .dashboard-schedule {
   --time-col: 64px;
   --glyph-col: 20px;
@@ -2715,11 +2715,73 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   isolation: isolate;
   display: flow-root;
   margin-top: 4px;
-  overflow: clip;
+  overflow-y: clip;
 }
 
 .dashboard-schedule-group {
   margin-top: 18px;
+}
+
+/* The week's name and its pager. Day headings carry the dates, so the name
+   reads a level above them, and sits a little closer to its first day than
+   days sit to each other. */
+.dashboard-schedule-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 0 -2px;
+}
+
+.dashboard-schedule-header h2 {
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 30px;
+}
+
+.dashboard-schedule-pager {
+  display: flex;
+  gap: 1px;
+}
+
+.dashboard-schedule-page {
+  position: relative;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+}
+
+/* A 44px target without a taller key. */
+.dashboard-schedule-page::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+
+.dashboard-schedule-page::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.75px solid currentColor;
+  border-bottom: 1.75px solid currentColor;
+}
+
+.dashboard-schedule-page[data-direction="previous"]::after {
+  transform: translateX(1px) rotate(135deg);
+}
+
+.dashboard-schedule-page[data-direction="next"]::after {
+  transform: translateX(-1px) rotate(-45deg);
+}
+
+/* Flat at either end, without the secondary button's hover or press. */
+.btn-secondary.dashboard-schedule-page[aria-disabled] {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--faint);
+  box-shadow: none;
+  transform: none;
+  cursor: default;
 }
 
 .dashboard-schedule-list {

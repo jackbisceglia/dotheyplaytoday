@@ -10,7 +10,7 @@ import {
 } from "solid-js";
 
 import { getSubjectLogo } from "../catalog/index.js";
-import type { ScheduleDay, ScheduleRow } from "./schedule.js";
+import type { ScheduleDay, ScheduleRow, ScheduleWeek } from "./schedule.js";
 
 // A previewed team fades everyone else's games; a pinned team collapses them,
 // so its own slide up together.
@@ -33,13 +33,21 @@ const spot = (el: Element, rect = el.getBoundingClientRect()): Spot => ({
 
 export function Schedule(props: {
   readonly rows: readonly ScheduleRow[];
+  readonly weeks: Array.NonEmptyReadonlyArray<ScheduleWeek>;
   readonly previewId: string | undefined;
   readonly pinnedSubject: Subject | undefined;
 }) {
+  const [weekIndex, setWeekIndex] = createSignal(0);
+  const week = () => props.weeks[weekIndex()] ?? props.weeks[0];
+  const rows = createMemo(() =>
+    props.rows.filter(
+      (row) => row.day.date >= week().start && row.day.date <= week().end,
+    ),
+  );
   const days = createMemo(() =>
     Object.entries(
       Array.groupBy(
-        props.rows.map((row, index) => ({ row, index })),
+        rows().map((row, index) => ({ row, index })),
         ({ row }) => row.day.date,
       ),
     ),
@@ -106,9 +114,7 @@ export function Schedule(props: {
 
   const emptyMessage = () => {
     const subject = pinnedSubject()?.details.display;
-    return subject
-      ? `No ${subject} events in the next 14 days.`
-      : "No events in the next 14 days.";
+    return subject ? `No ${subject} events listed.` : "No events listed.";
   };
 
   return (
@@ -120,11 +126,32 @@ export function Schedule(props: {
         pinnedSubject() ? "pin" : props.previewId ? "preview" : undefined
       }
     >
-      <h2 id="schedule-heading" class="visually-hidden">
-        Coming Up
-      </h2>
+      <div class="dashboard-schedule-header">
+        <h2 id="schedule-heading" aria-live="polite">
+          {week().name}
+          <Show when={week().name !== week().range}>
+            <span class="visually-hidden">, {week().range}</span>
+          </Show>
+        </h2>
+        <div class="dashboard-schedule-pager">
+          <PageButton
+            direction="previous"
+            disabled={weekIndex() === 0}
+            onClick={() => {
+              setWeekIndex((index) => index - 1);
+            }}
+          />
+          <PageButton
+            direction="next"
+            disabled={weekIndex() === props.weeks.length - 1}
+            onClick={() => {
+              setWeekIndex((index) => index + 1);
+            }}
+          />
+        </div>
+      </div>
       <Show
-        when={props.rows.length > 0}
+        when={rows().length > 0}
         fallback={<p class="dashboard-schedule-empty">{emptyMessage()}</p>}
       >
         <For each={days()}>
@@ -158,11 +185,33 @@ export function Schedule(props: {
             </div>
           )}
         </For>
-        <Show when={pinnedSubject() && !props.rows.some(isFocused)}>
+        <Show when={pinnedSubject() && !rows().some(isFocused)}>
           <p class="dashboard-schedule-empty">{emptyMessage()}</p>
         </Show>
       </Show>
     </section>
+  );
+}
+
+// Disabled at either end without leaving the tab order, so focus stays put.
+function PageButton(props: {
+  readonly direction: "previous" | "next";
+  readonly disabled: boolean;
+  readonly onClick: () => void;
+}) {
+  return (
+    <button
+      class="btn btn-secondary dashboard-schedule-page"
+      type="button"
+      data-direction={props.direction}
+      aria-label={
+        props.direction === "previous" ? "Previous week" : "Next week"
+      }
+      aria-disabled={props.disabled ? "true" : undefined}
+      onClick={() => {
+        if (!props.disabled) props.onClick();
+      }}
+    />
   );
 }
 

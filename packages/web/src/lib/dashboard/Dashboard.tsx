@@ -5,7 +5,7 @@ import { createMemo, Errored } from "solid-js";
 import { DashboardHeading, Form } from "./Form.jsx";
 import { getEvents } from "./events.js";
 import { getSubjects } from "../subjects.js";
-import { scheduleRows } from "./schedule.js";
+import { scheduleRows, scheduleWeeks } from "./schedule.js";
 import { getPreferences } from "./preferences.js";
 
 export function Dashboard() {
@@ -19,6 +19,7 @@ export function Dashboard() {
       Result.getOrElse(subjects(), () => []),
     ),
   );
+  const weeks = createMemo(() => scheduleWeeks(preferences().user.timezone));
 
   // No `Loading` here on purpose: a pending read holds the transition, so the
   // authenticated shell keeps its splash (or blank) until the whole page can
@@ -53,6 +54,7 @@ export function Dashboard() {
           preferences={preferences()}
           subjects={subjects()}
           scheduleRows={rows()}
+          scheduleWeeks={weeks()}
           onSaved={() => {
             revalidate([getPreferences.key, getEvents.key]);
           }}
