@@ -48,8 +48,19 @@ export function Schedule(props: {
   const [weekIndex, setWeekIndex] = createSignal(0);
   const week = () => props.weeks[weekIndex()] ?? props.weeks[0];
   const block = () => Math.floor(weekIndex() / EventsBlockWeeks);
-  const hasBlock = (index: number) =>
-    index * EventsBlockWeeks < props.weeks.length;
+  // Every block paged into so far, and the one after the furthest, stay read
+  // so the router keeps them cached; paging back never waits on a refetch.
+  const reached = createMemo((furthest: number | undefined) =>
+    Math.max(furthest ?? 0, block()),
+  );
+  const kept = () =>
+    Array.range(
+      0,
+      Math.min(
+        reached() + 1,
+        Math.ceil(props.weeks.length / EventsBlockWeeks) - 1,
+      ),
+    );
   // The pin on screen trails the prop just long enough to measure the old
   // layout, and slides run once the new one renders.
   const [pinnedSubject, setPinnedSubject] = createSignal(
@@ -161,42 +172,42 @@ export function Schedule(props: {
       {/* Each block gets its own boundaries, so paging into one that hasn't
           loaded shows placeholders while the heading moves on. The first
           has no Loading: the page holds for it, as it does for the rest of
-          its data. The next block is read early, so it's usually ready. */}
+          its data. */}
       <For each={[block()]}>
         {(index) => (
-          <>
-            <Errored
-              fallback={(_error, reset) => (
-                <div
-                  class="dashboard-load-error dashboard-schedule-error"
-                  role="alert"
+          <Errored
+            fallback={(_error, reset) => (
+              <div
+                class="dashboard-load-error dashboard-schedule-error"
+                role="alert"
+              >
+                <p class="form-error">We couldn't load this week.</p>
+                <button
+                  class="btn btn-secondary"
+                  type="button"
+                  onClick={() => {
+                    revalidate(getEvents.keyFor(index));
+                    reset();
+                  }}
                 >
-                  <p class="form-error">We couldn't load this week.</p>
-                  <button
-                    class="btn btn-secondary"
-                    type="button"
-                    onClick={() => {
-                      revalidate(getEvents.keyFor(index));
-                      reset();
-                    }}
-                  >
-                    Try again
-                  </button>
-                </div>
-              )}
-            >
-              <Show when={index > 0} fallback={weekRows(index)}>
-                <Loading fallback={<SkeletonDay />}>{weekRows(index)}</Loading>
-              </Show>
-            </Errored>
-            <Show when={hasBlock(index + 1)}>
-              <Errored fallback={null}>
-                <Loading>
-                  <Preload block={index + 1} />
-                </Loading>
-              </Errored>
+                  Try again
+                </button>
+              </div>
+            )}
+          >
+            <Show when={index > 0} fallback={weekRows(index)}>
+              <Loading fallback={<SkeletonDay />}>{weekRows(index)}</Loading>
             </Show>
-          </>
+          </Errored>
+        )}
+      </For>
+      <For each={kept()}>
+        {(index) => (
+          <Errored fallback={null}>
+            <Loading>
+              <Preload block={index} />
+            </Loading>
+          </Errored>
         )}
       </For>
     </section>
@@ -273,8 +284,8 @@ function WeekRows(props: {
   );
 }
 
-// Reads a block ahead of paging there, so the router keeps it cached. It
-// renders nothing, and a failure stays silent until the block is shown.
+// Reads a block so the router keeps it cached. It renders nothing, and a
+// failure stays silent until the block is shown.
 function Preload(props: { readonly block: number }) {
   const events = createMemo(() => getEvents(props.block));
   return <>{void events()}</>;

@@ -341,7 +341,8 @@ start time, and sorts by start time then event ID, using the timezone already
 loaded by `getPreferences` for dates and times. `scheduleWeeks` lists the twelve
 local weeks the dashboard pages through, and `getEvents(block)` reads them four
 at a time. The page holds for block 0 and `/home` preloads block 1; `Schedule`
-reads the next block ahead once paging enters a new one. Each later block sits
+keeps reading every block paged into so far plus the one after, so the router
+keeps them cached and paging back never refetches. Each later block sits
 in its own `Loading` and `Errored` boundaries, so one still loading or failed
 never holds the page or the heading.
 The `/home` route preloads both private queries on the client only, because
