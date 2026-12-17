@@ -375,10 +375,16 @@ const scheduleDays = 14;
 const formatMonthDay = (date: DateTime.Utc) =>
   DateTime.formatUtc(date, { locale: "en-US", month: "short", day: "numeric" });
 
-const formatRange = (start: DateTime.Utc, end: DateTime.Utc) =>
-  DateTime.getPartUtc(start, "month") === DateTime.getPartUtc(end, "month")
-    ? `${formatMonthDay(start)} – ${DateTime.getPartUtc(end, "day").toString()}`
-    : `${formatMonthDay(start)} – ${formatMonthDay(end)}`;
+const formatRange = (start: DateTime.Utc, end: DateTime.Utc) => {
+  // The end drops its month when it shares the start's.
+  const until = Match.value(DateTime.getPartUtc(end, "month")).pipe(
+    Match.when(DateTime.getPartUtc(start, "month"), () =>
+      DateTime.getPartUtc(end, "day").toString(),
+    ),
+    Match.orElse(() => formatMonthDay(end)),
+  );
+  return `${formatMonthDay(start)} – ${until}`;
+};
 
 // Every week the schedule reaches, from today's through the one holding its
 // last day.
@@ -400,7 +406,11 @@ export function scheduleWeeks(
     return {
       start: DateTime.formatIsoDate(start),
       end: DateTime.formatIsoDate(end),
-      name: index === 0 ? "This week" : index === 1 ? "Next week" : range,
+      name: Match.value(index).pipe(
+        Match.when(0, () => "This week"),
+        Match.when(1, () => "Next week"),
+        Match.orElse(() => range),
+      ),
       range,
     };
   });
