@@ -22,12 +22,6 @@ const CONSTRAINTS = {
 const formatLocalDate = (utc: DateTime.Utc, tz: User["timezone"]) =>
   DateTime.formatIsoDate(DateTime.setZone(utc, tz));
 
-/** Formats the local date of the Monday starting the week `utc` lands in. */
-const formatLocalWeek = (utc: DateTime.Utc, tz: User["timezone"]) =>
-  DateTime.formatIsoDate(
-    DateTime.startOf(DateTime.setZone(utc, tz), "week", { weekStartsOn: 1 }),
-  );
-
 /**
  * Covers `days` local calendar days starting at today's local midnight.
  * Use `from` as the inclusive lower bound and `to` as the exclusive upper
@@ -50,31 +44,6 @@ const localUtcRange = (input: {
   return {
     from: DateTime.toUtc(fromLocal),
     to: DateTime.toUtc(toLocal),
-  };
-};
-
-/**
- * Covers `weeks` local weeks starting on the local date `week`, but no earlier
- * than today's local midnight.
- */
-const localWeeksUtcRange = (input: {
-  readonly nowUtc: DateTime.Utc;
-  readonly timezone: User["timezone"];
-  readonly week: string;
-  readonly weeks: number;
-}): Range<DateTime.Utc> => {
-  const today = DateTime.startOf(
-    DateTime.setZone(input.nowUtc, input.timezone),
-    "day",
-  );
-  const start = DateTime.makeZonedUnsafe(
-    DateTime.toParts(DateTime.makeUnsafe(input.week)),
-    { timeZone: input.timezone, adjustForTimeZone: true },
-  );
-
-  return {
-    from: DateTime.toUtc(DateTime.max(start, today)),
-    to: DateTime.toUtc(DateTime.add(start, { weeks: input.weeks })),
   };
 };
 
@@ -158,10 +127,8 @@ const wasSentOnLocalDate = (input: {
 export const SubscriptionTiming = {
   computeScheduleSendAtUtc,
   formatLocalDate,
-  formatLocalWeek,
   isDue,
   localDayUtcRange,
   localUtcRange,
-  localWeeksUtcRange,
   wasSentOnLocalDate,
 };

@@ -1,4 +1,3 @@
-import type { EventsResponse } from "@dtpt/core/contracts/events";
 import { revalidate } from "@solidjs/router";
 import { Result } from "effect";
 import { createMemo, Errored } from "solid-js";
@@ -11,13 +10,15 @@ import { getPreferences } from "./preferences.js";
 
 export function Dashboard() {
   const preferences = createMemo(() => getPreferences());
+  const schedule = createMemo(() => getEvents());
   const subjects = createMemo(() => getSubjects());
-  const toRows = (response: EventsResponse) =>
+  const rows = createMemo(() =>
     scheduleRows(
-      response,
+      schedule(),
       preferences().user.timezone,
       Result.getOrElse(subjects(), () => []),
-    );
+    ),
+  );
   const weeks = createMemo(() => scheduleWeeks(preferences().user.timezone));
 
   // No `Loading` here on purpose: a pending read holds the transition, so the
@@ -52,8 +53,8 @@ export function Dashboard() {
         <Form
           preferences={preferences()}
           subjects={subjects()}
+          scheduleRows={rows()}
           scheduleWeeks={weeks()}
-          toScheduleRows={toRows}
           onSaved={() => {
             revalidate([getPreferences.key, getEvents.key]);
           }}

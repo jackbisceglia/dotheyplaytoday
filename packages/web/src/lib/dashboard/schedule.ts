@@ -369,8 +369,8 @@ export function scheduleRows(
     );
 }
 
-// How far ahead the schedule pages, counting this week.
-const scheduleHorizonWeeks = 12;
+// `Events.listForUser` reads today and the next thirteen local days.
+const scheduleDays = 14;
 
 const formatMonthDay = (date: DateTime.Utc) =>
   DateTime.formatUtc(date, { locale: "en-US", month: "short", day: "numeric" });
@@ -386,7 +386,8 @@ const formatRange = (start: DateTime.Utc, end: DateTime.Utc) => {
   return `${formatMonthDay(start)} – ${until}`;
 };
 
-// Every week the schedule pages through, starting with this one.
+// Every week the schedule reaches, from today's through the one holding its
+// last day.
 export function scheduleWeeks(
   timezone: DateTime.TimeZone.Named,
   now: DateTime.Utc = DateTime.nowUnsafe(),
@@ -395,8 +396,9 @@ export function scheduleWeeks(
     SubscriptionTiming.formatLocalDate(now, timezone),
   );
   const monday = DateTime.startOf(today, "week", { weekStartsOn: 1 });
+  const daysIntoWeek = (DateTime.getPartUtc(today, "weekDay") + 6) % 7;
 
-  return Array.makeBy(scheduleHorizonWeeks, (index) => {
+  return Array.makeBy(Math.ceil((daysIntoWeek + scheduleDays) / 7), (index) => {
     const start = DateTime.add(monday, { weeks: index });
     const end = DateTime.add(start, { days: 6 });
     const range = formatRange(start, end);
