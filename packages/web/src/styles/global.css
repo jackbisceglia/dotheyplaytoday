@@ -833,10 +833,16 @@ body::before {
   --label-row: 22px;
   --title-gap: 24px;
   --band-pad: 40px;
+  --loading-height: 66rem;
   position: relative;
   isolation: isolate;
   padding: var(--band-pad) 0;
   scroll-margin-top: 0;
+}
+
+/* Reserve up to one screen for the initial grid while the catalog loads. */
+.signup:has(> [role="status"]) {
+  min-height: min(100svh, var(--loading-height));
 }
 
 .signup::before {
@@ -866,6 +872,18 @@ body::before {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--row-gap) var(--grid-gap);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signup-form {
+    transition: opacity 160ms ease-out;
+  }
+
+  @starting-style {
+    .signup-form {
+      opacity: 0;
+    }
+  }
 }
 
 /* Delivery sits apart from the picker it follows. */
@@ -1926,6 +1944,7 @@ select.form-input {
     --row-gap: 24px;
     --title-gap: 24px;
     --band-pad: 48px;
+    --loading-height: 49rem;
   }
 
   /* One six-column grid: the team cards and the delivery row (Email over
