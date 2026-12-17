@@ -3103,16 +3103,15 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   letter-spacing: -0.022em;
 }
 
-/* Holidays. Document sets data-season on <html> from the visitor's local date
-   before first paint (winter: Dec 1 through Jan 1; christmas: Dec 25), so
-   nothing here shifts the page once it shows. */
+/* Holidays. Document lists the active themes from lib/themes.ts in
+   data-themes on <html> when it renders, so nothing shifts once it shows. */
 .holiday-lights,
 .holiday-ornament {
   display: none;
 }
 
 /* A light strand along the top of every page; the header drops below it. */
-[data-season] .holiday-lights {
+[data-themes~="winter"] .holiday-lights {
   display: block;
   position: absolute;
   z-index: 41;
@@ -3125,17 +3124,17 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   pointer-events: none;
 }
 
-[data-season] .site-header {
+[data-themes~="winter"] .site-header {
   margin-top: calc(34px + env(safe-area-inset-top));
 }
 
 /* Landing: still flakes on the mascot's side, and a snowbank it peeks out of
    that runs into the white signup band. */
-[data-season] .hero {
+[data-themes~="winter"] .hero {
   isolation: isolate;
 }
 
-[data-season] .hero::before {
+[data-themes~="winter"] .hero::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -3156,7 +3155,7 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   pointer-events: none;
 }
 
-[data-season] .hero::after {
+[data-themes~="winter"] .hero::after {
   content: "";
   position: absolute;
   z-index: 1;
@@ -3170,10 +3169,10 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
 }
 
 /* Christmas: the ball becomes an ornament. */
-[data-season="christmas"] .hero-roll > g:not(.holiday-ornament) {
+[data-themes~="christmas"] .hero-roll > g:not(.holiday-ornament) {
   display: none;
 }
 
-[data-season="christmas"] .holiday-ornament {
+[data-themes~="christmas"] .holiday-ornament {
   display: inline;
 }

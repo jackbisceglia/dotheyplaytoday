@@ -250,10 +250,11 @@ reads the recipient's local send date: December 1 through January 1 is
 `winter` (lights, snow, a snowcap on the mascot). Seasonal banners keep their
 copy and live in `email/headlines/<season>/`, so the season ends without a
 deploy; the renderer's overlays are in `web/scripts/holiday.ts`. The web app
-keys the same dates off the visitor's clock: `Document` sets `data-season` on
-`<html>` before first paint, and `global.css` hangs a light strand along the top
-of every page, snows on the landing hero, and on Christmas swaps the hero ball
-for an ornament. Setting `data-season` from the console previews either.
+registers themes in `web/src/lib/themes.ts`, each with a `check()`: `winter`
+for December and `christmas` for December 25. `Document` renders the active
+ones into `data-themes` on `<html>`, and `global.css` hangs a light strand along
+the top of every page, snows on the landing hero, and on Christmas swaps the
+hero ball for an ornament.
 
 Mail clients cannot load a dev stage's `localhost` images, so the Resend layer
 fetches any loopback `<img>` source and sends it as an inline `cid:`
