@@ -11,7 +11,6 @@ import { getPreferences } from "./preferences.js";
 
 export function Dashboard() {
   const preferences = createMemo(() => getPreferences());
-  const schedule = createMemo(() => getEvents(0));
   const subjects = createMemo(() => getSubjects());
   const toRows = (response: EventsResponse) =>
     scheduleRows(
@@ -19,7 +18,6 @@ export function Dashboard() {
       preferences().user.timezone,
       Result.getOrElse(subjects(), () => []),
     );
-  const rows = createMemo(() => toRows(schedule()));
   const weeks = createMemo(() => scheduleWeeks(preferences().user.timezone));
 
   // No `Loading` here on purpose: a pending read holds the transition, so the
@@ -54,9 +52,8 @@ export function Dashboard() {
         <Form
           preferences={preferences()}
           subjects={subjects()}
-          scheduleRows={rows()}
           scheduleWeeks={weeks()}
-          loadScheduleRows={(block) => getEvents(block).then(toRows)}
+          toScheduleRows={toRows}
           onSaved={() => {
             revalidate([getPreferences.key, getEvents.key]);
           }}

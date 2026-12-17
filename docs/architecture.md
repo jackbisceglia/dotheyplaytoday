@@ -341,9 +341,9 @@ start time, and sorts by start time then event ID, using the timezone already
 loaded by `getPreferences` for dates and times. `scheduleWeeks` lists the twelve
 local weeks the dashboard pages through, and `getEvents(block)` reads them four
 at a time. The page holds for block 0 and `/home` preloads block 1; `Schedule`
-then loads each next block in the background when paging enters a new one,
-keeping per-block loading and failure state of its own so a later block never
-holds the page.
+reads the next block ahead once paging enters a new one. Each later block sits
+in its own `Loading` and `Errored` boundaries, so one still loading or failed
+never holds the page or the heading.
 The `/home` route preloads both private queries on the client only, because
 the API cookie lives in the browser, so they load alongside the authenticated
 shell's session check.
