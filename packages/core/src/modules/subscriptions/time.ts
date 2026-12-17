@@ -47,6 +47,31 @@ const localUtcRange = (input: {
   };
 };
 
+/**
+ * Covers `weeks` local Monday-to-Sunday weeks, starting `week` weeks after the
+ * one containing `nowUtc`, but no earlier than today's local midnight.
+ */
+const localWeeksUtcRange = (input: {
+  readonly nowUtc: DateTime.Utc;
+  readonly timezone: User["timezone"];
+  readonly week: number;
+  readonly weeks: number;
+}): Range<DateTime.Utc> => {
+  const today = DateTime.startOf(
+    DateTime.setZone(input.nowUtc, input.timezone),
+    "day",
+  );
+  const monday = DateTime.add(
+    DateTime.startOf(today, "week", { weekStartsOn: 1 }),
+    { weeks: input.week },
+  );
+
+  return {
+    from: DateTime.toUtc(DateTime.max(monday, today)),
+    to: DateTime.toUtc(DateTime.add(monday, { weeks: input.weeks })),
+  };
+};
+
 /** Returns the UTC range for the local day containing `nowUtc`. */
 const localDayUtcRange = (input: {
   readonly nowUtc: DateTime.Utc;
@@ -130,5 +155,6 @@ export const SubscriptionTiming = {
   isDue,
   localDayUtcRange,
   localUtcRange,
+  localWeeksUtcRange,
   wasSentOnLocalDate,
 };

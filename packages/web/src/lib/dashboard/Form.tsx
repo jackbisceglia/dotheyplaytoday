@@ -41,6 +41,7 @@ export function Form(props: {
   readonly subjects: SubjectsResult;
   readonly scheduleRows: readonly ScheduleRow[];
   readonly scheduleWeeks: Array.NonEmptyReadonlyArray<ScheduleWeek>;
+  readonly loadScheduleRows: (block: number) => Promise<readonly ScheduleRow[]>;
   readonly onSaved: () => void;
 }) {
   const savedSubjects = () =>
@@ -208,6 +209,7 @@ export function Form(props: {
         <Schedule
           rows={props.scheduleRows}
           weeks={props.scheduleWeeks}
+          loadRows={props.loadScheduleRows}
           previewId={hoveredId()}
           pinnedSubject={pinnedSubject()}
         />

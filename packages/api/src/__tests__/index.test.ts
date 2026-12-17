@@ -713,19 +713,36 @@ describe("user events", () => {
         events: [Schema.encodeSync(EventWithParticipants)(game)],
       },
     ]);
-    expect(f.listEvents).toHaveBeenCalledExactlyOnceWith(user.id);
+    expect(f.listEvents).toHaveBeenCalledExactlyOnceWith(user.id, {});
     expect(f.get).not.toHaveBeenCalled();
     expect(f.list).not.toHaveBeenCalled();
   });
 
-  it("supports empty subscriptions and maps event failures to uncached errors", async () => {
+  it("supports empty subscriptions and week blocks, and maps failures to uncached errors", async () => {
     const f = await makeFixture();
     const cookie = await f.signIn();
     f.listEvents.mockReturnValue(Effect.succeed([]));
     const empty = await f.request("/user/events", undefined, cookie);
     expect(empty.status).toBe(200);
     expect(await empty.json()).toEqual([]);
-    expect(f.listEvents).toHaveBeenCalledExactlyOnceWith(user.id);
+    expect(f.listEvents).toHaveBeenCalledExactlyOnceWith(user.id, {});
+    const block = await f.request(
+      "/user/events?week=4&weeks=4",
+      undefined,
+      cookie,
+    );
+    expect(block.status).toBe(200);
+    expect(f.listEvents).toHaveBeenLastCalledWith(user.id, {
+      week: 4,
+      weeks: 4,
+    });
+    const oversized = await f.request(
+      "/user/events?week=0&weeks=5",
+      undefined,
+      cookie,
+    );
+    expect(oversized.status).toBe(400);
+    expect(f.listEvents).toHaveBeenCalledTimes(2);
     f.listEvents.mockReturnValue(
       Effect.fail(new DatabaseReadError({ operation: "Events.listBySubject" })),
     );

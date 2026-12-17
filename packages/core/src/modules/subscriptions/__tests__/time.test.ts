@@ -113,6 +113,32 @@ describe("subscription time utilities", () => {
     expect(DateTime.formatIso(range.to)).toBe(to);
   });
 
+  it.each([
+    // Wednesday: this week starts today, and four weeks cross spring forward.
+    [
+      0,
+      "2026-03-04T12:00:00.000Z",
+      "2026-03-04T05:00:00.000Z",
+      "2026-03-30T04:00:00.000Z",
+    ],
+    // A later block starts on its Monday.
+    [
+      4,
+      "2026-03-04T12:00:00.000Z",
+      "2026-03-30T04:00:00.000Z",
+      "2026-04-27T04:00:00.000Z",
+    ],
+  ])("builds four local weeks from week %i at %s", (week, now, from, to) => {
+    const range = SubscriptionTiming.localWeeksUtcRange({
+      nowUtc: utc(now),
+      timezone: makeUser("America/New_York").timezone,
+      week,
+      weeks: 4,
+    });
+    expect(DateTime.formatIso(range.from)).toBe(from);
+    expect(DateTime.formatIso(range.to)).toBe(to);
+  });
+
   it("converts fixed local schedule intent to UTC across DST", () => {
     const user = makeUser("America/New_York");
     const sendAtUtc = SubscriptionTiming.computeScheduleSendAtUtc({

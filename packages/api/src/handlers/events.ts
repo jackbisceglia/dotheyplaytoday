@@ -31,7 +31,7 @@ export const EventsGroupLayer = HttpApiBuilder.group(
           if (!session) return yield* new HttpApiError.Unauthorized({});
 
           const userId = yield* UserId.makeEffect(session.user.id);
-          return yield* events.listForUser(userId);
+          return yield* events.listForUser(userId, ctx.query);
         },
         Effect.tapError(
           whenSchemaIssue((error) =>

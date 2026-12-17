@@ -4,12 +4,15 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  createStore,
   For,
+  onSettled,
   Show,
   untrack,
 } from "solid-js";
 
 import { getSubjectLogo } from "../catalog/index.js";
+import { scheduleBlockWeeks } from "./events.js";
 import type { ScheduleDay, ScheduleRow, ScheduleWeek } from "./schedule.js";
 
 // A previewed team fades everyone else's games; a pinned team collapses them,
@@ -26,6 +29,10 @@ const slide = {
 
 type Spot = { readonly top: number; readonly inFlow: boolean };
 
+type Block =
+  | { readonly status: "loading" | "failed" }
+  | { readonly status: "ready"; readonly rows: readonly ScheduleRow[] };
+
 const spot = (el: Element, rect = el.getBoundingClientRect()): Spot => ({
   top: rect.top,
   inFlow: getComputedStyle(el).position !== "absolute",
@@ -34,16 +41,63 @@ const spot = (el: Element, rect = el.getBoundingClientRect()): Spot => ({
 export function Schedule(props: {
   readonly rows: readonly ScheduleRow[];
   readonly weeks: Array.NonEmptyReadonlyArray<ScheduleWeek>;
+  readonly loadRows: (block: number) => Promise<readonly ScheduleRow[]>;
   readonly previewId: string | undefined;
   readonly pinnedSubject: Subject | undefined;
 }) {
   const [weekIndex, setWeekIndex] = createSignal(0);
   const week = () => props.weeks[weekIndex()] ?? props.weeks[0];
-  const rows = createMemo(() =>
-    props.rows.filter(
-      (row) => row.day.date >= week().start && row.day.date <= week().end,
-    ),
-  );
+
+  // The page brings the first block's rows; later blocks load one ahead of
+  // the week on screen, so paging rarely waits.
+  const [blocks, setBlocks] = createStore<Record<number, Block>>({});
+  const blockOf = (index: number) => Math.floor(index / scheduleBlockWeeks);
+  const load = (block: number) => {
+    const status = blocks[block]?.status;
+    if (
+      block === 0 ||
+      block * scheduleBlockWeeks >= props.weeks.length ||
+      status === "loading" ||
+      status === "ready"
+    ) {
+      return;
+    }
+    setBlocks((draft) => {
+      draft[block] = { status: "loading" };
+    });
+    void props.loadRows(block).then(
+      (rows) => {
+        setBlocks((draft) => {
+          draft[block] = { status: "ready", rows };
+        });
+      },
+      () => {
+        setBlocks((draft) => {
+          draft[block] = { status: "failed" };
+        });
+      },
+    );
+  };
+  const showWeek = (index: number) => {
+    setWeekIndex(index);
+    load(blockOf(index));
+    load(blockOf(index) + 1);
+  };
+  onSettled(() => {
+    load(1);
+  });
+  const block = (): Block =>
+    blockOf(weekIndex()) === 0
+      ? { status: "ready", rows: props.rows }
+      : (blocks[blockOf(weekIndex())] ?? { status: "loading" });
+  const rows = createMemo(() => {
+    const current = block();
+    return current.status === "ready"
+      ? current.rows.filter(
+          (row) => row.day.date >= week().start && row.day.date <= week().end,
+        )
+      : [];
+  });
   const days = createMemo(() =>
     Object.entries(
       Array.groupBy(
@@ -138,21 +192,42 @@ export function Schedule(props: {
             direction="previous"
             disabled={weekIndex() === 0}
             onClick={() => {
-              setWeekIndex((index) => index - 1);
+              showWeek(weekIndex() - 1);
             }}
           />
           <PageButton
             direction="next"
             disabled={weekIndex() === props.weeks.length - 1}
             onClick={() => {
-              setWeekIndex((index) => index + 1);
+              showWeek(weekIndex() + 1);
             }}
           />
         </div>
       </div>
+      <Show when={block().status === "loading"}>
+        <SkeletonDay />
+      </Show>
+      <Show when={block().status === "failed"}>
+        <div class="dashboard-load-error dashboard-schedule-error" role="alert">
+          <p class="form-error">We couldn't load this week.</p>
+          <button
+            class="btn btn-secondary"
+            type="button"
+            onClick={() => {
+              load(blockOf(weekIndex()));
+            }}
+          >
+            Try again
+          </button>
+        </div>
+      </Show>
       <Show
-        when={rows().length > 0}
-        fallback={<p class="dashboard-schedule-empty">{emptyMessage()}</p>}
+        when={block().status === "ready" && rows().length > 0}
+        fallback={
+          <Show when={block().status === "ready"}>
+            <p class="dashboard-schedule-empty">{emptyMessage()}</p>
+          </Show>
+        }
       >
         <For each={days()}>
           {([, rows]) => (
@@ -190,6 +265,24 @@ export function Schedule(props: {
         </Show>
       </Show>
     </section>
+  );
+}
+
+// Holds a day's place while its block loads.
+function SkeletonDay() {
+  return (
+    <div class="dashboard-schedule-group" aria-busy="true">
+      <span class="dashboard-schedule-placeholder" />
+      <ol class="dashboard-schedule-list">
+        <For each={[0, 1, 2]}>
+          {() => (
+            <li class="dashboard-schedule-row">
+              <span class="dashboard-schedule-placeholder" />
+            </li>
+          )}
+        </For>
+      </ol>
+    </div>
   );
 }
 

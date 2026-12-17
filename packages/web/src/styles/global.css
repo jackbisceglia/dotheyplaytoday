@@ -2784,6 +2784,26 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
   cursor: default;
 }
 
+/* A block still loading holds one day's place: a bar for the heading, then
+   rows of a single line's height. */
+.dashboard-schedule-placeholder {
+  display: block;
+  width: 96px;
+  height: 10px;
+  margin: 4px 2px 10px;
+  border-radius: 2px;
+  background: var(--inset);
+}
+
+.dashboard-schedule-row .dashboard-schedule-placeholder {
+  width: 45%;
+  margin: 7px 0;
+}
+
+.dashboard-schedule-error {
+  margin-top: 18px;
+}
+
 .dashboard-schedule-list {
   list-style: none;
   border: 1px solid var(--line);

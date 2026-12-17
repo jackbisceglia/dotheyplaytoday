@@ -44,6 +44,13 @@ export type ListBySubjectOptions = {
   readonly availability?: EventAvailability | "all";
 };
 
+// Local weeks to read instead of the next fourteen days, counted from the
+// current one.
+export type ListForUserOptions = {
+  readonly week?: number | undefined;
+  readonly weeks?: number | undefined;
+};
+
 const BatchSize = 500;
 
 export class Events extends Context.Service<
@@ -66,6 +73,7 @@ export class Events extends Context.Service<
 
     readonly listForUser: (
       userId: UserId,
+      opts?: ListForUserOptions,
     ) => Effect.Effect<
       readonly SubscriptionWithEvents[],
       UserNotFound | DatabaseReadError | Schema.SchemaError
@@ -175,14 +183,22 @@ export const EventsLayer = Layer.effect(
 
     const listForUser: Events["Service"]["listForUser"] = Effect.fn(
       "Events.listForUser",
-    )(function* (userId) {
+    )(function* (userId, opts) {
       const user = yield* users.get(userId);
       const nowUtc = yield* DateTime.now;
-      const range = SubscriptionTiming.localUtcRange({
-        nowUtc,
-        timezone: user.timezone,
-        days: 14,
-      });
+      const range =
+        opts?.week === undefined
+          ? SubscriptionTiming.localUtcRange({
+              nowUtc,
+              timezone: user.timezone,
+              days: 14,
+            })
+          : SubscriptionTiming.localWeeksUtcRange({
+              nowUtc,
+              timezone: user.timezone,
+              week: opts.week,
+              weeks: opts.weeks ?? 1,
+            });
 
       const picks = yield* subscriptions.listForUser(userId);
 

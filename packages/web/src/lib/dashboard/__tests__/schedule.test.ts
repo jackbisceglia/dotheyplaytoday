@@ -324,13 +324,14 @@ describe("dashboard schedule", () => {
 });
 
 describe("dashboard schedule weeks", () => {
-  it("pages Monday-to-Sunday local weeks from today's through the window's last day", () => {
+  it("pages twelve Monday-to-Sunday local weeks from today's", () => {
     // Thursday Dec 17 in New York, though already Friday in UTC.
     const weeks = scheduleWeeks(
       timezone,
       DateTime.makeUnsafe("2026-12-18T03:00:00Z"),
     );
-    expect(weeks).toEqual([
+    expect(weeks).toHaveLength(12);
+    expect(weeks.slice(0, 3)).toEqual([
       {
         start: "2026-12-14",
         end: "2026-12-20",
@@ -350,16 +351,9 @@ describe("dashboard schedule weeks", () => {
         range: "Dec 28 – Jan 3",
       },
     ]);
-  });
-
-  it("stops at next week when the window starts on a Monday", () => {
-    const weeks = scheduleWeeks(
-      timezone,
-      DateTime.makeUnsafe("2026-03-09T12:00:00Z"),
-    );
-    expect(weeks.map((week) => week.range)).toEqual([
-      "Mar 9 – 15",
-      "Mar 16 – 22",
-    ]);
+    expect(weeks.at(-1)).toMatchObject({
+      start: "2027-03-01",
+      end: "2027-03-07",
+    });
   });
 });

@@ -330,14 +330,20 @@ participants, and sets `Cache-Control: no-store`. Core `Events.listForUser`
 accepts the session's user ID and composes `Users.get`,
 `Subscriptions.listForUser`, and concurrent `Events.listBySubject` calls,
 querying active events from today's local midnight through the exclusive
-midnight fourteen calendar days later. `SubscriptionTiming.localUtcRange` accepts
+midnight fourteen calendar days later. With `?week=N&weeks=M` (up to four
+weeks), it instead reads `M` local Monday-to-Sunday weeks starting `N` weeks
+after the current one, no earlier than today, via
+`SubscriptionTiming.localWeeksUtcRange`. `SubscriptionTiming.localUtcRange` accepts
 a day count and preserves local midnight boundaries across DST;
 `localDayUtcRange` is its one-day wrapper. The UI flattens subscription events
 into rows, deduplicates normalized participant sets within the same league and
 start time, and sorts by start time then event ID, using the timezone already
-loaded by `getPreferences` for dates and times. `scheduleWeeks` splits the same
-window into local Monday-to-Sunday weeks; paging between them filters the
-loaded rows without another request.
+loaded by `getPreferences` for dates and times. `scheduleWeeks` lists the twelve
+local weeks the dashboard pages through, and `getEvents(block)` reads them four
+at a time. The page holds for block 0 and `/home` preloads block 1; `Schedule`
+then loads each next block in the background when paging enters a new one,
+keeping per-block loading and failure state of its own so a later block never
+holds the page.
 The `/home` route preloads both private queries on the client only, because
 the API cookie lives in the browser, so they load alongside the authenticated
 shell's session check.
