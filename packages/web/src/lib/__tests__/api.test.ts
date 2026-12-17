@@ -34,7 +34,9 @@ it("sends the typed user operations to their new URLs with browser credentials",
     expect(await withApiClient((client) => client.subscription.list())).toEqual(
       [],
     );
-    expect(await withApiClient((client) => client.events.list())).toEqual([]);
+    expect(
+      await withApiClient((client) => client.events.list({ query: {} })),
+    ).toEqual([]);
     const create = () =>
       withApiClient((client) =>
         client.user.create({

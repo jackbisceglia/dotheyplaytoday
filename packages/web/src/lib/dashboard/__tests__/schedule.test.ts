@@ -11,7 +11,7 @@ import {
   makeGame,
 } from "@dtpt/core/modules/weekly-digest/__tests__/fixtures";
 
-import { scheduleRows } from "../schedule.js";
+import { scheduleRows, scheduleWeeks } from "../schedule.js";
 
 const team = (id: string, display: string, name: string) =>
   Schema.decodeUnknownSync(Subject)({
@@ -320,5 +320,40 @@ describe("dashboard schedule", () => {
     expect(rows([subscription(celtics, [todayGame])], [])).toMatchObject([
       { matchup: "vs", opponent: "New York Knicks", day: { name: "Today" } },
     ]);
+  });
+});
+
+describe("dashboard schedule weeks", () => {
+  it("pages twelve Monday-to-Sunday local weeks from today's", () => {
+    // Thursday Dec 17 in New York, though already Friday in UTC.
+    const weeks = scheduleWeeks(
+      timezone,
+      DateTime.makeUnsafe("2026-12-18T03:00:00Z"),
+    );
+    expect(weeks).toHaveLength(12);
+    expect(weeks.slice(0, 3)).toEqual([
+      {
+        start: "2026-12-14",
+        end: "2026-12-20",
+        name: "This week",
+        range: "Dec 14 – 20",
+      },
+      {
+        start: "2026-12-21",
+        end: "2026-12-27",
+        name: "Next week",
+        range: "Dec 21 – 27",
+      },
+      {
+        start: "2026-12-28",
+        end: "2027-01-03",
+        name: "Dec 28 – Jan 3",
+        range: "Dec 28 – Jan 3",
+      },
+    ]);
+    expect(weeks.at(-1)).toMatchObject({
+      start: "2027-03-01",
+      end: "2027-03-07",
+    });
   });
 });

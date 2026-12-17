@@ -23,9 +23,14 @@ remaining teams. The send time applies to all selected teams. Cancel discards
 the draft; Save persists the picks and time together. Retained teams keep their
 delivery history. Email and timezone are not shown.
 
-In view mode, the schedule below the roster shows today plus the next thirteen
-local calendar days, grouped by day and ordered by game start, with quiet
-group headings and light row separators. Every heading pairs a bold day name,
+In view mode, the schedule below the roster pages through twelve local
+Monday-to-Sunday weeks one at a time, grouped by day and
+ordered by game start, with quiet group headings and light row separators. It
+opens on this week, showing today onward. A bold heading names the week, “This
+week”, “Next week”, or a later week's dates as in “Dec 28 – Jan 3”, beside
+previous and next keys that stop at the first and twelfth weeks. Later weeks
+load in the background; one still loading shows placeholder rows, and one that
+fails reads “We couldn't load this week.” with Try again. Every day heading pairs a bold day name,
 “Today”, “Tomorrow”, or the weekday, with its lighter date, as in
 “Tomorrow Oct 5”. Each row
 puts a neutral, medium-weight local start time beside the teams and home/away
@@ -33,17 +38,18 @@ matchup, and ends with a light grey league tag. Matching participant sets at the
 when both teams are subscribed; the first subscription supplies the row’s order.
 Both subscribed sides show their emoji and bold nickname within that one row.
 Rematches and doubleheaders at different start times have separate rows.
-Cancelled games are excluded. An empty window reads “No events in the next 14 days.” Editing replaces the list with the
+Cancelled games are excluded. An empty week reads “No events listed.” Editing replaces the list with the
 picker while keeping the heading, send-time sentence, and roster anchored.
-Roster tiles switch immediately on Edit, Cancel, and Save.
+Roster tiles switch immediately on Edit, Cancel, and Save; the schedule then
+reopens on this week.
 
 Hovering a roster tile with a mouse previews that team's games: the tile
 takes the picker's selected fill, and every other row, and any day heading
 without one of its games, fades and loses its color. Clicking or tapping a tile
 filters the schedule to that team instead: the other rows and days collapse so
-its games slide up together, reading “No Saints games in the next 14 days.” if
-it has none. The filter holds until the same tile is pressed again, which is how
-touch screens get it, and outranks hovering another tile. It's recorded in the
+its games slide up together, reading “No Saints events listed.” if
+it has none that week. The filter holds across weeks until the same tile is
+pressed again, which is how touch screens get it, and outranks hovering another tile. It's recorded in the
 URL as `?team=mlb-mil` (league and abbreviation). A link for a team that isn't
 picked shows the full schedule, and Edit clears the filter.
 

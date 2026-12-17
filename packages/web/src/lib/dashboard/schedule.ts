@@ -53,6 +53,16 @@ export type ScheduleDay = {
   readonly label: string;
 };
 
+// A Monday-to-Sunday page of the schedule, bounded by local dates.
+export type ScheduleWeek = {
+  readonly start: string;
+  readonly end: string;
+  // "This week", "Next week", or a later week's range.
+  readonly name: string;
+  // "Dec 14 – 20", or "Dec 28 – Jan 3" across months.
+  readonly range: string;
+};
+
 type Fighter = { readonly name: string; readonly followed: boolean };
 
 const normalizeName = (value: string) => value.trim().toLowerCase();
@@ -357,4 +367,49 @@ export function scheduleRows(
         a.startsAt.localeCompare(b.startsAt) ||
         a.eventId.localeCompare(b.eventId),
     );
+}
+
+// How far ahead the schedule pages, counting this week.
+const scheduleHorizonWeeks = 12;
+
+const formatMonthDay = (date: DateTime.Utc) =>
+  DateTime.formatUtc(date, { locale: "en-US", month: "short", day: "numeric" });
+
+const formatRange = (start: DateTime.Utc, end: DateTime.Utc) => {
+  // The end drops its month when it shares the start's.
+  const until = Match.value(DateTime.getPartUtc(end, "month")).pipe(
+    Match.when(DateTime.getPartUtc(start, "month"), () =>
+      DateTime.getPartUtc(end, "day").toString(),
+    ),
+    Match.orElse(() => formatMonthDay(end)),
+  );
+  return `${formatMonthDay(start)} – ${until}`;
+};
+
+// Every week the schedule pages through, starting with this one.
+export function scheduleWeeks(
+  timezone: DateTime.TimeZone.Named,
+  now: DateTime.Utc = DateTime.nowUnsafe(),
+): Array.NonEmptyReadonlyArray<ScheduleWeek> {
+  const today = DateTime.makeUnsafe(
+    SubscriptionTiming.formatLocalDate(now, timezone),
+  );
+  const monday = DateTime.startOf(today, "week", { weekStartsOn: 1 });
+
+  return Array.makeBy(scheduleHorizonWeeks, (index) => {
+    const start = DateTime.add(monday, { weeks: index });
+    const end = DateTime.add(start, { days: 6 });
+    const range = formatRange(start, end);
+
+    return {
+      start: DateTime.formatIsoDate(start),
+      end: DateTime.formatIsoDate(end),
+      name: Match.value(index).pipe(
+        Match.when(0, () => "This week"),
+        Match.when(1, () => "Next week"),
+        Match.orElse(() => range),
+      ),
+      range,
+    };
+  });
 }
