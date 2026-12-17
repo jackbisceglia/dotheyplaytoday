@@ -9,14 +9,12 @@ import {
 } from "effect";
 import { Resend } from "resend";
 
-import { exactOptional } from "../../lib/utils.js";
 import { EmailConfig, type EmailOptions, ResendConfig } from "./config.js";
 import {
   EmailRequestError,
   EmailResponseError,
   type EmailError,
 } from "./errors.js";
-import { inlineLoopbackImages } from "./local-images.js";
 import type { EmailMetadata } from "./render.js";
 import { Email } from "./service.js";
 
@@ -89,10 +87,6 @@ export const makeEmailLayerResend = (options: EmailOptions) =>
 
       const send: Email["Service"]["send"] = Effect.fn("Email.resend.send")(
         function* (delivery, rendered) {
-          const { html, attachments } = yield* inlineLoopbackImages(
-            rendered.body.html,
-          );
-
           const response = yield* use((client) =>
             client.emails.send(
               {
@@ -100,10 +94,7 @@ export const makeEmailLayerResend = (options: EmailOptions) =>
                 to: delivery.recipient,
                 subject: rendered.subject,
                 text: rendered.body.text,
-                html,
-                ...exactOptional(attachments, (attachments) => ({
-                  attachments,
-                })),
+                html: rendered.body.html,
                 ...headers(rendered.metadata),
               },
               { idempotencyKey: delivery.idempotencyKey },

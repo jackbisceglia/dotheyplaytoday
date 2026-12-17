@@ -256,10 +256,6 @@ ones into `data-themes` on `<html>`, and `global.css` hangs a light strand along
 the top of every page, snows on the landing hero, and on Christmas swaps the
 hero ball for an ornament.
 
-Mail clients cannot load a dev stage's `localhost` images, so the Resend layer
-fetches any loopback `<img>` source and sends it as an inline `cid:`
-attachment. Public production URLs pass through untouched.
-
 The operations Worker owns feedback's administrator config, digest rendering,
 and a static Resend email layer with its operations-specific sender; `core`
 retains the generic email rendering and provider boundaries used by that

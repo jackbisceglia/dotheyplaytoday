@@ -5,7 +5,7 @@ import type {
   CreateEmailRequestOptions,
   CreateEmailResponse,
 } from "resend";
-import { afterEach, beforeEach, vi } from "vitest";
+import { beforeEach, vi } from "vitest";
 
 import { EmailRequestError, EmailResponseError } from "../errors.js";
 import { notification } from "../../notifier/__tests__/fixtures.js";
@@ -318,58 +318,4 @@ describe("EmailLayerResend", () => {
       expect(resendMock.send).toHaveBeenCalledOnce();
     }),
   );
-  describe("local images", () => {
-    const sendHtml = (html: string) =>
-      Effect.gen(function* () {
-        const email = yield* Email;
-        yield* email.send(
-          { recipient: notification.user.email, idempotencyKey: "local" },
-          { ...rendered, body: { ...rendered.body, html } },
-        );
-      }).pipe(Effect.provide(EmailLayerTest));
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
-    });
-
-    it.effect("embeds loopback images as inline attachments", () =>
-      Effect.gen(function* () {
-        const fetchMock = vi.fn(() =>
-          Promise.resolve(new Response(new Uint8Array([1, 2, 3]))),
-        );
-        vi.stubGlobal("fetch", fetchMock);
-        resendMock.send.mockResolvedValue(successResponse);
-
-        yield* sendHtml(
-          '<img src="http://localhost:4321/email/headlines/a.png" /><img src="https://dotheyplay.today/b.png" />',
-        );
-
-        expect(fetchMock).toHaveBeenCalledOnce();
-        const [payload] = resendMock.send.mock.calls[0] ?? [];
-        expect(payload?.html).toBe(
-          '<img src="cid:local-image-0" /><img src="https://dotheyplay.today/b.png" />',
-        );
-        expect(payload?.attachments).toEqual([
-          { content: "AQID", contentId: "local-image-0", filename: "a.png" },
-        ]);
-      }),
-    );
-
-    it.effect("keeps the URL when a loopback image cannot be fetched", () =>
-      Effect.gen(function* () {
-        vi.stubGlobal(
-          "fetch",
-          vi.fn(() => Promise.resolve(new Response(null, { status: 404 }))),
-        );
-        resendMock.send.mockResolvedValue(successResponse);
-
-        const html = '<img src="http://localhost:4321/missing.png" />';
-        yield* sendHtml(html);
-
-        const [payload] = resendMock.send.mock.calls[0] ?? [];
-        expect(payload?.html).toBe(html);
-        expect(payload?.attachments).toBeUndefined();
-      }),
-    );
-  });
 });
