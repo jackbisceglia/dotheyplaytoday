@@ -841,8 +841,54 @@ body::before {
 }
 
 /* Reserve up to one screen for the initial grid while the catalog loads. */
-.signup:has(> [role="status"]) {
+.signup:has(.signup-loading) {
   min-height: min(100svh, var(--loading-height));
+}
+
+/* The loading cue sits at the far end of the title row, and the title stays
+   where the loaded title renders. The cue waits out quick loads so most
+   visitors never see it. */
+.signup-loading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.signup-loading-cue {
+  display: inline-flex;
+  gap: 5px;
+  animation: reduced-fade 240ms ease-out 450ms both;
+}
+
+.signup-loading-cue > i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--kelly);
+  animation: signup-cue-pulse 1.05s ease-in-out infinite both;
+}
+
+.signup-loading-cue > i:nth-of-type(2) {
+  animation-delay: 150ms;
+}
+
+.signup-loading-cue > i:nth-of-type(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes signup-cue-pulse {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.75);
+  }
+
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .signup::before {
@@ -874,15 +920,16 @@ body::before {
   gap: var(--row-gap) var(--grid-gap);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .signup-form {
-    transition: opacity 160ms ease-out;
-  }
+/* When the catalog arrives, the league pills are simply there and the rest of
+   the picker fades in under them. The form mounts once, so picking teams
+   never replays this. */
+.signup-form > :not(.form-section:has(.league-row)) {
+  transition: opacity 360ms ease-out;
+}
 
-  @starting-style {
-    .signup-form {
-      opacity: 0;
-    }
+@starting-style {
+  .signup-form > :not(.form-section:has(.league-row)) {
+    opacity: 0;
   }
 }
 
@@ -2191,6 +2238,23 @@ select.form-input {
   .team-card[data-rejected="true"],
   .ufc-fighter-row[data-rejected="true"] {
     animation: none;
+  }
+
+  .signup-loading-cue > i {
+    animation-name: reduced-pulse;
+    transform: none;
+  }
+}
+
+@keyframes reduced-pulse {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+  }
+
+  35% {
+    opacity: 1;
   }
 }
 
