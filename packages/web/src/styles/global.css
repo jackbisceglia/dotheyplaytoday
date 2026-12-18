@@ -845,13 +845,14 @@ body::before {
   min-height: min(100svh, var(--loading-height));
 }
 
-/* The loading cue trails the title on its baseline, like an ellipsis, and the
-   title stays where the loaded title renders. The cue waits out quick loads
-   so most visitors never see it. */
+/* The loading cue sits at the far end of the title row, and the title stays
+   where the loaded title renders. The cue waits out quick loads so most
+   visitors never see it. */
 .signup-loading {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .signup-loading-cue {
