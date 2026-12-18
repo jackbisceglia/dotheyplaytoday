@@ -918,33 +918,6 @@ body::before {
   gap: var(--row-gap) var(--grid-gap);
 }
 
-/* The picker settles in as one piece when the catalog arrives. It mounts
-   once, so picking teams never replays this. */
-.signup-form {
-  transition: opacity 360ms ease-out;
-}
-
-@starting-style {
-  .signup-form {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .signup-form {
-    transition:
-      opacity 360ms ease-out,
-      translate 480ms var(--ease-out);
-  }
-
-  @starting-style {
-    .signup-form {
-      opacity: 0;
-      translate: 0 6px;
-    }
-  }
-}
-
 /* Delivery sits apart from the picker it follows. */
 .signup-form > .form-section:has(.form-fields) {
   margin-top: var(--row-gap);
