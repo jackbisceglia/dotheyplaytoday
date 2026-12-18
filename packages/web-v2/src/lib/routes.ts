@@ -22,5 +22,7 @@ export const AppRoute = Route.union({
   NotFound: Route.make("/*"),
 });
 
+export const HomeRoute = AppRoute.subset(["Home"]);
+
 export const AppNavigation = Router.navigable(AppRoute);
 export type AppRouteValue = typeof AppRoute.Type;

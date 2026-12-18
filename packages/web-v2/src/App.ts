@@ -1,9 +1,10 @@
 import { Schema } from "effect";
-import { Router, UiSchema } from "effect/ui";
+import { Router, UiSchema, type Component } from "effect/ui";
 import { Html } from "effect/ui/html";
 
 import { SessionProvider } from "./lib/auth/session.js";
 import { AppRoute } from "./lib/routes.js";
+import { Home } from "./pages/Home.js";
 import { Landing } from "./pages/Landing.js";
 import { NotFound } from "./pages/NotFound.js";
 import { AppShell } from "./ui/AppShell.js";
@@ -65,21 +66,22 @@ export const App = Html.component({
     return SessionProvider(h, {
       key: "session",
       view: (session) =>
-        Toast(h, () =>
+        Toast<
+          typeof AppMessage.Type,
+          Component.Requirements<
+            | typeof Landing
+            | typeof Home
+            | typeof RoutePlaceholder
+            | typeof NotFound
+          >
+        >(h, () =>
           AppRoute.match(route, {
             Landing: (landingRoute) =>
               Landing(h, {
                 key,
                 props: { route: landingRoute, sessionStatus: session.status },
               }),
-            Home: () =>
-              RoutePlaceholder(h, {
-                key,
-                props: {
-                  title: "Home",
-                  note: "Dashboard lands in PR 4.",
-                },
-              }),
+            Home: (homeRoute) => Home(h, { key, props: { route: homeRoute } }),
             Feedback: () =>
               RoutePlaceholder(h, {
                 key,
