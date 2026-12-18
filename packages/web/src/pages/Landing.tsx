@@ -68,10 +68,15 @@ export function Landing() {
         <section class="signup" id="signup" aria-labelledby="signup-title">
           <Loading
             fallback={
-              <>
+              <div class="signup-loading">
                 <SignupTitle />
-                <p role="status">Loading teams…</p>
-              </>
+                <span class="signup-loading-cue" role="status">
+                  <span class="visually-hidden">Loading teams…</span>
+                  <i aria-hidden="true" />
+                  <i aria-hidden="true" />
+                  <i aria-hidden="true" />
+                </span>
+              </div>
             }
           >
             {Result.match(result(), {
