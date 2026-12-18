@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <script>
+      try {
+        if (
+          location.pathname === "/" &&
+          localStorage.getItem("dtpt.authenticated") === "1"
+        ) {
+          location.replace("/home");
+        }
+      } catch {}
+    </script>
+    <meta property="og:image" content="__DTPT_OG_IMAGE__" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+  </head>
+  <body>
+    <div id="app"><!--app-html--></div>
+    <script type="module" src="/src/entry.client.ts"></script>
+  </body>
+</html>

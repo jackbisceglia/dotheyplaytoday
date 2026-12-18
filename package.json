@@ -23,6 +23,7 @@
     "@core": "pnpm -F @dtpt/core",
     "@data": "pnpm -F @dtpt/data",
     "@web": "pnpm -F @dtpt/web",
+    "@web-v2": "pnpm -F @dtpt/web-v2",
     "@api": "pnpm -F @dtpt/api",
     "@jobs": "pnpm -F @dtpt/jobs",
     "prepare": "pnpm exec effect-tsgo patch --typescript --tsrs"

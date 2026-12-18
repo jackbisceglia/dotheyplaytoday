@@ -1,0 +1,448 @@
+@import "../../web/src/styles/global.css";
+
+/* ── Login: Dialog (> 560px) ─────────────────────────────────────────── */
+
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 13, 9, 0.84);
+  opacity: 1;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.modal-viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.login-modal:focus {
+  outline: none;
+}
+
+.login-modal[data-starting-style],
+.login-modal[data-ending-style] {
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+}
+
+/* Exit is quicker than entry. The kit waits for the popup's transitions. */
+.login-modal[data-ending-style] {
+  transition-duration: 160ms;
+}
+
+/* ── Login: Drawer (≤ 560px) ─────────────────────────────────────────── */
+
+.modal-scrim[data-drawer-backdrop] {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 320ms var(--ease-drawer);
+}
+
+.modal-scrim[data-starting-style],
+.modal-scrim[data-ending-style] {
+  opacity: 0;
+}
+
+.modal-scrim[data-ending-style] {
+  transition-duration: 160ms;
+}
+
+.modal-scrim[data-swiping] {
+  transition: none;
+}
+
+.drawer-viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: var(--drawer-keyboard-inset, 0px);
+}
+
+.login-drawer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - 32px);
+  border: 0;
+  border-top: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: 0 -8px 0 var(--kelly);
+  transform: translateY(
+    calc(
+      var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)
+    )
+  );
+  transition:
+    transform 320ms var(--ease-drawer),
+    opacity 180ms var(--ease-out);
+}
+
+.login-drawer:focus {
+  outline: none;
+}
+
+/* Rubber-band: a damped upward pull shows paper below, never page. */
+.login-drawer::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 100dvh;
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.login-drawer-handle {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 48px;
+  height: 6px;
+  margin-left: -24px;
+  background: var(--ink);
+}
+
+.login-drawer-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 48px 24px calc(32px + env(safe-area-inset-bottom));
+}
+
+/* The extra 8px clears the kelly shadow above the top border. */
+.login-drawer[data-starting-style],
+.login-drawer[data-ending-style] {
+  transform: translateY(calc(100% + 8px));
+}
+
+.login-drawer[data-ending-style] {
+  transition-duration: 240ms;
+}
+
+.login-drawer[data-swipe-dismiss] {
+  transition-duration: calc(var(--drawer-swipe-strength, 1) * 400ms);
+}
+
+.login-drawer[data-swiping] {
+  transition-duration: 0ms;
+  user-select: none;
+}
+
+/* ── Tooltip (ComingSoon) ────────────────────────────────────────────── */
+
+/* Reset the popover's default box. The kit writes position, inset and
+   margin, and its inline sideOffset padding beats `padding: 0`. */
+.tooltip-positioner {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  pointer-events: none;
+  transition:
+    display 150ms allow-discrete,
+    overlay 150ms allow-discrete;
+}
+
+.tooltip-popup {
+  width: max-content;
+  max-width: min(220px, 80vw);
+  padding: 6px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: none;
+  transform-origin: var(--transform-origin, top center);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+.tooltip-popup[data-closed] {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.95);
+}
+
+.tooltip-popup[data-side="top"][data-closed] {
+  transform: translateY(4px) scale(0.95);
+}
+
+@starting-style {
+  .tooltip-popup[data-open] {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+  }
+
+  .tooltip-popup[data-side="top"][data-open] {
+    transform: translateY(4px) scale(0.95);
+  }
+}
+
+/* Escape/click dismissals and in-group handoffs swap instantly. */
+.tooltip-popup[data-instant="dismiss"],
+.tooltip-popup[data-instant="delay"],
+.tooltip-positioner:has(> [data-instant="dismiss"]),
+.tooltip-positioner:has(> [data-instant="delay"]) {
+  transition: none;
+}
+
+/* ── Toast ───────────────────────────────────────────────────────────── */
+
+/* Top-layer popover: z-index has no effect, so reset the default box. */
+.toast-viewport {
+  position: fixed;
+  inset: auto auto 16px 16px;
+  width: min(340px, calc(100vw - 32px));
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  display: flex;
+  flex-direction: column-reverse; /* index 0 (newest) sits at the bottom */
+  gap: 8px;
+}
+
+.toast-viewport:focus-visible {
+  outline: 3px solid var(--kelly);
+  outline-offset: 4px;
+}
+
+/* Wait above the fixed Save/Cancel bar. */
+body:has(.dashboard-form[data-editing="true"]) .toast-viewport {
+  bottom: calc(
+    var(--dashboard-actions-height) + 16px + env(safe-area-inset-bottom)
+  );
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 var(--kelly);
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.35;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  translate: var(--toast-swipe-movement-x, 0px)
+    var(--toast-swipe-movement-y, 0px);
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out),
+    translate 220ms var(--ease-out);
+}
+
+.toast:focus-visible {
+  outline: 3px solid var(--kelly);
+  outline-offset: 2px;
+}
+
+.toast[data-starting-style],
+.toast[data-ending-style] {
+  opacity: 0;
+  transform: translateY(24%) scale(0.98);
+}
+
+.toast[data-ending-style] {
+  transition-duration: 160ms;
+}
+
+/* A swipe dismissal carries on in the direction it was thrown. */
+.toast[data-ending-style][data-swipe-direction="left"] {
+  transform: none;
+  translate: calc(-100% - 24px) 0;
+}
+
+.toast[data-ending-style][data-swipe-direction="down"] {
+  transform: none;
+  translate: 0 calc(100% + 24px);
+}
+
+.toast[data-swiping] {
+  transition: none;
+  user-select: none;
+}
+
+.toast[data-limited] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-description {
+  margin-top: 2px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.toast-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px -6px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.toast-close:active {
+  transform: scale(0.92);
+}
+
+.toast-close:focus-visible {
+  outline: 3px solid var(--kelly);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toast-close:hover {
+    color: var(--kelly);
+  }
+}
+
+@media (max-width: 600px) {
+  .toast-viewport {
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}
+
+/* ── League bar (Tabs): aria-selected mirrors aria-pressed 1:1 ───────── */
+/* :active, aria-disabled and :focus-visible in global.css don't depend
+   on aria-pressed, so they already cover tabs. */
+
+.league-pill[aria-selected="true"] {
+  background: var(--kelly);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .league-pill[aria-selected="false"]:not(:disabled):not(
+      [aria-disabled="true"]
+    ):hover {
+    background: var(--kelly-wash);
+  }
+}
+
+.dashboard-picker .league-pill[aria-selected="true"] {
+  box-shadow: none;
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────── */
+/* Matches global.css:1736-1806: movement collapses, a gentle opacity
+   fade stays. A sheet still follows the finger (direct manipulation),
+   but releases and exits fade in place instead of sliding. */
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-scrim,
+  .modal-scrim[data-drawer-backdrop] {
+    transition: opacity 160ms ease;
+  }
+
+  .modal-scrim[data-swiping] {
+    transition: none;
+  }
+
+  /* Higher specificity than global.css's `.login-modal { transform: none }`,
+     which the state rules above would otherwise beat. */
+  .login-modal,
+  .login-modal[data-starting-style],
+  .login-modal[data-ending-style] {
+    transform: none;
+    transition: opacity 160ms ease;
+  }
+
+  .login-drawer {
+    transition: opacity 160ms ease;
+  }
+
+  .login-drawer[data-starting-style],
+  .login-drawer[data-ending-style] {
+    opacity: 0;
+    transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  }
+
+  .login-drawer[data-swipe-dismiss],
+  .login-drawer[data-ending-style] {
+    transition-duration: 160ms;
+  }
+
+  .tooltip-positioner {
+    transition:
+      display 120ms allow-discrete,
+      overlay 120ms allow-discrete;
+  }
+
+  .tooltip-popup,
+  .tooltip-popup[data-closed],
+  .tooltip-popup[data-side="top"][data-closed] {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+
+  @starting-style {
+    .tooltip-popup[data-open],
+    .tooltip-popup[data-side="top"][data-open] {
+      transform: none;
+    }
+  }
+
+  .toast,
+  .toast[data-starting-style],
+  .toast[data-ending-style] {
+    transform: none;
+    transition: opacity 160ms ease;
+  }
+
+  /* A swipe dismissal fades from where it was released. */
+  .toast[data-ending-style][data-swipe-direction] {
+    translate: var(--toast-swipe-movement-x, 0px)
+      var(--toast-swipe-movement-y, 0px);
+  }
+
+  .toast-close,
+  .toast-close:active {
+    transform: none;
+    transition: color 150ms ease;
+  }
+}
