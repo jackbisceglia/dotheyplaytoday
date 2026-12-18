@@ -845,12 +845,13 @@ body::before {
   min-height: min(100svh, var(--loading-height));
 }
 
-/* The loading cue sits beside the title, which stays where the loaded title
-   renders. It waits out quick loads so most visitors never see it. */
+/* The loading cue trails the title on its baseline, like an ellipsis, and the
+   title stays where the loaded title renders. The cue waits out quick loads
+   so most visitors never see it. */
 .signup-loading {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: baseline;
+  gap: 10px;
 }
 
 .signup-loading-cue {
@@ -916,6 +917,19 @@ body::before {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--row-gap) var(--grid-gap);
+}
+
+/* When the catalog arrives, the league pills are simply there and the rest of
+   the picker fades in under them. The form mounts once, so picking teams
+   never replays this. */
+.signup-form > :not(.form-section:has(.league-row)) {
+  transition: opacity 360ms ease-out;
+}
+
+@starting-style {
+  .signup-form > :not(.form-section:has(.league-row)) {
+    opacity: 0;
+  }
 }
 
 /* Delivery sits apart from the picker it follows. */
