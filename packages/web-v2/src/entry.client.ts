@@ -8,6 +8,7 @@ import { BrowserRouter, HtmlHydrate } from "effect/ui/html";
 
 import { App } from "./App.js";
 import { makeLoginCommandLayers } from "./features/auth/Login.js";
+import { SubmitSignup } from "./features/signup/SignupForm.js";
 import { BrowserHttpClient } from "./lib/api.js";
 import { AuthClient, AuthClientLive } from "./lib/auth/client.js";
 import { RefetchSession } from "./lib/auth/session.js";
@@ -42,6 +43,7 @@ const fiber = HtmlHydrate.hydrate(
   Layer.provide(BrowserRouter.layer({ routes: AppRoute })),
   Layer.provide(GetSubjects.layer),
   Layer.provide(RetrySubjects.layer),
+  Layer.provide(SubmitSignup.layer),
   Layer.provide(RefetchSession.layer),
   Layer.provide(Layer.unwrap(Effect.map(AuthClient, makeLoginCommandLayers))),
   Layer.provide(AuthClientLive),
