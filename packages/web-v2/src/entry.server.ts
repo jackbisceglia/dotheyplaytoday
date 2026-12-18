@@ -16,7 +16,9 @@ import documentShell from "virtual:dtpt/document-shell";
 import { App } from "./App.js";
 import { makeLoginCommandLayers } from "./features/auth/Login.js";
 import { UpdateSubscriptions } from "./features/dashboard/EditPicks.js";
+import { SubmitFeedback } from "./features/feedback/FeedbackForm.js";
 import { SubmitSignup } from "./features/signup/SignupForm.js";
+import { SubmitUnsubscribe } from "./features/unsubscribe/Confirmation.js";
 import { AuthClient, AuthClientLive } from "./lib/auth/client.js";
 import { RefetchSession } from "./lib/auth/session.js";
 import { GetEvents, RetryEvents } from "./lib/queries/events.js";
@@ -47,6 +49,8 @@ export function makeServerServices(env: Cloudflare.Env) {
     SignOut.layer,
     RetrySubjects.layer,
     SubmitSignup.layer,
+    SubmitFeedback.layer,
+    SubmitUnsubscribe.layer,
     RefetchSession.layer,
     Layer.unwrap(Effect.map(AuthClient, makeLoginCommandLayers)),
   ).pipe(

@@ -30,7 +30,9 @@ import { GetSubjects, RetrySubjects } from "../../../lib/queries/subjects.js";
 import { AppRoute } from "../../../lib/routes.js";
 import { SignOut } from "../../../pages/Home.js";
 import { makeLoginCommandLayers } from "../../auth/Login.js";
+import { SubmitFeedback } from "../../feedback/FeedbackForm.js";
 import { SubmitSignup } from "../../signup/SignupForm.js";
+import { SubmitUnsubscribe } from "../../unsubscribe/Confirmation.js";
 import { UpdateSubscriptions } from "../EditPicks.js";
 
 function team(index: number, name: string) {
@@ -251,6 +253,10 @@ function run<E>(
     RefetchSession.toLayer(() => Effect.void),
     makeLoginCommandLayers(auth),
     SubmitSignup.toLayer(() => Effect.die(new Error("Unexpected signup"))),
+    SubmitFeedback.toLayer(() => Effect.die(new Error("Unexpected feedback"))),
+    SubmitUnsubscribe.toLayer(() =>
+      Effect.die(new Error("Unexpected unsubscribe")),
+    ),
     GetPreferences.toLayer(() =>
       Effect.suspend(() => {
         reads.preferences++;
