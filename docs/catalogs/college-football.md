@@ -30,6 +30,8 @@ and official sources for sport-specific differences:
 
 ## Schedule snapshot and refresh
 
+The [December 19 ledger](./college-football-2026-12-19.md) adds confirmed BYU–Georgia in the Peach Bowl, bringing the catalog to 806 games. Other unresolved CFP opponents remain excluded.
+
 The [December 7 maintenance ledger](./college-football-2026-12-07.md) adds 37
 confirmed bowl and CFP first-round games through January 2, bringing the catalog
 to 805 games. Later CFP rounds remain excluded until actual opponents are known.
