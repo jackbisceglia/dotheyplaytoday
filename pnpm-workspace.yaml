@@ -2,20 +2,20 @@ packages:
   - packages/*
 
 catalog:
-  "@alchemy.run/cloudflare": 2.0.0-beta.87
-  "@alchemy.run/cloudflare-runtime": 2.0.0-beta.87
-  "@alchemy.run/drizzle": 2.0.0-beta.87
-  "@alchemy.run/planetscale": 2.0.0-beta.87
-  "@alchemy.run/test": 2.0.0-beta.87
-  "@effect/platform-node": 4.1.7
-  "@effect/sql-pg": 4.1.7
+  "@alchemy.run/cloudflare": 2.0.0-beta.88
+  "@alchemy.run/cloudflare-runtime": 2.0.0-beta.88
+  "@alchemy.run/drizzle": 2.0.0-beta.88
+  "@alchemy.run/planetscale": 2.0.0-beta.88
+  "@alchemy.run/test": 2.0.0-beta.88
+  "@effect/platform-node": 4.2.1
+  "@effect/sql-pg": 4.2.1
   "@effect/tsgo": 0.63.0
-  "@effect/vitest": 4.1.7
-  "@types/pg": 8.15.5
-  alchemy: 2.0.0-beta.87
+  "@effect/vitest": 4.2.1
+  "@types/pg": 8.20.0
+  alchemy: 2.0.0-beta.88
   better-auth: 1.7.2
   drizzle-orm: 1.0.0-rc.5
-  effect: 4.1.7
+  effect: 4.2.1
   pg: 8.22.0
   resend: ^6.9.1
 

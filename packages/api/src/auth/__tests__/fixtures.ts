@@ -70,6 +70,29 @@ export type AuthFixtureOptions = {
   readonly env?: Record<string, string | undefined>;
 };
 
+export const mockWorkerExecutionContext = (pending: Promise<unknown>[]) =>
+  Layer.mock(Cloudflare.WorkerExecutionContext, {
+    exports: {},
+    cache: { purge: () => Effect.die("Cache is not used by auth") },
+    raw: {
+      waitUntil: (promise) => {
+        pending.push(promise);
+      },
+      passThroughOnException: () => undefined,
+      exports: {},
+      props: {},
+      mapVirtualHost: () => {
+        throw new Error("Virtual hosts are not used by auth");
+      },
+      abort: () => {
+        throw new Error("Unexpected auth request abort");
+      },
+      get tracing(): never {
+        throw new Error("Tracing is not used by auth");
+      },
+    },
+  });
+
 export const makeAuthFixture = async (options?: AuthFixtureOptions) => {
   const database = storage.current;
   if (!database) throw new Error("Missing test database");
@@ -106,20 +129,7 @@ export const makeAuthFixture = async (options?: AuthFixtureOptions) => {
     ),
     Layer.succeed(Stage, options?.stage ?? "production"),
     Layer.mock(Id, {}),
-    Layer.mock(Cloudflare.WorkerExecutionContext, {
-      exports: {},
-      cache: { purge: () => Effect.die("Cache is not used by auth") },
-      raw: {
-        waitUntil: (promise) => {
-          pending.push(promise);
-        },
-        passThroughOnException: () => undefined,
-        props: {},
-        get tracing(): never {
-          throw new Error("Tracing is not used by auth");
-        },
-      },
-    }),
+    mockWorkerExecutionContext(pending),
   );
   const makeAuth = () =>
     Effect.runPromise(

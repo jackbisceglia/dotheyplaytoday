@@ -1,6 +1,5 @@
-import { makeAuthFixture } from "./fixtures.js";
+import { makeAuthFixture, mockWorkerExecutionContext } from "./fixtures.js";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Effect, Layer, Redacted } from "effect";
 import { Pool } from "pg";
 import { EmailResponseError } from "@dtpt/core/modules/email/errors";
@@ -158,20 +157,7 @@ describe("authentication boundaries", () => {
               id: "auth-test",
               env: {},
             }),
-            Layer.mock(Cloudflare.WorkerExecutionContext, {
-              exports: {},
-              cache: { purge: () => Effect.die("Cache is not used by auth") },
-              raw: {
-                waitUntil: (promise) => {
-                  pending.push(promise);
-                },
-                passThroughOnException: () => undefined,
-                props: {},
-                get tracing(): never {
-                  throw new Error("Tracing is not used by auth");
-                },
-              },
-            }),
+            mockWorkerExecutionContext(pending),
           ]),
           Effect.scoped,
         ),

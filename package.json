@@ -30,7 +30,7 @@
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",
     "@alchemy.run/planetscale": "catalog:",
-    "@cloudflare/workers-types": "4.20260626.1",
+    "@cloudflare/workers-types": "5.20261129.1",
     "@effect/platform-node": "catalog:",
     "@effect/tsgo": "catalog:",
     "@oxlint/plugins": "1.87.0",
@@ -51,8 +51,8 @@
   },
   "pnpm": {
     "overrides": {
-      "effect": "4.1.7",
-      "@effect/platform-node-shared": "4.1.7",
+      "effect": "4.2.1",
+      "@effect/platform-node-shared": "4.2.1",
       "vite": "8.2.1",
       "vitest": "5.0.3",
       "ws": "8.22.0"
