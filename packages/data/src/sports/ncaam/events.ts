@@ -325,7 +325,7 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401929287", "2026-11-26T00:30:00Z", "Mississippi State Bulldogs", "Wake Forest Demon Deacons"],
   ["401909731", "2026-12-02T02:00:00Z", "LSU Tigers", "Wake Forest Demon Deacons"],
   ["401909734", "2026-12-16T02:00:00Z", "Wake Forest Demon Deacons", "Gardner-Webb Runnin' Bulldogs"],
-  ["401909735", "2026-12-19T20:30:00Z", "Wake Forest Demon Deacons", "West Virginia Mountaineers"],
+  ["401909735", "2026-12-19T20:45:00Z", "Wake Forest Demon Deacons", "West Virginia Mountaineers"],
   ["401918106", "2027-01-02T20:30:00Z", "Wake Forest Demon Deacons", "Virginia Tech Hokies"],
   ["401918108", "2027-01-06T00:00:00Z", "SMU Mustangs", "Wake Forest Demon Deacons"],
   ["401918125", "2027-01-09T17:00:00Z", "Clemson Tigers", "Wake Forest Demon Deacons"],
@@ -2193,6 +2193,7 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401922536", "2027-01-09T01:00:00Z", "Belmont Bruins", "Illinois State Redbirds"],
   ["401927649", "2027-01-09T02:00:00Z", "Wichita State Shockers", "UAB Blazers"],
   ["401911424", "2027-01-09T02:00:00Z", "Nevada Wolf Pack", "Hawai'i Rainbow Warriors"],
+  ["401922526", "2027-01-01T21:00:00Z", "Murray State Racers", "Drake Bulldogs"],
 ];
 
 export const events: readonly NcaamSportEventSeed[] = Schedule.map(
