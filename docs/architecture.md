@@ -613,7 +613,7 @@ new endpoint; no legacy API alias is needed.
 
 ## Infrastructure dependencies
 
-The infrastructure uses Alchemy beta.87, Effect 4.1.7, and Drizzle
+The infrastructure uses Alchemy beta.88, Effect 4.2.1, and Drizzle
 `1.0.0-rc.5`. The Alchemy Drizzle bridge declares an exact peer on the
 final Drizzle release candidate. Effect's platform and SQL packages share
 the same Effect version. The workspace pins `ws` to keep a single Alchemy

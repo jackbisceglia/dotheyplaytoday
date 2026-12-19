@@ -3,6 +3,7 @@
 
 import type { ReactElement, ReactNode } from "react";
 import { exactOptional } from "@dtpt/core/lib/utils";
+import * as Base64 from "effect/encoding/Base64";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,7 +34,7 @@ async function cached(file: string, url: string): Promise<Buffer> {
     }
 
     await mkdir(path.dirname(target), { recursive: true });
-    await writeFile(target, Buffer.from(await response.arrayBuffer()));
+    await writeFile(target, new Uint8Array(await response.arrayBuffer()));
   }
 
   return readFile(target);
@@ -100,7 +101,7 @@ export const svgImage = (
   type: "img",
   key: null,
   props: {
-    src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+    src: `data:image/svg+xml;base64,${Base64.encode(svg)}`,
     width,
     height,
     style,
