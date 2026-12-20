@@ -30,6 +30,8 @@ and official sources for sport-specific differences:
 
 ## Schedule snapshot and refresh
 
+The [December 20 ledger](./college-football-2026-12-20.md) adds the three remaining confirmed CFP quarterfinals, bringing the catalog to 809 games. Semifinal and final opponents remain unresolved.
+
 The [December 19 ledger](./college-football-2026-12-19.md) adds confirmed BYU–Georgia in the Peach Bowl, bringing the catalog to 806 games. Other unresolved CFP opponents remain excluded.
 
 The [December 7 maintenance ledger](./college-football-2026-12-07.md) adds 37
