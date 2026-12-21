@@ -15,7 +15,6 @@ The workflow builds first because the root stack imports compiled package
 outputs, then runs the repository checks before applying:
 
 ```sh
-pnpm run deploy --stage production --yes --include SeedProduction
 pnpm run deploy --stage production --yes
 ```
 
@@ -86,11 +85,10 @@ deploy-on-main operational.
 
 ## Local deployment
 
-To match CI, run the filtered deploy first and continue only on success.
+The existing local command remains:
 
 ```sh
-pnpm run deploy --stage production --env-file .env.production --include SeedProduction &&
-  pnpm run deploy --stage production --env-file .env.production
+pnpm run deploy --stage production --env-file .env.production
 ```
 
 Run `pnpm build` first from a fresh checkout because `alchemy.run.ts` imports
@@ -203,12 +201,11 @@ schedule changes. `SeedProduction` still uses only the database target and
 `CatalogDeployRevision` as inputs. Any bump imports the entire checked-in
 catalog, including any unbumped edits in other collections.
 
-The filtered deploy runs the seed if needed. The full deploy reuses its
-result and changes the API Worker's `SUBJECTS_HASH` binding only when the
-seeded subject data changes. Without the filtered pass, a pending seed's
-unknown result can cause an unnecessary API deployment. A previous seed
-with no saved hash uses `unversioned` until the first revision bump establishes
-a baseline. That bump can refresh the API even for a schedule-only change.
+A single Alchemy deployment binds the successful seed's subject hash to the
+API Worker. Older seeds without a saved hash use `unversioned` until the next
+revision bump. When a seed is pending, Alchemy plans the Worker before the
+new hash is known. Even a schedule-only bump can therefore redeploy the API
+and start a cold cache.
 
 ## API route restructure
 

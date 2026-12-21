@@ -305,7 +305,7 @@ describe("catalog deploy revision", () => {
   });
 
   it.live(
-    "requires a revision bump and deploys the API only for changed seeded subjects",
+    "publishes the seeded subjects hash after a successful revision bump in one plan",
     () =>
       Effect.gen(function* () {
         const store: Record<
@@ -315,11 +315,13 @@ describe("catalog deploy revision", () => {
         const observedInputs: { target: string; version: string }[] = [];
 
         let subjects = "original";
-        const deployed: string[] = [];
-        const TestApi = Alchemy.Action("TestApi", (input: { hash: string }) =>
-          Effect.sync(() => {
-            deployed.push(input.hash);
-          }),
+        const publishedHashes: string[] = [];
+        const HashConsumer = Alchemy.Action(
+          "HashConsumer",
+          (input: { hash: string }) =>
+            Effect.sync(() => {
+              publishedHashes.push(input.hash);
+            }),
         );
         const TestSeedAction = Alchemy.Action(
           "SeedProduction",
@@ -358,16 +360,11 @@ describe("catalog deploy revision", () => {
               target,
               version,
             });
-            yield* TestApi({ hash });
-            const seed = yield* Alchemy.Plan.make(stack, {
-              include: ["SeedProduction"],
-            });
-            yield* Alchemy.apply(seed);
+            yield* HashConsumer({ hash });
             const plan = yield* Alchemy.Plan.make(stack);
-            const planned = seed.actions.SeedProduction?.action;
-            expect(plan.actions.SeedProduction?.action).toBe("noop");
-            if (deployed.at(-1) === subjects || planned === "noop") {
-              expect(plan.actions.TestApi?.action).toBe("noop");
+            const planned = plan.actions.SeedProduction?.action;
+            if (planned === "noop") {
+              expect(plan.actions.HashConsumer?.action).toBe("noop");
             }
             yield* Alchemy.apply(plan);
             return planned;
@@ -416,19 +413,19 @@ describe("catalog deploy revision", () => {
           "run",
         );
 
-        // A schedule-only bump keeps the API binding stable.
-        expect(deployed).toEqual(["original"]);
+        // A schedule-only bump produces the same hash.
+        expect(publishedHashes).toEqual(["original"]);
         subjects = "renamed";
         // Even a subject edit waits for the next bump.
         expect(yield* deployWithVersion("db/production", bumpedRevision)).toBe(
           "noop",
         );
 
-        expect(deployed).toEqual(["original"]);
+        expect(publishedHashes).toEqual(["original"]);
         expect(
           yield* deployWithVersion("db/production", CatalogDeployRevision),
         ).toBe("run");
-        expect(deployed).toEqual(["original", "renamed"]);
+        expect(publishedHashes).toEqual(["original", "renamed"]);
 
         // Changing DB target still triggers a run.
         expect(
@@ -448,7 +445,7 @@ describe("catalog deploy revision", () => {
           deployWithVersion("db/production-next", "failed"),
         );
         expect(failed._tag).toBe("Failure");
-        expect(deployed).toEqual(["original", "renamed"]);
+        expect(publishedHashes).toEqual(["original", "renamed"]);
       }),
   );
 });

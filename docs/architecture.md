@@ -507,10 +507,10 @@ Only the target and collection revisions determine whether production
 seeding runs. A revision bump imports the whole catalog, including other
 checked-in edits. After the transaction succeeds, the seed returns a SHA-256
 hash of subjects sorted by ID, with object keys sorted and feed IDs omitted.
-CI applies `SeedProduction` and its dependencies before planning the full
-stack so Alchemy can compare the saved hash with the API Worker's
-`SUBJECTS_HASH` binding. Changing this binding starts a new Worker version
-with an empty cache. Schedule-only changes keep the same hash.
+The API Worker's `SUBJECTS_HASH` binding depends on that result, so the
+Worker waits for the seed to succeed within the same deployment. Alchemy
+may plan a Worker update on a schedule-only bump because the new hash is
+unknown until the seed runs.
 
 ### Lint policy
 
