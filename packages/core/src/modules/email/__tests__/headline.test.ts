@@ -49,6 +49,7 @@ describe("email headline", () => {
       _tag: "tiled",
       lines: ["Knicks", "play today."],
       image: "https://example.com/email/headlines/knicks-play-today.png",
+      backing: "#169b4d",
       href: "https://example.com/",
     });
   });

@@ -250,9 +250,10 @@ Daily team and UFC reminders can be taken over by a theme. `core`'s
 matches the recipient's local send date and whose optional `appliesTo` accepts
 the subject, so a season opener can cover one league. A theme may override the
 subject line and headline through `copy`; whatever it leaves out stays as usual.
-`winter`, December 1 through January 1, only changes the artwork: a light strand
-and snow. Themed banners live in `email/headlines/<theme>/`, one for each
-subject the theme covers, so a theme ends without a deploy. Their overlays are
+`christmas`, December 25, and `winter`, the rest of December 1 through
+January 1, only change the artwork: the subject's emoji on a bauble hung
+from a lit pine branch, and a light strand with snow. Themed banners live in `email/headlines/<theme>/`, one for each
+subject the theme covers, so a theme ends without a deploy. Their artwork is
 in `web/scripts/holiday.ts`, matched by theme id in `email-headlines.ts`.
 
 The web app registers its own themes in `web/src/lib/themes.ts`, each with a `check()`: `winter`

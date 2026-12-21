@@ -242,7 +242,7 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
       home,
       lines,
       headlineVariant(details),
-      theme?.id,
+      theme,
     );
 
     return yield* Match.value(notification).pipe(

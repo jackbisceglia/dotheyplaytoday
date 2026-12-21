@@ -13,6 +13,8 @@ export const Lines = Schema.NonEmptyArray(Schema.String);
 export const TiledHeadline = Schema.TaggedStruct("tiled", {
   lines: Lines,
   image: Schema.String,
+  /** The artwork's color, behind the alt text while the image is missing. */
+  backing: Schema.String,
   href: Schema.String,
 });
 
@@ -61,10 +63,11 @@ export const makeTiledHeadline = (
   home: string,
   lines: Lines,
   variant?: string,
-  theme?: string,
+  theme?: { readonly id: string; readonly backing?: string },
 ) =>
   TiledHeadline.make({
     lines,
-    image: `${home.replace(/\/+$/, "")}/${buildHeadlineImagePath(lines, variant, theme)}`,
+    image: `${home.replace(/\/+$/, "")}/${buildHeadlineImagePath(lines, variant, theme?.id)}`,
+    backing: theme?.backing ?? "#169b4d",
     href: home,
   });
