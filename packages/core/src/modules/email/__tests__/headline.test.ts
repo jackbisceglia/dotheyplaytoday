@@ -1,15 +1,10 @@
 import { describe, expect, it } from "@effect/vitest";
-import { DateTime } from "effect";
 
 import {
   buildHeadlineImagePath,
   emphasize,
-  headlineSeasonOn,
   makeTiledHeadline,
 } from "../headline.js";
-
-const localDay = (instant: string, zone: string) =>
-  DateTime.makeZonedUnsafe(instant, { timeZone: zone });
 
 describe("email headline", () => {
   it("names the image after the copy", () => {
@@ -30,32 +25,10 @@ describe("email headline", () => {
     ).toBe("email/headlines/aggies-play-today--ncaaf-ta-m.png");
   });
 
-  it("files seasonal artwork in its own folder", () => {
+  it("files themed artwork in its own folder", () => {
     expect(
       buildHeadlineImagePath(["Knicks", "play today."], "nba-NYK", "winter"),
     ).toBe("email/headlines/winter/knicks-play-today--nba-nyk.png");
-  });
-
-  it("picks the season from the recipient's calendar day", () => {
-    expect(headlineSeasonOn(localDay("2026-11-30T17:00:00Z", "UTC"))).toBe(
-      undefined,
-    );
-    expect(headlineSeasonOn(localDay("2026-12-01T17:00:00Z", "UTC"))).toBe(
-      "winter",
-    );
-    expect(headlineSeasonOn(localDay("2026-12-25T17:00:00Z", "UTC"))).toBe(
-      "winter",
-    );
-    expect(headlineSeasonOn(localDay("2027-01-01T17:00:00Z", "UTC"))).toBe(
-      "winter",
-    );
-    expect(headlineSeasonOn(localDay("2027-01-02T17:00:00Z", "UTC"))).toBe(
-      undefined,
-    );
-    // Still November 30 in Los Angeles at 02:00 UTC on December 1.
-    expect(
-      headlineSeasonOn(localDay("2026-12-01T02:00:00Z", "America/Los_Angeles")),
-    ).toBe(undefined);
   });
 
   it("sets the final word of the last line as the accent", () => {

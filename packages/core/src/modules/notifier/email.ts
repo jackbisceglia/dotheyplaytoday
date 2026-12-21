@@ -14,11 +14,7 @@ import { exactOptional } from "../../lib/utils.js";
 import { buildUnsubscribeUrl } from "../../lib/unsubscribe.js";
 import { EmailLayerResend } from "../email/resend.js";
 import { Email, type EmailDelivery } from "../email/service.js";
-import {
-  headlineSeasonOn,
-  type Lines,
-  makeTiledHeadline,
-} from "../email/headline.js";
+import { makeTiledHeadline } from "../email/headline.js";
 import {
   EmailView,
   EventSummary,
@@ -40,11 +36,11 @@ import {
 } from "../events/joined.js";
 import { SportParticipant } from "../events/participants/variants/sport.schema.js";
 import { SubjectDetails } from "../subjects/schema.js";
-import type { SportTeamSubject } from "../subjects/variants/sport.schema.js";
 import type { User } from "../users/schema.js";
 import { NotifierError } from "./errors.js";
 import type { Notification } from "./notification.js";
 import { Notifier } from "./service.js";
+import { dailyCopy, headlineVariant, themeOn } from "./themes.js";
 
 const makeEmailDelivery = (notification: Notification): EmailDelivery => ({
   recipient: notification.user.email,
@@ -166,45 +162,6 @@ const orderBySubject = (
   );
 };
 
-export const gameDayLines = (team: Pick<SportTeamSubject, "name">): Lines => [
-  team.name,
-  "play today.",
-];
-
-/** Team names repeat across leagues, and each team's tile carries its emoji. */
-export const gameDayVariant = (
-  team: Pick<SportTeamSubject, "abbreviation"> & {
-    readonly league: Pick<SportTeamSubject["league"], "id">;
-  },
-) => `${team.league.id}-${team.abbreviation}`;
-
-export const kickoffLines: Lines = ["Football is", "back."];
-
-export const ufcLines: Lines = ["UFC is on", "today."];
-
-// TODO: Generalize this into configurable special events. It is dead after NFL
-// kickoff (2026-09-13), and the NBA opener in October will want a variant with
-// slightly different rules. Instead of deleting it, open a PR that moves the
-// date, league, and header/subject copy into data (likely a database table),
-// so each season opener is a row rather than a code change.
-const shouldIncludeNflKickoffEvent = (
-  events: SportsGameEvents,
-  sendAt: Notification["sendAt"],
-  timezone: User["timezone"],
-) => {
-  const NFL_KICKOFF_DATE = "2026-09-13";
-
-  const hasNflGame = () =>
-    events.some((event) => event.details.leagueId === "nfl");
-
-  /** Local to the recipient: a Pacific Sunday evening is already Monday in UTC. */
-  const isNflKickoffDay = () =>
-    DateTime.formatIsoDate(DateTime.setZone(sendAt, timezone)) ===
-    NFL_KICKOFF_DATE;
-
-  return hasNflGame() && isNflKickoffDay();
-};
-
 const formatStartTime = (startsAt: DateTime.Utc, tz: User["timezone"]) => {
   const userLocaleDateTime = DateTime.setZone(startsAt, tz);
 
@@ -275,20 +232,22 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
       notification.user.unsubscribeToken,
     );
     const cases = createFeedCases();
-    const season = headlineSeasonOn(
+    const details = notification.subject.details;
+    const theme = themeOn(
       DateTime.setZone(notification.sendAt, timezone),
+      details,
+    );
+    const { subject, lines } = dailyCopy(details, theme);
+    const headline = makeTiledHeadline(
+      home,
+      lines,
+      headlineVariant(details),
+      theme?.id,
     );
 
     return yield* Match.value(notification).pipe(
       Match.when(cases.sportsTeamFeed, (notification) =>
         Effect.gen(function* () {
-          const kickoff = shouldIncludeNflKickoffEvent(
-            notification.events,
-            notification.sendAt,
-            timezone,
-          );
-          const playsToday = `${notification.subject.details.name} play today`;
-
           const sharedParticipantTitle = findSharedParticipantTitle(
             notification.events,
           );
@@ -321,17 +280,8 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
           );
 
           return {
-            subject: kickoff ? `Football's back. ${playsToday}.` : playsToday,
-            headline: makeTiledHeadline(
-              home,
-              kickoff
-                ? kickoffLines
-                : gameDayLines(notification.subject.details),
-              kickoff
-                ? undefined
-                : gameDayVariant(notification.subject.details),
-              kickoff ? undefined : season,
-            ),
+            subject,
+            headline,
             blocks: [
               Matchups.make({ items: matchups }),
               Link.make({
@@ -344,16 +294,12 @@ const getEmailViewProps = Effect.fn("NotifierLayerEmail.getEmailViewProps")(
         }),
       ),
       Match.when(cases.mmaFeed, (notification) => {
-        const details = notification.subject.details;
         const followed =
           details._tag === "mma_fighter" ? details.display : undefined;
 
         return Effect.succeed({
-          subject:
-            followed === undefined
-              ? "UFC is on today"
-              : `${followed} fights today`,
-          headline: makeTiledHeadline(home, ufcLines, undefined, season),
+          subject,
+          headline,
           blocks: [
             ...notification.events.map((event) =>
               mmaCardSummary(event, followed, timezone),

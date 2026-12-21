@@ -4,9 +4,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import {
   HeadlineImageSize,
-  HeadlineSeasons,
   buildHeadlineImagePath,
-  type HeadlineSeason,
   type Lines,
 } from "@dtpt/core/modules/email/headline";
 import { confirmationLines } from "@dtpt/core/modules/email/transactional/confirmation";
@@ -15,15 +13,13 @@ import {
   signInLines,
 } from "@dtpt/core/modules/email/transactional/sign-in";
 import {
-  gameDayLines,
-  gameDayVariant,
-  kickoffLines,
-  ufcLines,
-} from "@dtpt/core/modules/notifier/email";
-import type { SportTeamSubject } from "@dtpt/core/modules/subjects/variants/sport.schema";
+  dailyHeadlines,
+  type EmailThemeId,
+} from "@dtpt/core/modules/notifier/themes";
+import { SubjectDetails } from "@dtpt/core/modules/subjects/schema";
 import { weeklyDigestLines } from "@dtpt/core/modules/weekly-digest/email";
 import { SeedCollections } from "@dtpt/data/seed/index";
-import { Predicate } from "effect";
+import { Schema } from "effect";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -144,8 +140,9 @@ const overlay = (body: string): Node =>
     { position: "absolute", top: 0, left: 0 },
   );
 
-const decorFor = () =>
-  holidayDecor({
+/** Each theme's artwork over the banner. */
+const decor: Record<EmailThemeId, Decor> = {
+  winter: holidayDecor({
     width: WIDTH,
     height: FACE,
     mascot: {
@@ -153,7 +150,8 @@ const decorFor = () =>
       y: MASCOT_INSET - 1,
       size: MASCOT,
     },
-  });
+  }),
+};
 
 /**
  * The site's primary button (`.btn-primary`) as a banner: a top-lit kelly
@@ -250,28 +248,21 @@ const fit = async (lines: Lines, file: string) => {
 
 type Headline = {
   readonly lines: Lines;
-  readonly variant?: string;
+  readonly variant?: string | undefined;
   readonly emoji?: string;
-  readonly season?: HeadlineSeason;
+  readonly theme?: EmailThemeId | undefined;
 };
 
-/** Daily reminders also ship each season's artwork. */
-const withSeasons = (headline: Headline): Headline[] => [
-  headline,
-  ...HeadlineSeasons.map((season) => ({ ...headline, season })),
-];
+const decodeDetails = Schema.decodeUnknownSync(SubjectDetails);
 
-const teams = SeedCollections.flatMap((collection) =>
-  collection.subjects.flatMap((subject) =>
-    Predicate.isTagged(subject.details, "sports_team")
-      ? withSeasons({
-          lines: gameDayLines(subject.details),
-          variant: gameDayVariant(subject.details),
-          // lint(anti-slop/require-safety-comment-for-type-assertion): Seed details only leave `apRank` optional, and getSportsLogo reads just the league id and abbreviation.
-          emoji: catalog.getSportsLogo(subject.details as SportTeamSubject),
-        })
-      : [],
-  ),
+const daily = SeedCollections.flatMap((collection) =>
+  collection.subjects.flatMap((subject): Headline[] => {
+    const details = decodeDetails(subject.details);
+    const emoji =
+      details._tag === "sports_team" ? catalog.getSportsLogo(details) : "🥊";
+
+    return dailyHeadlines(details).map((headline) => ({ ...headline, emoji }));
+  }),
 );
 
 const headlines = [
@@ -281,11 +272,9 @@ const headlines = [
       { lines: signInCodeLines },
       { lines: confirmationLines },
       { lines: weeklyDigestLines },
-      { lines: kickoffLines, emoji: "🏈" },
-      ...withSeasons({ lines: ufcLines, emoji: "🥊" }),
-      ...teams,
+      ...daily,
     ].map((headline: Headline) => [
-      buildHeadlineImagePath(headline.lines, headline.variant, headline.season),
+      buildHeadlineImagePath(headline.lines, headline.variant, headline.theme),
       headline,
     ]),
   ),
@@ -297,14 +286,14 @@ await rm(path.join(publicDir, "email/headlines"), {
   force: true,
 });
 
-for (const [file, { lines, emoji, season }] of headlines) {
+for (const [file, { lines, emoji, theme }] of headlines) {
   const size = await fit(lines, file);
   const svg = await satori(
     tile(
       lines,
       size,
       emoji === undefined ? undefined : await loadEmoji(emoji),
-      season === undefined ? undefined : decorFor(),
+      theme === undefined ? undefined : decor[theme],
     ),
     { width: WIDTH * SCALE, height: HEIGHT * SCALE, fonts },
   );

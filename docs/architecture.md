@@ -245,12 +245,17 @@ Rerun it after building core and data whenever headline copy, the catalog,
 team emoji, or the artwork changes. Body copy uses each platform's system UI
 font on the client's own background.
 
-Daily team and UFC reminders also ship holiday artwork. `headlineSeasonOn`
-reads the recipient's local send date: December 1 through January 1 is
-`winter` (a light strand and snow). Seasonal banners keep their copy and live
-in `email/headlines/<season>/`, so the season ends without a deploy; the
-renderer's overlays are in `web/scripts/holiday.ts`. The web app registers
-themes in `web/src/lib/themes.ts`, each with a `check()`: `winter`
+Daily team and UFC reminders can be taken over by a theme. `core`'s
+`notifier/themes.ts` lists them, and `themeOn` picks the first whose `on`
+matches the recipient's local send date and whose optional `appliesTo` accepts
+the subject, so a season opener can cover one league. A theme may override the
+subject line and headline through `copy`; whatever it leaves out stays as usual.
+`winter`, December 1 through January 1, only changes the artwork: a light strand
+and snow. Themed banners live in `email/headlines/<theme>/`, one for each
+subject the theme covers, so a theme ends without a deploy. Their overlays are
+in `web/scripts/holiday.ts`, matched by theme id in `email-headlines.ts`.
+
+The web app registers its own themes in `web/src/lib/themes.ts`, each with a `check()`: `winter`
 for December and `christmas` for December 25. `Document` renders the active
 ones into `data-themes` on `<html>`, and `global.css` hangs a light strand along
 the top of every page, snows on the landing hero, and on Christmas swaps the

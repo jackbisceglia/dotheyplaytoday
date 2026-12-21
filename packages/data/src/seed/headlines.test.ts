@@ -1,35 +1,27 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { Predicate } from "effect";
-import {
-  buildHeadlineImagePath,
-  HeadlineSeasons,
-} from "@dtpt/core/modules/email/headline";
-import {
-  gameDayLines,
-  gameDayVariant,
-} from "@dtpt/core/modules/notifier/email";
+import { Schema } from "effect";
+import { buildHeadlineImagePath } from "@dtpt/core/modules/email/headline";
+import { dailyHeadlines } from "@dtpt/core/modules/notifier/themes";
+import { SubjectDetails } from "@dtpt/core/modules/subjects/schema";
 import { weeklyDigestLines } from "@dtpt/core/modules/weekly-digest/email";
 
 import { SeedCollections } from "./index.js";
 
-it("ships a valid headline PNG for every catalog team, in every season, and the weekly digest", () => {
-  const headlines = [
+const decodeDetails = Schema.decodeUnknownSync(SubjectDetails);
+
+it("ships a valid headline PNG for every catalog subject, in every theme, and the weekly digest", () => {
+  const headlines = new Set([
     buildHeadlineImagePath(weeklyDigestLines),
     ...SeedCollections.flatMap((collection) =>
       collection.subjects.flatMap(({ details }) =>
-        Predicate.isTagged(details, "sports_team")
-          ? [undefined, ...HeadlineSeasons].map((season) =>
-              buildHeadlineImagePath(
-                gameDayLines(details),
-                gameDayVariant(details),
-                season,
-              ),
-            )
-          : [],
+        dailyHeadlines(decodeDetails(details)).map(
+          ({ lines, variant, theme }) =>
+            buildHeadlineImagePath(lines, variant, theme),
+        ),
       ),
     ),
-  ];
+  ]);
   for (const file of headlines) {
     const path = new URL(`../../../web/public/${file}`, import.meta.url);
     expect(existsSync(path), path.pathname).toBe(true);
