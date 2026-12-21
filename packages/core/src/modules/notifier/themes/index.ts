@@ -1,7 +1,8 @@
 import { DateTime } from "effect";
 
-import type { Lines } from "../email/headline.js";
-import type { SubjectDetails } from "../subjects/schema.js";
+import type { Lines } from "../../email/headline.js";
+import type { SubjectDetails } from "../../subjects/schema.js";
+import { emailThemes, type EmailThemeId } from "./registry.js";
 
 export type DailyCopy = {
   /** The email's subject line. */
@@ -9,9 +10,6 @@ export type DailyCopy = {
   /** The headline on the banner. */
   readonly lines: Lines;
 };
-
-/** Names the banner folder and the artwork in `web/scripts/email-headlines.ts`. */
-export type EmailThemeId = "winter";
 
 /** A takeover of the daily email. Whatever it leaves out stays as usual. */
 export type EmailTheme = {
@@ -22,14 +20,6 @@ export type EmailTheme = {
   readonly appliesTo?: (subject: SubjectDetails) => boolean;
   readonly copy?: (subject: SubjectDetails) => Partial<DailyCopy>;
 };
-
-/** The first match wins, so narrower themes go first. */
-export const emailThemes: readonly EmailTheme[] = [
-  {
-    id: "winter",
-    on: (day) => day.includes("-12-") || day.endsWith("-01-01"),
-  },
-];
 
 const applies = (theme: EmailTheme, subject: SubjectDetails) =>
   theme.appliesTo?.(subject) ?? true;

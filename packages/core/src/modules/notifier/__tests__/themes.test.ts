@@ -6,7 +6,7 @@ import {
   dailyHeadlines,
   themeOn,
   type EmailTheme,
-} from "../themes.js";
+} from "../themes/index.js";
 import { fighter, notification } from "./fixtures.js";
 
 const celtics = notification.subject.details;

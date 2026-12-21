@@ -246,7 +246,7 @@ team emoji, or the artwork changes. Body copy uses each platform's system UI
 font on the client's own background.
 
 Daily team and UFC reminders can be taken over by a theme. `core`'s
-`notifier/themes.ts` lists them, and `themeOn` picks the first whose `on`
+`notifier/themes/registry.ts` lists them, and `themeOn` picks the first whose `on`
 matches the recipient's local send date and whose optional `appliesTo` accepts
 the subject, so a season opener can cover one league. A theme may override the
 subject line and headline through `copy`; whatever it leaves out stays as usual.

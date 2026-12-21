@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { Schema } from "effect";
 import { buildHeadlineImagePath } from "@dtpt/core/modules/email/headline";
-import { dailyHeadlines } from "@dtpt/core/modules/notifier/themes";
+import { dailyHeadlines } from "@dtpt/core/modules/notifier/themes/index";
 import { SubjectDetails } from "@dtpt/core/modules/subjects/schema";
 import { weeklyDigestLines } from "@dtpt/core/modules/weekly-digest/email";
 

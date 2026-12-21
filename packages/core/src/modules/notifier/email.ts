@@ -40,7 +40,7 @@ import type { User } from "../users/schema.js";
 import { NotifierError } from "./errors.js";
 import type { Notification } from "./notification.js";
 import { Notifier } from "./service.js";
-import { dailyCopy, headlineVariant, themeOn } from "./themes.js";
+import { dailyCopy, headlineVariant, themeOn } from "./themes/index.js";
 
 const makeEmailDelivery = (notification: Notification): EmailDelivery => ({
   recipient: notification.user.email,

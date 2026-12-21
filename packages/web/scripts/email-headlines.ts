@@ -12,10 +12,8 @@ import {
   signInCodeLines,
   signInLines,
 } from "@dtpt/core/modules/email/transactional/sign-in";
-import {
-  dailyHeadlines,
-  type EmailThemeId,
-} from "@dtpt/core/modules/notifier/themes";
+import { dailyHeadlines } from "@dtpt/core/modules/notifier/themes/index";
+import type { EmailThemeId } from "@dtpt/core/modules/notifier/themes/registry";
 import { SubjectDetails } from "@dtpt/core/modules/subjects/schema";
 import { weeklyDigestLines } from "@dtpt/core/modules/weekly-digest/email";
 import { SeedCollections } from "@dtpt/data/seed/index";
