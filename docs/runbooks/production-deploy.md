@@ -15,6 +15,7 @@ The workflow builds first because the root stack imports compiled package
 outputs, then runs the repository checks before applying:
 
 ```sh
+pnpm run deploy --stage production --yes --include SeedProduction
 pnpm run deploy --stage production --yes
 ```
 
@@ -85,10 +86,11 @@ deploy-on-main operational.
 
 ## Local deployment
 
-The existing local command remains:
+To match CI, run the filtered deploy first and continue only on success.
 
 ```sh
-pnpm run deploy --stage production --env-file .env.production
+pnpm run deploy --stage production --env-file .env.production --include SeedProduction &&
+  pnpm run deploy --stage production --env-file .env.production
 ```
 
 Run `pnpm build` first from a fresh checkout because `alchemy.run.ts` imports
@@ -196,17 +198,17 @@ focused tests passed. No test files or test plans are changed in this slice.
 
 ## Catalog seed revisions
 
-`SeedProduction` runs when the database target, `CatalogDeployRevision`, or
-the automatically computed subject hash changes. The first rollout adds the
-hash to the action input and triggers one whole-catalog reimport. Each run
-imports all checked-in collections in one transaction, including edits to
-collections whose revisions did not change.
+Bump the edited collection's `YYYY-MM-DD.N` revision for both subject and
+schedule changes. `SeedProduction` still uses only the database target and
+`CatalogDeployRevision` as inputs. Any bump imports the entire checked-in
+catalog, including any unbumped edits in other collections.
 
-Keep bumping each edited collection's `YYYY-MM-DD.N` revision in its
-`index.ts` for schedule updates. Events and feed IDs are excluded from the
-subject hash. A changed hash triggers a new API Worker version after the seed
-succeeds. The new version starts with an empty subjects cache. Direct database
-edits outside this workflow can take up to 15 minutes to appear.
+The filtered deploy runs the seed if needed. The full deploy reuses its
+result and changes the API Worker's `SUBJECTS_HASH` binding only when the
+seeded subject data changes. Without the filtered pass, a pending seed's
+unknown result can cause an unnecessary API deployment. A previous seed
+with no saved hash uses `unversioned` until the first revision bump establishes
+a baseline. That bump can refresh the API even for a schedule-only change.
 
 ## API route restructure
 

@@ -503,15 +503,14 @@ reordering. Collection `revision` metadata is validated at schema/derivation
 boundaries, omitted as optional on test fixtures, and never written to database
 rows.
 
-Production also computes a SHA-256 digest of subjects sorted by ID, with
-object keys sorted and event feed IDs omitted. A change to this digest,
-the database target, or the collection revisions reruns the entire catalog
-transaction, including any other checked-in edits. The Alchemy
-`SubjectRevision` action captures the seed for ordering and takes only the
-digest as input. When the digest changes, it publishes the new
-`SUBJECT_REVISION` binding after a successful seed, triggering a new API
-Worker version with an empty cache. Schedule-only revisions reuse the
-previous binding.
+Only the target and collection revisions determine whether production
+seeding runs. A revision bump imports the whole catalog, including other
+checked-in edits. After the transaction succeeds, the seed returns a SHA-256
+hash of subjects sorted by ID, with object keys sorted and feed IDs omitted.
+CI applies `SeedProduction` and its dependencies before planning the full
+stack so Alchemy can compare the saved hash with the API Worker's
+`SUBJECTS_HASH` binding. Changing this binding starts a new Worker version
+with an empty cache. Schedule-only changes keep the same hash.
 
 ### Lint policy
 

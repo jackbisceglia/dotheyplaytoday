@@ -9,10 +9,7 @@ import {
   SeedCollectionRevision,
   SeedCollectionRevisionEntries,
 } from "../schema/seed.js";
-import {
-  deriveSubjectRevision,
-  publishSubjectRevision,
-} from "./subject-revision.js";
+import { hashSubjects } from "./hash-subjects.js";
 import { buildDevSeed, devSeedWindow } from "./dev.js";
 import {
   CatalogDeployRevision,
@@ -132,7 +129,7 @@ describe("production seed total uniqueness", () => {
 
 describe("catalog deploy revision", () => {
   it("hashes subject data independently of ordering and schedules", () => {
-    const revision = deriveSubjectRevision(SeedCollections);
+    const revision = hashSubjects(SeedCollections);
     const reordered = SeedCollections.map(({ subjects }) => ({
       subjects: subjects
         .map((subject) => ({
@@ -141,7 +138,7 @@ describe("catalog deploy revision", () => {
         }))
         .reverse(),
     })).reverse();
-    expect(deriveSubjectRevision(reordered)).toBe(revision);
+    expect(hashSubjects(reordered)).toBe(revision);
 
     const [nba] = SeedCollections;
     const team = nba.subjects[0];
@@ -150,10 +147,10 @@ describe("catalog deploy revision", () => {
       ...team,
       details: { ...team.details, display: "New name" },
     };
-    expect(deriveSubjectRevision([{ subjects: [renamed] }])).not.toBe(
-      deriveSubjectRevision([{ subjects: [team] }]),
+    expect(hashSubjects([{ subjects: [renamed] }])).not.toBe(
+      hashSubjects([{ subjects: [team] }]),
     );
-    expect(deriveSubjectRevision(SeedCollections.slice(1))).not.toBe(revision);
+    expect(hashSubjects(SeedCollections.slice(1))).not.toBe(revision);
   });
 
   it("preserves SeedCollections registry order and derives the sorted multiline deploy revision", () => {
@@ -308,7 +305,7 @@ describe("catalog deploy revision", () => {
   });
 
   it.live(
-    "seeds on catalog changes and publishes changed subject revisions only after success",
+    "requires a revision bump and deploys the API only for changed seeded subjects",
     () =>
       Effect.gen(function* () {
         const store: Record<
@@ -317,37 +314,24 @@ describe("catalog deploy revision", () => {
         > = {};
         const observedInputs: { target: string; version: string }[] = [];
 
+        let subjects = "original";
+        const deployed: string[] = [];
+        const TestApi = Alchemy.Action("TestApi", (input: { hash: string }) =>
+          Effect.sync(() => {
+            deployed.push(input.hash);
+          }),
+        );
         const TestSeedAction = Alchemy.Action(
           "SeedProduction",
-          (input: {
-            target: string;
-            version: string;
-            subjectRevision: string;
-          }) =>
+          (input: { target: string; version: string }) =>
             Effect.sync(() => {
-              observedInputs.push({
-                target: input.target,
-                version: input.version,
-              });
-              if (input.subjectRevision === "failed") {
-                throw new Error("Seed failed");
-              }
+              observedInputs.push(input);
+              if (input.version === "failed") throw new Error("Seed failed");
+              return subjects;
             }),
         );
 
-        const revisions: string[] = [];
-        const TestApi = Alchemy.Action(
-          "TestApi",
-          (input: { revision: string }) =>
-            Effect.sync(() => {
-              revisions.push(input.revision);
-            }),
-        );
-        const deployWithVersion = (
-          target: string,
-          version: string,
-          subjectRevision = "first",
-        ) => {
+        const deployWithVersion = (target: string, version: string) => {
           const stack: Alchemy.StackSpec = {
             name: "dotheyplaytoday",
             stage: "production",
@@ -370,22 +354,21 @@ describe("catalog deploy revision", () => {
           );
 
           return Effect.gen(function* () {
-            const seed = yield* TestSeedAction("SeedProduction", {
+            const hash = yield* TestSeedAction("SeedProduction", {
               target,
               version,
-              subjectRevision,
             });
-            const revision = yield* publishSubjectRevision(
-              seed,
-              subjectRevision,
-            );
-            yield* TestApi({ revision });
+            yield* TestApi({ hash });
+            const seed = yield* Alchemy.Plan.make(stack, {
+              include: ["SeedProduction"],
+            });
+            yield* Alchemy.apply(seed);
             const plan = yield* Alchemy.Plan.make(stack);
-            if (revisions.at(-1) === subjectRevision) {
-              expect(plan.actions.SubjectRevision?.action).toBe("noop");
+            const planned = seed.actions.SeedProduction?.action;
+            expect(plan.actions.SeedProduction?.action).toBe("noop");
+            if (deployed.at(-1) === subjects || planned === "noop") {
               expect(plan.actions.TestApi?.action).toBe("noop");
             }
-            const planned = plan.actions.SeedProduction?.action;
             yield* Alchemy.apply(plan);
             return planned;
           }).pipe(Effect.provide(services), Effect.scoped);
@@ -433,36 +416,39 @@ describe("catalog deploy revision", () => {
           "run",
         );
 
-        // Unchanged after the bump is a no-op again.
+        // A schedule-only bump keeps the API binding stable.
+        expect(deployed).toEqual(["original"]);
+        subjects = "renamed";
+        // Even a subject edit waits for the next bump.
         expect(yield* deployWithVersion("db/production", bumpedRevision)).toBe(
           "noop",
         );
 
+        expect(deployed).toEqual(["original"]);
+        expect(
+          yield* deployWithVersion("db/production", CatalogDeployRevision),
+        ).toBe("run");
+        expect(deployed).toEqual(["original", "renamed"]);
+
         // Changing DB target still triggers a run.
         expect(
-          yield* deployWithVersion("db/production-next", bumpedRevision),
+          yield* deployWithVersion("db/production-next", CatalogDeployRevision),
         ).toBe("run");
 
         expect(observedInputs).toEqual([
           { target: "db/production", version: "2026-12-07.4" },
           { target: "db/production", version: CatalogDeployRevision },
           { target: "db/production", version: bumpedRevision },
-          { target: "db/production-next", version: bumpedRevision },
+          { target: "db/production", version: CatalogDeployRevision },
+          { target: "db/production-next", version: CatalogDeployRevision },
         ]);
-        expect(revisions).toEqual(["first"]);
+
+        subjects = "unpublished";
         const failed = yield* Effect.exit(
-          deployWithVersion("db/production-next", bumpedRevision, "failed"),
+          deployWithVersion("db/production-next", "failed"),
         );
         expect(failed._tag).toBe("Failure");
-        expect(revisions).toEqual(["first"]);
-        expect(
-          yield* deployWithVersion(
-            "db/production-next",
-            bumpedRevision,
-            "second",
-          ),
-        ).toBe("run");
-        expect(revisions).toEqual(["first", "second"]);
+        expect(deployed).toEqual(["original", "renamed"]);
       }),
   );
 });

@@ -13,13 +13,13 @@ import { Effect, Layer, pipe } from "effect";
 
 import { seedCatalog, summarizeCatalog } from "./catalog.js";
 import { buildDevSeed } from "./dev.js";
+import { hashSubjects } from "./hash-subjects.js";
 import { reset } from "./reset.js";
 import { seedUsers, summarizeUsers } from "./users.js";
 
 type SeedRevision = {
   readonly target: string;
   readonly version: string;
-  readonly subjectRevision: string;
 };
 
 const SeedDevLayer = pipe(
@@ -81,6 +81,7 @@ export const SeedProduction = Action(
 
       const collections = yield* seedCatalog().pipe(Effect.provide(SeedLayer));
       yield* Effect.log(summarizeCatalog(collections));
+      return hashSubjects(collections);
     });
   }),
 );

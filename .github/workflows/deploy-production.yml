@@ -52,7 +52,10 @@ jobs:
         run: pnpm test
 
       - name: Deploy production
-        run: pnpm run deploy --stage production --yes
+        run: |
+          # Resolve the seed output before Alchemy diffs the API Worker binding.
+          pnpm run deploy --stage production --yes --include SeedProduction
+          pnpm run deploy --stage production --yes
         env:
           CI: "true"
 
