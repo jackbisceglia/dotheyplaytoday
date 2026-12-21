@@ -7,7 +7,6 @@ import { Effect, SchemaIssue } from "effect";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import { Auth } from "../auth/auth.js";
-import { withNoStoreResponse } from "../lib/no-store.js";
 
 const UnexpectedErrorTags = [
   "AuthRequestError",
@@ -54,7 +53,6 @@ export const EventsGroupLayer = HttpApiBuilder.group(
         Effect.catchTag(UnexpectedErrorTags, () =>
           Effect.fail(new HttpApiError.InternalServerError({})),
         ),
-        withNoStoreResponse,
       ),
     );
   }),
