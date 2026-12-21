@@ -5,27 +5,17 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as AlchemyPlanetscale from "@alchemy.run/planetscale";
 import { Effect, Layer } from "effect";
 
-import ApiWorker, {
-  bindApiUrl,
-  bindSubjectsHash,
-} from "./packages/api/dist/worker.js";
+import ApiWorker, { bindApiUrl } from "./packages/api/dist/worker.js";
 import { Domain } from "./packages/core/dist/lib/alchemy/domain/resource.js";
 import {
   DatabaseHyperdrive,
   Planetscale,
 } from "./packages/core/dist/lib/database/clients/postgres/resource.js";
-import {
-  SeedDev,
-  makeSeedProduction,
-} from "./packages/data/dist/seed/action.js";
-import { hashSubjects } from "./packages/data/dist/seed/hash-subjects.js";
+import { SeedDev, SeedProduction } from "./packages/data/dist/seed/action.js";
 import { CatalogDeployRevision } from "./packages/data/dist/seed/index.js";
 import NotifyJobWorker from "./packages/jobs/dist/notify/worker.js";
 import OpsWorker from "./packages/jobs/dist/ops/worker.js";
 import Web, { bindWebUrl } from "./packages/web/resource.ts";
-
-// Alchemy persists the action result. Keep only the hash in deployment state.
-const SeedProduction = makeSeedProduction(hashSubjects);
 
 export default Alchemy.Stack(
   "dotheyplaytoday",
@@ -46,24 +36,19 @@ export default Alchemy.Stack(
     const hyperdrive = yield* DatabaseHyperdrive;
     const DatabaseTarget = Output.interpolate`${planetscale.database.id}/${planetscale.role.branch}`;
 
+    if (stage === "production") {
+      yield* SeedProduction("SeedProduction", {
+        target: DatabaseTarget,
+        version: CatalogDeployRevision,
+      });
+    } else if (context.dev) {
+      yield* SeedDev("SeedDev", {});
+    }
+
     const web = yield* Web;
     const apiWorker = yield* ApiWorker;
     const notifyJobWorker = yield* NotifyJobWorker;
     const opsWorker = yield* OpsWorker;
-
-    if (stage === "production") {
-      const id = yield* SeedProduction("SeedProduction", {
-        target: DatabaseTarget,
-        version: CatalogDeployRevision,
-      });
-      // Older seed runs have no saved hash.
-      yield* bindSubjectsHash(
-        apiWorker,
-        Output.map(id, (hash) => hash ?? "unversioned"),
-      );
-    } else if (context.dev) {
-      yield* SeedDev("SeedDev", {});
-    }
 
     // Move these reverse dependencies into Worker props once Website.Vite
     // supports separate definition and implementation declarations.

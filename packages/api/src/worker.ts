@@ -1,5 +1,5 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
-import { ALCHEMY_PHASE, type Output, Stack } from "alchemy";
+import { ALCHEMY_PHASE, Stack } from "alchemy";
 import { getManagedServiceDomain } from "@dtpt/core/lib/alchemy/domain";
 import { SeedConfig } from "@dtpt/core/lib/config/seed";
 import { DatabaseHyperdrive } from "@dtpt/core/lib/database/clients/postgres/resource";
@@ -96,16 +96,4 @@ export const bindApiUrl = (worker: Cloudflare.Worker, api: Cloudflare.Worker) =>
         text: api.url.as<string>(),
       },
     ],
-  });
-
-/**
- * Binds the seeded subjects hash to the API Worker.
- * @returns {Effect.Effect<void>}
- */
-export const bindSubjectsHash = (
-  worker: Cloudflare.Worker,
-  id: Output<string, never>,
-) =>
-  worker.bind("Subjects", {
-    bindings: [{ type: "plain_text", name: "SUBJECTS_HASH", text: id }],
   });

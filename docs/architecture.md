@@ -501,16 +501,12 @@ calendar date and positive integer suffix), replacing the former shared
 preserving `SeedCollections` order in place and remaining invariant to registry
 reordering. Collection `revision` metadata is validated at schema/derivation
 boundaries, omitted as optional on test fixtures, and never written to database
-rows.
-
-Only the target and collection revisions determine whether production
-seeding runs. A revision bump imports the whole catalog, including other
-checked-in edits. After the transaction succeeds, the seed returns a SHA-256
-hash of subjects sorted by ID, with object keys sorted and feed IDs omitted.
-The API Worker's `SUBJECTS_HASH` binding depends on that result, so the
-Worker waits for the seed to succeed within the same deployment. Alchemy
-may plan a Worker update on a schedule-only bump because the new hash is
-unknown until the seed runs.
+rows. Migrating `SeedProduction` from the former scalar `CatalogSeedVersion` to
+this multiline manifest changes its Alchemy `inputHash` on the first production
+deploy after rollout, triggering one idempotent whole-catalog reimport. Because
+`SeedProduction` remains a single transactional whole-catalog importer, bumping
+any collection's `revision` opts into re-importing the entire checked-in catalog
+(including any unbumped checked-in edits in other collections).
 
 ### Lint policy
 
@@ -594,7 +590,8 @@ handler opts into [Workers Cache](https://developers.cloudflare.com/workers/cach
 with `public, max-age=0, s-maxage=900` only for 200 responses to the exact
 `GET /api/subjects` URL. Browser and SSR service binding
 requests retain separate `Vary: Origin` variants when their origins differ.
-New API Worker versions start cold. Zone purges do not clear Workers Cache.
+New API Worker versions start cold. Catalog updates can take up to 15 minutes
+to appear in the cached list.
 
 Contracts follow OpenCode's instance HttpApi structure: each domain exports a
 `*Api`, and `contracts/api.ts` composes them with chained `addHttpApi` calls.

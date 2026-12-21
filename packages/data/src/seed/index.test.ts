@@ -9,7 +9,6 @@ import {
   SeedCollectionRevision,
   SeedCollectionRevisionEntries,
 } from "../schema/seed.js";
-import { hashSubjects } from "./hash-subjects.js";
 import { buildDevSeed, devSeedWindow } from "./dev.js";
 import {
   CatalogDeployRevision,
@@ -128,31 +127,6 @@ describe("production seed total uniqueness", () => {
 });
 
 describe("catalog deploy revision", () => {
-  it("hashes subject data independently of ordering and schedules", () => {
-    const revision = hashSubjects(SeedCollections);
-    const reordered = SeedCollections.map(({ subjects }) => ({
-      subjects: subjects
-        .map((subject) => ({
-          ...subject,
-          feedIds: [],
-        }))
-        .reverse(),
-    })).reverse();
-    expect(hashSubjects(reordered)).toBe(revision);
-
-    const [nba] = SeedCollections;
-    const team = nba.subjects[0];
-    if (!team) throw new Error("Missing NBA team");
-    const renamed = {
-      ...team,
-      details: { ...team.details, display: "New name" },
-    };
-    expect(hashSubjects([{ subjects: [renamed] }])).not.toBe(
-      hashSubjects([{ subjects: [team] }]),
-    );
-    expect(hashSubjects(SeedCollections.slice(1))).not.toBe(revision);
-  });
-
   it("preserves SeedCollections registry order and derives the sorted multiline deploy revision", () => {
     const expectedOrder = [
       "sports.nba",
@@ -305,7 +279,7 @@ describe("catalog deploy revision", () => {
   });
 
   it.live(
-    "publishes the seeded subjects hash after a successful revision bump in one plan",
+    "verifies Alchemy accepts multiline Action input and detects changes accurately in memory",
     () =>
       Effect.gen(function* () {
         const store: Record<
@@ -314,22 +288,11 @@ describe("catalog deploy revision", () => {
         > = {};
         const observedInputs: { target: string; version: string }[] = [];
 
-        let subjects = "original";
-        const publishedHashes: string[] = [];
-        const HashConsumer = Alchemy.Action(
-          "HashConsumer",
-          (input: { hash: string }) =>
-            Effect.sync(() => {
-              publishedHashes.push(input.hash);
-            }),
-        );
         const TestSeedAction = Alchemy.Action(
           "SeedProduction",
           (input: { target: string; version: string }) =>
             Effect.sync(() => {
               observedInputs.push(input);
-              if (input.version === "failed") throw new Error("Seed failed");
-              return subjects;
             }),
         );
 
@@ -356,16 +319,9 @@ describe("catalog deploy revision", () => {
           );
 
           return Effect.gen(function* () {
-            const hash = yield* TestSeedAction("SeedProduction", {
-              target,
-              version,
-            });
-            yield* HashConsumer({ hash });
+            yield* TestSeedAction("SeedProduction", { target, version });
             const plan = yield* Alchemy.Plan.make(stack);
             const planned = plan.actions.SeedProduction?.action;
-            if (planned === "noop") {
-              expect(plan.actions.HashConsumer?.action).toBe("noop");
-            }
             yield* Alchemy.apply(plan);
             return planned;
           }).pipe(Effect.provide(services), Effect.scoped);
@@ -413,39 +369,22 @@ describe("catalog deploy revision", () => {
           "run",
         );
 
-        // A schedule-only bump produces the same hash.
-        expect(publishedHashes).toEqual(["original"]);
-        subjects = "renamed";
-        // Even a subject edit waits for the next bump.
+        // Unchanged after the bump is a no-op again.
         expect(yield* deployWithVersion("db/production", bumpedRevision)).toBe(
           "noop",
         );
 
-        expect(publishedHashes).toEqual(["original"]);
-        expect(
-          yield* deployWithVersion("db/production", CatalogDeployRevision),
-        ).toBe("run");
-        expect(publishedHashes).toEqual(["original", "renamed"]);
-
         // Changing DB target still triggers a run.
         expect(
-          yield* deployWithVersion("db/production-next", CatalogDeployRevision),
+          yield* deployWithVersion("db/production-next", bumpedRevision),
         ).toBe("run");
 
         expect(observedInputs).toEqual([
           { target: "db/production", version: "2026-12-07.4" },
           { target: "db/production", version: CatalogDeployRevision },
           { target: "db/production", version: bumpedRevision },
-          { target: "db/production", version: CatalogDeployRevision },
-          { target: "db/production-next", version: CatalogDeployRevision },
+          { target: "db/production-next", version: bumpedRevision },
         ]);
-
-        subjects = "unpublished";
-        const failed = yield* Effect.exit(
-          deployWithVersion("db/production-next", "failed"),
-        );
-        expect(failed._tag).toBe("Failure");
-        expect(publishedHashes).toEqual(["original", "renamed"]);
       }),
   );
 });

@@ -196,16 +196,24 @@ focused tests passed. No test files or test plans are changed in this slice.
 
 ## Catalog seed revisions
 
-Bump the edited collection's `YYYY-MM-DD.N` revision for both subject and
-schedule changes. `SeedProduction` still uses only the database target and
-`CatalogDeployRevision` as inputs. Any bump imports the entire checked-in
-catalog, including any unbumped edits in other collections.
+`SeedProduction` keeps a single Alchemy `Action` keyed on `{ target, version }`,
+where `version` is derived from every registered collection in `SeedCollections`
+as sorted `<id>::<revision>` lines joined by `\n` (`CatalogDeployRevision`). Each
+collection declares its own manual `YYYY-MM-DD.N` revision in its `index.ts`
+instead of sharing a single `CatalogSeedVersion` constant.
 
-A single Alchemy deployment binds the successful seed's subject hash to the
-API Worker. Older seeds without a saved hash use `unversioned` until the next
-revision bump. When a seed is pending, Alchemy plans the Worker before the
-new hash is known. Even a schedule-only bump can therefore redeploy the API
-and start a cold cache.
+- **First rollout reimport:** Migrating `SeedProduction`'s `version` input from
+  the former scalar `CatalogSeedVersion` string to the derived multiline
+  manifest changes the Action's `inputHash` once, so the first production deploy
+  after this change will execute one idempotent whole-catalog reimport even
+  without catalog content changes. Subsequent deploys skip `SeedProduction`
+  until a collection's `revision` or `DatabaseTarget` changes.
+- **Whole-catalog opt-in caveat:** `SeedProduction` still runs the single
+  transactional whole-catalog importer (`seedCatalog()`), not a per-collection
+  importer. Bumping any collection's `revision` re-imports every registered
+  collection in `SeedCollections`, and checked-in edits made to a collection
+  without bumping its `revision` will still be imported whenever another
+  collection's revision bump triggers `SeedProduction`.
 
 ## API route restructure
 
