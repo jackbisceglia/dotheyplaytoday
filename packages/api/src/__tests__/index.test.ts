@@ -338,6 +338,10 @@ describe("assembled HTTP API", () => {
   it("uses only the session identity and returns domain projections with credentialed CORS", async () => {
     const f = await makeFixture();
     const cookie = await f.signIn();
+    const session = await f.request("/auth/get-session", undefined, cookie);
+    expect(session.headers.get("cache-control")).toBe("no-store");
+    expect(await session.json()).toMatchObject({ user: { id: user.id } });
+
     const response = await f.request(
       "/user?email=other@example.com&userId=other",
       undefined,

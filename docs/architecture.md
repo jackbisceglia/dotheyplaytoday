@@ -590,9 +590,10 @@ Separate follow-ups are:
 - `GET /api/subjects` returns the full public catalog.
 - Better Auth `/api/auth/*`, feedback, and ping retain their existing routes.
 
-The API defaults to `Cache-Control: no-store`. Only a 200 from the exact
-`GET /api/subjects` URL opts into [Workers Cache](https://developers.cloudflare.com/workers/cache/)
-with `public, max-age=0, s-maxage=900`. Browser and SSR service binding
+Global API middleware sets `Cache-Control: no-store`. The subjects list
+handler opts into [Workers Cache](https://developers.cloudflare.com/workers/cache/)
+with `public, max-age=0, s-maxage=900` only for 200 responses to the exact
+`GET /api/subjects` URL. Browser and SSR service binding
 requests retain separate `Vary: Origin` variants when their origins differ.
 New API Worker versions start cold. Zone purges do not clear Workers Cache.
 

@@ -13,21 +13,12 @@ import { UserGroupLayer } from "./handlers/user.js";
 import { SubscriptionGroupLayer } from "./handlers/subscription.js";
 
 // Workers Cache can assign heuristic freshness to responses without a policy.
-const CacheLayer = HttpRouter.middleware(
-  HttpEffect.withPreResponseHandler((request, response) => {
-    const isCatalog =
-      request.method === "GET" &&
-      request.url === "/api/subjects" &&
-      response.status === 200;
-
-    return Effect.succeed(
-      HttpServerResponse.setHeader(
-        response,
-        "cache-control",
-        isCatalog ? "public, max-age=0, s-maxage=900" : "no-store",
-      ),
-    );
-  }),
+const NoStoreLayer = HttpRouter.middleware(
+  HttpEffect.withPreResponseHandler((_request, response) =>
+    Effect.succeed(
+      HttpServerResponse.setHeader(response, "cache-control", "no-store"),
+    ),
+  ),
   { global: true },
 );
 
@@ -55,6 +46,6 @@ export const HttpApiLayer = Layer.mergeAll(
       SubjectsGroupLayer,
     ]),
   ),
-  CacheLayer,
+  NoStoreLayer,
   CorsLayer,
 );
