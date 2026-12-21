@@ -13,7 +13,7 @@ import { Effect, Layer, pipe } from "effect";
 
 import { seedCatalog, summarizeCatalog } from "./catalog.js";
 import { buildDevSeed } from "./dev.js";
-import { hashSubjects } from "./hash-subjects.js";
+import type { SeedCollection } from "../schema/catalog.js";
 import { reset } from "./reset.js";
 import { seedUsers, summarizeUsers } from "./users.js";
 
@@ -63,25 +63,30 @@ export const SeedDev = Action(
   }),
 );
 
-export const SeedProduction = Action(
-  "SeedProduction",
-  Effect.gen(function* () {
-    // Resources
-    const planetscale = yield* Planetscale;
-    const connectionUrl = yield* planetscale.role.connectionUrl;
+export const makeSeedProduction = <A>(
+  select: (collections: readonly SeedCollection[]) => A,
+) =>
+  Action(
+    "SeedProduction",
+    Effect.gen(function* () {
+      // Resources
+      const planetscale = yield* Planetscale;
+      const connectionUrl = yield* planetscale.role.connectionUrl;
 
-    // Layers
-    const DatabaseLayer = createDatabaseLayer(connectionUrl);
-    const SeedLayer = SeedProductionLayer.pipe(
-      Layer.provideMerge(DatabaseLayer),
-    );
+      // Layers
+      const DatabaseLayer = createDatabaseLayer(connectionUrl);
+      const SeedLayer = SeedProductionLayer.pipe(
+        Layer.provideMerge(DatabaseLayer),
+      );
 
-    return Effect.fn("SeedProduction.Run")(function* (input: SeedRevision) {
-      yield* Effect.log("Seeding production catalog...", input);
+      return Effect.fn("SeedProduction.Run")(function* (input: SeedRevision) {
+        yield* Effect.log("Seeding production catalog...", input);
 
-      const collections = yield* seedCatalog().pipe(Effect.provide(SeedLayer));
-      yield* Effect.log(summarizeCatalog(collections));
-      return hashSubjects(collections);
-    });
-  }),
-);
+        const collections = yield* seedCatalog().pipe(
+          Effect.provide(SeedLayer),
+        );
+        yield* Effect.log(summarizeCatalog(collections));
+        return collections;
+      }, Effect.map(select));
+    }),
+  );
