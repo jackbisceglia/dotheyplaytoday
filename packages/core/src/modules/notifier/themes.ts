@@ -27,11 +27,7 @@ export type EmailTheme = {
 export const emailThemes: readonly EmailTheme[] = [
   {
     id: "winter",
-    on: (day) => {
-      const monthDay = day.slice(5);
-
-      return monthDay.startsWith("12-") || monthDay === "01-01";
-    },
+    on: (day) => day.includes("-12-") || day.endsWith("-01-01"),
   },
 ];
 
