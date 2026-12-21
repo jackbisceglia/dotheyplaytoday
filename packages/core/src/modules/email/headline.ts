@@ -1,4 +1,4 @@
-import { DateTime, Schema } from "effect";
+import { Schema } from "effect";
 
 import { TaggedUnion } from "../../lib/effect/index.js";
 
@@ -33,31 +33,17 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/** Holiday artwork for the same copy: lights and snow. */
-export const HeadlineSeasons = ["winter"] as const;
-export type HeadlineSeason = (typeof HeadlineSeasons)[number];
-
-/** Winter on the recipient's calendar day, December 1 through New Year's Day. */
-export const headlineSeasonOn = (
-  local: DateTime.Zoned,
-): HeadlineSeason | undefined => {
-  const monthDay = DateTime.formatIsoDate(local).slice(5);
-
-  if (monthDay.startsWith("12-") || monthDay === "01-01") return "winter";
-  return undefined;
-};
-
 /**
  * Named after the copy, so the email and `assets:generate` agree on the file.
  * A variant separates tiles that share copy but not artwork, such as two
- * leagues' Giants with different emoji. Seasonal artwork gets its own folder.
+ * leagues' Giants with different emoji. Each theme gets its own folder.
  */
 export const buildHeadlineImagePath = (
   lines: Lines,
   variant?: string,
-  season?: HeadlineSeason,
+  theme?: string,
 ) =>
-  `email/headlines/${season === undefined ? "" : `${season}/`}${slugify(lines.join(" "))}${variant === undefined ? "" : `--${slugify(variant)}`}.png`;
+  `email/headlines/${theme === undefined ? "" : `${theme}/`}${slugify(lines.join(" "))}${variant === undefined ? "" : `--${slugify(variant)}`}.png`;
 
 export const emphasize = (lines: Lines) =>
   lines.map((line, index) => {
@@ -75,10 +61,10 @@ export const makeTiledHeadline = (
   home: string,
   lines: Lines,
   variant?: string,
-  season?: HeadlineSeason,
+  theme?: string,
 ) =>
   TiledHeadline.make({
     lines,
-    image: `${home.replace(/\/+$/, "")}/${buildHeadlineImagePath(lines, variant, season)}`,
+    image: `${home.replace(/\/+$/, "")}/${buildHeadlineImagePath(lines, variant, theme)}`,
     href: home,
   });

@@ -7,7 +7,7 @@ import { beforeEach, vi } from "vitest";
 import { EmailResponseError } from "../../email/errors.js";
 import { NotifierLayerEmail, EmailRenderError } from "../email.js";
 import { NotifierError } from "../errors.js";
-import { fighter, nflNotification, notification, ufcCard } from "./fixtures.js";
+import { fighter, notification, ufcCard } from "./fixtures.js";
 import {
   collegeFootball,
   makeGame,
@@ -486,35 +486,14 @@ describe("email rendering", () => {
   });
 });
 
-describe("nfl season opener header", () => {
+describe("email themes", () => {
   beforeEach(() => {
     resendMock.constructor.mockReset();
     resendMock.send.mockReset();
     resendMock.send.mockResolvedValue(successResponse);
   });
 
-  it.effect("swaps the team headline for the kickoff tile", () =>
-    Effect.gen(function* () {
-      yield* send(nflNotification);
-
-      const payload = lastPayload();
-
-      expect(payload.html).toContain(
-        'src="https://example.com:8080/email/headlines/football-is-back.png"',
-      );
-      expect(payload.html).toContain('alt="Football is back."');
-      expect(payload.html).not.toContain("eagles-play-today.png");
-      expect(payload.subject).toBe("Football's back. Eagles play today.");
-      // The matchups remain below the kickoff headline.
-      expect(payload.html).toContain("Philadelphia Eagles");
-      expect(payload.html).toContain("Dallas Cowboys");
-      // The text part carries the same news as the html part.
-      expect(payload.text).toContain("Football is back.");
-      expect(payload.text).not.toContain("Eagles play today.");
-    }),
-  );
-
-  it.effect("uses the season's tile on the recipient's local day", () =>
+  it.effect("uses the theme's tile on the recipient's local day", () =>
     Effect.gen(function* () {
       yield* send({
         ...notification,
@@ -532,57 +511,6 @@ describe("nfl season opener header", () => {
       expect(resendMock.send.mock.calls[1]?.[0].html).toContain(
         "/email/headlines/celtics-play-today--nba-bos.png",
       );
-    }),
-  );
-
-  it.effect("leaves non-kickoff sends on the team headline", () =>
-    Effect.gen(function* () {
-      yield* send({
-        ...nflNotification,
-        sendAt: DateTime.makeUnsafe("2026-09-20T13:00:00.000Z"),
-      });
-
-      const payload = lastPayload();
-
-      expect(payload.subject).toBe("Eagles play today");
-      expect(payload.html).toContain(
-        "/email/headlines/eagles-play-today--nfl-phi.png",
-      );
-      expect(payload.html).not.toContain("football-is-back.png");
-      expect(payload.text).not.toContain("Football is back.");
-    }),
-  );
-
-  it.effect("leaves other leagues alone on kickoff day", () =>
-    Effect.gen(function* () {
-      yield* send({
-        ...notification,
-        sendAt: DateTime.makeUnsafe("2026-09-13T13:00:00.000Z"),
-      });
-
-      const payload = lastPayload();
-
-      expect(payload.html).not.toContain("football-is-back.png");
-      expect(payload.text).not.toContain("Football is back.");
-    }),
-  );
-
-  it.effect("resolves kickoff day in the recipient's timezone, not utc", () =>
-    Effect.gen(function* () {
-      // 9:00 PM Sunday in Los Angeles is already Monday in UTC. The reader is
-      // still on kickoff Sunday, so the header belongs on this send.
-      yield* send({
-        ...nflNotification,
-        sendAt: DateTime.makeUnsafe("2026-09-14T04:00:00.000Z"),
-        user: {
-          ...nflNotification.user,
-          timezone: DateTime.zoneMakeNamedUnsafe("America/Los_Angeles"),
-        },
-      });
-
-      const payload = lastPayload();
-
-      expect(payload.html).toContain("football-is-back.png");
     }),
   );
 });

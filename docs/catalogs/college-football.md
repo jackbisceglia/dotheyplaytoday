@@ -112,7 +112,7 @@ are stored once and linked to both feeds. Never renumber subjects on refresh.
 the same missing-key default as CBB. No rankings are populated, so the shared
 college picker initially shows conferences, not Top 25. Signup, the four-pick
 limit, dashboard, daily reminders, and weekly digest use existing sports paths.
-The generic football emoji is used. NFL's special kickoff headline remains NFL-only.
+The generic football emoji is used.
 
 `SeedCollections` registers the catalog. The initial seed version was
 `2026-11-14.1`; the November 25 schedule refresh uses `2026-11-25.1`.
