@@ -8,7 +8,6 @@ import { Effect, SchemaIssue } from "effect";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import { Auth } from "../auth/auth.js";
-import { withNoStoreResponse } from "../lib/no-store.js";
 import { getRateLimitKey, RateLimiter } from "../rate-limit/service.js";
 
 const UnexpectedErrorTags = [
@@ -72,7 +71,6 @@ export const SubscriptionGroupLayer = HttpApiBuilder.group(
             SchemaError: () =>
               Effect.fail(new HttpApiError.InternalServerError({})),
           }),
-          withNoStoreResponse,
         ),
       )
       .handle(
@@ -115,7 +113,6 @@ export const SubscriptionGroupLayer = HttpApiBuilder.group(
           Effect.catchTag(UnexpectedUpdateErrorTags, () =>
             Effect.fail(new HttpApiError.InternalServerError({})),
           ),
-          withNoStoreResponse,
         ),
       );
   }),

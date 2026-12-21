@@ -130,13 +130,21 @@ const makeFixture = async () => {
   );
   onTestFinished(web.dispose);
 
-  const request = (path: string, body?: unknown, cookie?: string) =>
+  const request = (
+    path: string,
+    body?: unknown,
+    cookie?: string,
+    options?: { method?: string; omitOrigin?: boolean },
+  ) =>
     web.handler(
       new Request(`https://api.example.com/api${path}`, {
-        method: body === undefined ? "GET" : "POST",
+        method: options?.method ?? (body === undefined ? "GET" : "POST"),
         headers: {
           "content-type": "application/json",
-          origin: "https://www.example.com",
+          ...exactOptional(
+            options?.omitOrigin ? undefined : "https://www.example.com",
+            (origin) => ({ origin }),
+          ),
           ...exactOptional(cookie === "" ? undefined : cookie, (cookie) => ({
             cookie,
           })),
@@ -279,6 +287,7 @@ describe("assembled HTTP API", () => {
     expect(await response.json()).toEqual({ status: true });
     const session = await f.request("/auth/get-session");
     expect(session.status).toBe(200);
+    expect(session.headers.get("cache-control")).toBe("no-store");
     expect(await session.json()).toBeNull();
   });
 
@@ -287,7 +296,9 @@ describe("assembled HTTP API", () => {
     f.subjects.mockReturnValue(
       Effect.fail(new DatabaseReadError({ operation: "Subjects.list" })),
     );
-    expect((await f.request("/subjects")).status).toBe(500);
+    const failed = await f.request("/subjects");
+    expect(failed.status).toBe(500);
+    expect(failed.headers.get("cache-control")).toBe("no-store");
 
     expect(
       (await f.request("/feedback", { type: "general", request: "   " }))
@@ -327,6 +338,10 @@ describe("assembled HTTP API", () => {
   it("uses only the session identity and returns domain projections with credentialed CORS", async () => {
     const f = await makeFixture();
     const cookie = await f.signIn();
+    const session = await f.request("/auth/get-session", undefined, cookie);
+    expect(session.headers.get("cache-control")).toBe("no-store");
+    expect(await session.json()).toMatchObject({ user: { id: user.id } });
+
     const response = await f.request(
       "/user?email=other@example.com&userId=other",
       undefined,
@@ -652,6 +667,39 @@ describe("assembled HTTP API", () => {
     expect(f.sendConfirmationLink).not.toHaveBeenCalled();
     expect(f.sendSignInLink).not.toHaveBeenCalled();
     expect(await f.rows("auth_verifications")).toHaveLength(0);
+  });
+
+  it("shares only the public catalog and varies by CORS origin", async () => {
+    const f = await makeFixture();
+    const response = await f.request("/subjects");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual([subject]);
+    expect(response.headers.get("cache-control")).toBe(
+      "public, max-age=0, s-maxage=900",
+    );
+    expect(response.headers.get("vary")).toBe("Origin");
+    expect(response.headers.get("access-control-allow-origin")).toBe(
+      "https://www.example.com",
+    );
+
+    const ssr = await f.request("/subjects", undefined, undefined, {
+      omitOrigin: true,
+    });
+    expect(ssr.headers.get("cache-control")).toBe(
+      response.headers.get("cache-control"),
+    );
+    expect(ssr.headers.get("vary")).toBe("Origin");
+
+    for (const method of ["HEAD", "OPTIONS", "POST"]) {
+      const other = await f.request("/subjects", undefined, undefined, {
+        method,
+      });
+      expect(other.headers.get("cache-control")).toBe("no-store");
+    }
+    for (const path of ["/ping", "/missing", "/subjects?extra=1"]) {
+      const other = await f.request(path);
+      expect(other.headers.get("cache-control")).toBe("no-store");
+    }
   });
 
   it("removes legacy routes while retaining ping and subjects", async () => {

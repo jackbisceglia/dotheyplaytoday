@@ -588,7 +588,16 @@ Separate follow-ups are:
 - `GET /api/user/subscription`: authenticated user's subscriptions with subjects.
 - `POST /api/user/subscription`: replace the session user's one to four teams and fixed send time atomically; retained subscriptions preserve IDs and last-sent state.
 - `POST /api/user/unsubscribe`: delete the authenticated user when no token is supplied, or the token owner for an unauthenticated email link.
-- Better Auth `/api/auth/*`, subjects, feedback, and ping retain their existing routes.
+- `GET /api/subjects` returns the full public catalog.
+- Better Auth `/api/auth/*`, feedback, and ping retain their existing routes.
+
+Global API middleware sets `Cache-Control: no-store`. The subjects list
+handler opts into [Workers Cache](https://developers.cloudflare.com/workers/cache/)
+with `public, max-age=0, s-maxage=900` only for 200 responses to the exact
+`GET /api/subjects` URL. Browser and SSR service binding
+requests retain separate `Vary: Origin` variants when their origins differ.
+New API Worker versions start cold. Catalog updates can take up to 15 minutes
+to appear in the cached list.
 
 Contracts follow OpenCode's instance HttpApi structure: each domain exports a
 `*Api`, and `contracts/api.ts` composes them with chained `addHttpApi` calls.

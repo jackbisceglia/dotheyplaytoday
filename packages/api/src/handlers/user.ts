@@ -16,7 +16,6 @@ import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import { Auth } from "../auth/auth.js";
 import { getRateLimitKey, RateLimiter } from "../rate-limit/service.js";
-import { withNoStoreResponse } from "../lib/no-store.js";
 
 const ReadErrorTags = [
   "AuthRequestError",
@@ -150,7 +149,6 @@ export const UserGroupLayer = HttpApiBuilder.group(Api, "user", (handlers) =>
             SchemaError: () =>
               Effect.fail(new HttpApiError.InternalServerError({})),
           }),
-          withNoStoreResponse,
         ),
       )
       .handle(

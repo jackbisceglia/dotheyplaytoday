@@ -48,6 +48,8 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
     };
   }),
   Effect.gen(function* () {
+    yield* Cloudflare.cache();
+
     // Resources
     const hyperdrive = yield* Cloudflare.Hyperdrive.Connect(DatabaseHyperdrive);
 
