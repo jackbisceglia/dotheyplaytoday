@@ -19,6 +19,8 @@ export type EmailTheme = {
   /** Limits it to some subjects, such as one league's teams. */
   readonly appliesTo?: (subject: SubjectDetails) => boolean;
   readonly copy?: (subject: SubjectDetails) => Partial<DailyCopy>;
+  /** The banner's color while its image is missing; kelly by default. */
+  readonly backing?: string;
 };
 
 const applies = (theme: EmailTheme, subject: SubjectDetails) =>

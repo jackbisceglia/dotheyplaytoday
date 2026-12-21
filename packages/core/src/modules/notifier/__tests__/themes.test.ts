@@ -32,7 +32,14 @@ describe("email themes", () => {
   it.each([
     ["2026-11-30T17:00:00Z", "UTC", undefined],
     ["2026-12-01T17:00:00Z", "UTC", "winter"],
-    ["2026-12-25T17:00:00Z", "UTC", "winter"],
+    // Christmas reaches Auckland first and Los Angeles last.
+    ["2026-12-24T10:59:59Z", "Pacific/Auckland", "winter"],
+    ["2026-12-24T11:00:00Z", "Pacific/Auckland", "christmas"],
+    ["2026-12-25T11:00:00Z", "Pacific/Auckland", "winter"],
+    ["2026-12-25T07:59:59Z", "America/Los_Angeles", "winter"],
+    ["2026-12-25T08:00:00Z", "America/Los_Angeles", "christmas"],
+    ["2026-12-26T07:59:59Z", "America/Los_Angeles", "christmas"],
+    ["2026-12-26T08:00:00Z", "America/Los_Angeles", "winter"],
     ["2027-01-01T17:00:00Z", "UTC", "winter"],
     ["2027-01-02T17:00:00Z", "UTC", undefined],
     // Still November 30 in Los Angeles.

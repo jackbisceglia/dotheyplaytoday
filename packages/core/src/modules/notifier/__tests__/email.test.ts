@@ -497,7 +497,7 @@ describe("email themes", () => {
     Effect.gen(function* () {
       yield* send({
         ...notification,
-        sendAt: DateTime.makeUnsafe("2026-12-25T14:00:00.000Z"),
+        sendAt: DateTime.makeUnsafe("2026-12-20T14:00:00.000Z"),
       });
       expect(lastPayload().html).toContain(
         "/email/headlines/winter/celtics-play-today--nba-bos.png",
@@ -510,6 +510,50 @@ describe("email themes", () => {
       });
       expect(resendMock.send.mock.calls[1]?.[0].html).toContain(
         "/email/headlines/celtics-play-today--nba-bos.png",
+      );
+    }),
+  );
+
+  it.effect("sends the Christmas edition only on the local December 25", () =>
+    Effect.gen(function* () {
+      const newYorkMorning = (day: number) =>
+        DateTime.makeUnsafe(`2026-12-${day.toString()}T14:00:00.000Z`);
+
+      yield* Effect.forEach([24, 25, 26], (day) =>
+        send({ ...notification, sendAt: newYorkMorning(day) }),
+      );
+      const [eve, christmas, after] = resendMock.send.mock.calls.map(
+        ([payload]) => payload,
+      );
+
+      expect(christmas?.html).toContain(
+        "/email/headlines/christmas/celtics-play-today--nba-bos.png",
+      );
+      expect(christmas?.html).toContain('alt="Celtics play today."');
+      expect(christmas?.html).toContain("background-color: #a5182b");
+      for (const winter of [eve, after]) {
+        expect(winter?.html).toContain(
+          "/email/headlines/winter/celtics-play-today--nba-bos.png",
+        );
+      }
+      // Only the artwork differs.
+      expect(christmas?.subject).toBe(eve?.subject);
+      expect(christmas?.text).toBe(eve?.text);
+      expect(christmas?.headers).toEqual(eve?.headers);
+    }),
+  );
+
+  it.effect("gives UFC cards the Christmas edition", () =>
+    Effect.gen(function* () {
+      yield* send({
+        ...notification,
+        sendAt: DateTime.makeUnsafe("2026-12-25T14:00:00.000Z"),
+        subject: fighter("Mike Malott"),
+        events: [ufcCard()],
+      });
+
+      expect(lastPayload().html).toContain(
+        "/email/headlines/christmas/ufc-is-on-today.png",
       );
     }),
   );

@@ -101,8 +101,8 @@ const color = {
   rule: "#dcd8cc",
 };
 
-/** Alt text on the headline banner, legible against its kelly backing. */
-const onKelly = "#ffffff";
+/** Alt text on the headline banner, legible against the artwork's backing. */
+const onBacking = "#ffffff";
 
 /**
  * Body copy uses each platform's own UI face; brand type lives in the headline
@@ -220,9 +220,9 @@ const element = {
 </table>`,
 
   // Gmail dark mode can lighten background-color while the remote image loads.
-  // A solid gradient keeps the loading surface kelly without changing the tile.
-  headlineImage: (src: string, alt: string) =>
-    `<img src="${escapeHtml(src)}" width="${HeadlineImageSize.width.toString()}" height="${HeadlineImageSize.height.toString()}" alt="${alt}" style="display: block; width: 100%; max-width: ${HeadlineImageSize.width.toString()}px; height: auto; border: 0; border-radius: 4px; background-color: ${color.kelly}; background-image: linear-gradient(${color.kelly}, ${color.kelly}); font-family: ${font.body}; font-weight: 800; font-size: 28px; line-height: 1.1; color: ${onKelly};" />`,
+  // A solid gradient keeps the loading surface in color without changing the tile.
+  headlineImage: (src: string, alt: string, backing: string) =>
+    `<img src="${escapeHtml(src)}" width="${HeadlineImageSize.width.toString()}" height="${HeadlineImageSize.height.toString()}" alt="${alt}" style="display: block; width: 100%; max-width: ${HeadlineImageSize.width.toString()}px; height: auto; border: 0; border-radius: 4px; background-color: ${backing}; background-image: linear-gradient(${backing}, ${backing}); font-family: ${font.body}; font-weight: 800; font-size: 28px; line-height: 1.1; color: ${onBacking};" />`,
 
   headlineText: (lines: string) =>
     `<h1 class="email-ink email-display" style="margin: 0; mso-line-height-rule: exactly; font-family: ${font.display}; font-weight: 900; font-stretch: condensed; font-size: 36px; line-height: 0.95; text-transform: uppercase; color: ${color.ink}; word-break: break-word;">${lines}</h1>`,
@@ -356,8 +356,8 @@ ${
 
 const headerHtml = ({ headline }: EmailViewProps) =>
   Headline.match(headline, {
-    tiled: ({ lines, image, href }) =>
-      `<a href="${escapeHtml(href)}" style="display: block; text-decoration: none;">${element.headlineImage(image, escapeHtml(lines.join(" ")))}</a>`,
+    tiled: ({ lines, image, backing, href }) =>
+      `<a href="${escapeHtml(href)}" style="display: block; text-decoration: none;">${element.headlineImage(image, escapeHtml(lines.join(" ")), backing)}</a>`,
     text: ({ lines }) =>
       element.headlineText(
         emphasize(lines)

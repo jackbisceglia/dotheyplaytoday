@@ -34,7 +34,14 @@ import {
   svgImage,
   type Node,
 } from "./brand.ts";
-import { type Decor, holidayDecor } from "./holiday.ts";
+import {
+  BAUBLE,
+  CHRISTMAS,
+  christmasGloss,
+  christmasScene,
+  type Decor,
+  winterDecor,
+} from "./holiday.ts";
 
 /** Drawn at twice the CSS size for dense screens. */
 const SCALE = 2;
@@ -138,28 +145,21 @@ const overlay = (body: string): Node =>
     { position: "absolute", top: 0, left: 0 },
   );
 
-/** Each theme's artwork over the banner. */
-const decor: Record<EmailThemeId, Decor> = {
-  winter: holidayDecor({
-    width: WIDTH,
-    height: FACE,
-    mascot: {
-      x: WIDTH - (MASCOT_INSET - 1) - MASCOT,
-      y: MASCOT_INSET - 1,
-      size: MASCOT,
-    },
-  }),
+type Surface = {
+  readonly rim: string;
+  readonly ledge: string;
+  readonly top: string;
+  readonly bottom: string;
 };
 
 /**
- * The site's primary button (`.btn-primary`) as a banner: a top-lit kelly
- * gradient, a darker rim, a faint top highlight, and a 1px kelly-deep ledge.
+ * The site's primary button (`.btn-primary`) as a banner: a top-lit gradient,
+ * a darker rim, a faint top highlight, and a 1px ledge.
  */
-const tile = (
-  lines: Lines,
-  size: number,
-  emoji: Buffer | undefined,
-  decor: Decor | undefined,
+const raised = (
+  { rim, ledge, top, bottom }: Surface,
+  padTop: number,
+  children: Node[],
 ): Node =>
   el(
     "div",
@@ -169,7 +169,7 @@ const tile = (
       display: "flex",
       position: "relative",
       borderRadius: 4 * SCALE,
-      backgroundColor: KELLY_DEEP,
+      backgroundColor: ledge,
     },
     el(
       "div",
@@ -182,37 +182,118 @@ const tile = (
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        padding: `${((decor?.padTop ?? 0) * SCALE).toString()}px ${(PAD_X * SCALE).toString()}px 0`,
+        padding: `${(padTop * SCALE).toString()}px ${(PAD_X * SCALE).toString()}px 0`,
         overflow: "hidden",
-        border: `${SCALE.toString()}px solid #0f7a3c`,
+        border: `${SCALE.toString()}px solid ${rim}`,
         borderRadius: 4 * SCALE,
-        backgroundImage: `linear-gradient(#22b862, ${KELLY})`,
+        backgroundImage: `linear-gradient(${top}, ${bottom})`,
       },
-      [
-        ...(emoji === undefined ? [] : [glyph(emoji)]),
-        el("div", {
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: SCALE,
-          backgroundColor: "rgba(255, 255, 255, 0.2)",
-        }),
-        ...(decor === undefined ? [] : [overlay(decor.under)]),
-        el(
-          "div",
-          {
-            position: "absolute",
-            top: (MASCOT_INSET - 1) * SCALE,
-            right: (MASCOT_INSET - 1) * SCALE,
-            display: "flex",
-          },
-          raisedMascot(MASCOT * SCALE),
-        ),
-        ...lines.map((text) => line(text, size)),
-      ],
+      children,
     ),
   );
+
+const highlight = el("div", {
+  position: "absolute",
+  top: 0,
+  left: 0,
+  right: 0,
+  height: SCALE,
+  backgroundColor: "rgba(255, 255, 255, 0.2)",
+});
+
+/** The mascot, measured in from the banner's top-right corner. */
+const cornerMascot = (size: number, inset: number) =>
+  el(
+    "div",
+    {
+      position: "absolute",
+      top: (inset - 1) * SCALE,
+      right: (inset - 1) * SCALE,
+      display: "flex",
+    },
+    raisedMascot(size * SCALE),
+  );
+
+const kelly = {
+  rim: "#0f7a3c",
+  ledge: KELLY_DEEP,
+  top: "#22b862",
+  bottom: KELLY,
+};
+
+const kellyTile = (
+  lines: Lines,
+  size: number,
+  emoji: Buffer | undefined,
+  decor?: Decor,
+) =>
+  raised(kelly, decor?.padTop ?? 0, [
+    ...(emoji === undefined ? [] : [glyph(emoji)]),
+    highlight,
+    ...(decor === undefined ? [] : [overlay(decor.under)]),
+    cornerMascot(MASCOT, MASCOT_INSET),
+    ...lines.map((text) => line(text, size)),
+  ]);
+
+const BAUBLE_GLYPH = 44;
+const paintedGlyph = (emoji: Buffer): Node =>
+  svgImage(emoji, BAUBLE_GLYPH * SCALE, BAUBLE_GLYPH * SCALE, {
+    position: "absolute",
+    left: (BAUBLE.x - BAUBLE_GLYPH / 2) * SCALE,
+    top: (BAUBLE.y + 2 - BAUBLE_GLYPH / 2) * SCALE,
+  });
+
+/** Christmas Day: the emoji on a bauble hung from a pine branch. */
+const christmasTile = (lines: Lines, size: number, emoji: Buffer | undefined) =>
+  raised(CHRISTMAS, 0, [
+    highlight,
+    overlay(christmasScene({ width: WIDTH, height: FACE })),
+    ...(emoji === undefined ? [] : [paintedGlyph(emoji)]),
+    overlay(christmasGloss()),
+    // Smaller than usual, to sit clear of the branch.
+    cornerMascot(24, 9),
+    ...lines.map((text) => line(text, size)),
+  ]);
+
+type Artwork = {
+  readonly tile: (
+    lines: Lines,
+    size: number,
+    emoji: Buffer | undefined,
+  ) => Node;
+  /** The widest each line may run. */
+  readonly room: (line: number) => number;
+};
+
+const regular: Artwork = {
+  tile: (lines, size, emoji) => kellyTile(lines, size, emoji),
+  // The first line sits level with the mascot and must stop short of it; later
+  // lines run to the padding.
+  room: (line) =>
+    WIDTH - PAD_X - (line === 0 ? MASCOT_INSET + MASCOT + MASCOT_GAP : PAD_X),
+};
+
+const winter = winterDecor({
+  width: WIDTH,
+  height: FACE,
+  mascot: {
+    x: WIDTH - (MASCOT_INSET - 1) - MASCOT,
+    y: MASCOT_INSET - 1,
+    size: MASCOT,
+  },
+});
+
+const themed: Record<EmailThemeId, Artwork> = {
+  winter: {
+    ...regular,
+    tile: (lines, size, emoji) => kellyTile(lines, size, emoji, winter),
+  },
+  christmas: {
+    tile: christmasTile,
+    // Every line stops short of the bauble.
+    room: () => BAUBLE.x - BAUBLE.radius - 12 - PAD_X,
+  },
+};
 
 /** Width in CSS pixels of one headline line at the given size. */
 const measure = async (text: string, size: number) => {
@@ -225,20 +306,13 @@ const measure = async (text: string, size: number) => {
   return (new Resvg(svg).getBBox()?.width ?? 0) / SCALE;
 };
 
-/**
- * The first line sits level with the mascot and must stop short of it; later
- * lines run to the padding.
- */
-const fit = async (lines: Lines, file: string) => {
-  const widths = (index: number) =>
-    WIDTH - PAD_X - (index === 0 ? MASCOT_INSET + MASCOT + MASCOT_GAP : PAD_X);
-
+const fit = async (lines: Lines, room: Artwork["room"], file: string) => {
   for (let size = SIZE; size >= MIN_SIZE; size -= 1) {
     const measured = await Promise.all(
       lines.map((text) => measure(text, size)),
     );
 
-    if (measured.every((width, index) => width <= widths(index))) return size;
+    if (measured.every((width, index) => width <= room(index))) return size;
   }
 
   throw new Error(`${file} does not fit its tile at ${MIN_SIZE.toString()}px`);
@@ -285,13 +359,13 @@ await rm(path.join(publicDir, "email/headlines"), {
 });
 
 for (const [file, { lines, emoji, theme }] of headlines) {
-  const size = await fit(lines, file);
+  const artwork = theme === undefined ? regular : themed[theme];
+  const size = await fit(lines, artwork.room, file);
   const svg = await satori(
-    tile(
+    artwork.tile(
       lines,
       size,
       emoji === undefined ? undefined : await loadEmoji(emoji),
-      theme === undefined ? undefined : decor[theme],
     ),
     { width: WIDTH * SCALE, height: HEIGHT * SCALE, fonts },
   );
