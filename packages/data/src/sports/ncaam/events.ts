@@ -16,6 +16,7 @@ type NcaamScheduleEntry = readonly [
 // Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-18.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
+  ["401932059", "2026-12-22T02:00:00Z", "UTEP Miners", "Kent State Golden Flashes"],
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
   ["401909555", "2026-11-19T01:00:00Z", "Harvard Crimson", "Boston College Eagles"],
   ["401909556", "2026-11-22T22:00:00Z", "Boston College Eagles", "NJIT Highlanders"],
