@@ -9,6 +9,10 @@ import {
   SeedCollectionRevision,
   SeedCollectionRevisionEntries,
 } from "../schema/seed.js";
+import {
+  deriveSubjectRevision,
+  publishSubjectRevision,
+} from "./subject-revision.js";
 import { buildDevSeed, devSeedWindow } from "./dev.js";
 import {
   CatalogDeployRevision,
@@ -127,6 +131,31 @@ describe("production seed total uniqueness", () => {
 });
 
 describe("catalog deploy revision", () => {
+  it("hashes subject data independently of ordering and schedules", () => {
+    const revision = deriveSubjectRevision(SeedCollections);
+    const reordered = SeedCollections.map(({ subjects }) => ({
+      subjects: subjects
+        .map((subject) => ({
+          ...subject,
+          feedIds: [],
+        }))
+        .reverse(),
+    })).reverse();
+    expect(deriveSubjectRevision(reordered)).toBe(revision);
+
+    const [nba] = SeedCollections;
+    const team = nba.subjects[0];
+    if (!team) throw new Error("Missing NBA team");
+    const renamed = {
+      ...team,
+      details: { ...team.details, display: "New name" },
+    };
+    expect(deriveSubjectRevision([{ subjects: [renamed] }])).not.toBe(
+      deriveSubjectRevision([{ subjects: [team] }]),
+    );
+    expect(deriveSubjectRevision(SeedCollections.slice(1))).not.toBe(revision);
+  });
+
   it("preserves SeedCollections registry order and derives the sorted multiline deploy revision", () => {
     const expectedOrder = [
       "sports.nba",
@@ -279,7 +308,7 @@ describe("catalog deploy revision", () => {
   });
 
   it.live(
-    "verifies Alchemy accepts multiline Action input and detects changes accurately in memory",
+    "seeds on catalog changes and publishes changed subject revisions only after success",
     () =>
       Effect.gen(function* () {
         const store: Record<
@@ -290,13 +319,35 @@ describe("catalog deploy revision", () => {
 
         const TestSeedAction = Alchemy.Action(
           "SeedProduction",
-          (input: { target: string; version: string }) =>
+          (input: {
+            target: string;
+            version: string;
+            subjectRevision: string;
+          }) =>
             Effect.sync(() => {
-              observedInputs.push(input);
+              observedInputs.push({
+                target: input.target,
+                version: input.version,
+              });
+              if (input.subjectRevision === "failed") {
+                throw new Error("Seed failed");
+              }
             }),
         );
 
-        const deployWithVersion = (target: string, version: string) => {
+        const revisions: string[] = [];
+        const TestApi = Alchemy.Action(
+          "TestApi",
+          (input: { revision: string }) =>
+            Effect.sync(() => {
+              revisions.push(input.revision);
+            }),
+        );
+        const deployWithVersion = (
+          target: string,
+          version: string,
+          subjectRevision = "first",
+        ) => {
           const stack: Alchemy.StackSpec = {
             name: "dotheyplaytoday",
             stage: "production",
@@ -319,8 +370,21 @@ describe("catalog deploy revision", () => {
           );
 
           return Effect.gen(function* () {
-            yield* TestSeedAction("SeedProduction", { target, version });
+            const seed = yield* TestSeedAction("SeedProduction", {
+              target,
+              version,
+              subjectRevision,
+            });
+            const revision = yield* publishSubjectRevision(
+              seed,
+              subjectRevision,
+            );
+            yield* TestApi({ revision });
             const plan = yield* Alchemy.Plan.make(stack);
+            if (revisions.at(-1) === subjectRevision) {
+              expect(plan.actions.SubjectRevision?.action).toBe("noop");
+              expect(plan.actions.TestApi?.action).toBe("noop");
+            }
             const planned = plan.actions.SeedProduction?.action;
             yield* Alchemy.apply(plan);
             return planned;
@@ -385,6 +449,20 @@ describe("catalog deploy revision", () => {
           { target: "db/production", version: bumpedRevision },
           { target: "db/production-next", version: bumpedRevision },
         ]);
+        expect(revisions).toEqual(["first"]);
+        const failed = yield* Effect.exit(
+          deployWithVersion("db/production-next", bumpedRevision, "failed"),
+        );
+        expect(failed._tag).toBe("Failure");
+        expect(revisions).toEqual(["first"]);
+        expect(
+          yield* deployWithVersion(
+            "db/production-next",
+            bumpedRevision,
+            "second",
+          ),
+        ).toBe("run");
+        expect(revisions).toEqual(["first", "second"]);
       }),
   );
 });

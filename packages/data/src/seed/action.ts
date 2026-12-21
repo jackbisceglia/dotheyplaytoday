@@ -19,6 +19,7 @@ import { seedUsers, summarizeUsers } from "./users.js";
 type SeedRevision = {
   readonly target: string;
   readonly version: string;
+  readonly subjectRevision: string;
 };
 
 const SeedDevLayer = pipe(

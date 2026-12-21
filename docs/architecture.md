@@ -501,12 +501,17 @@ calendar date and positive integer suffix), replacing the former shared
 preserving `SeedCollections` order in place and remaining invariant to registry
 reordering. Collection `revision` metadata is validated at schema/derivation
 boundaries, omitted as optional on test fixtures, and never written to database
-rows. Migrating `SeedProduction` from the former scalar `CatalogSeedVersion` to
-this multiline manifest changes its Alchemy `inputHash` on the first production
-deploy after rollout, triggering one idempotent whole-catalog reimport. Because
-`SeedProduction` remains a single transactional whole-catalog importer, bumping
-any collection's `revision` opts into re-importing the entire checked-in catalog
-(including any unbumped checked-in edits in other collections).
+rows.
+
+Production also computes a SHA-256 digest of subjects sorted by ID, with
+object keys sorted and event feed IDs omitted. A change to this digest,
+the database target, or the collection revisions reruns the entire catalog
+transaction, including any other checked-in edits. The Alchemy
+`SubjectRevision` action captures the seed for ordering and takes only the
+digest as input. When the digest changes, it publishes the new
+`SUBJECT_REVISION` binding after a successful seed, triggering a new API
+Worker version with an empty cache. Schedule-only revisions reuse the
+previous binding.
 
 ### Lint policy
 
@@ -589,9 +594,7 @@ The API defaults to `Cache-Control: no-store`. Only a 200 from the exact
 `GET /api/subjects` URL opts into [Workers Cache](https://developers.cloudflare.com/workers/cache/)
 with `public, max-age=0, s-maxage=900`. Browser and SSR service binding
 requests retain separate `Vary: Origin` variants when their origins differ.
-New API Worker versions start cold. The production seed and API Worker have
-no ordering dependency, so a catalog change can take up to 15 minutes to
-appear even on deploy. Zone purges do not clear Workers Cache.
+New API Worker versions start cold. Zone purges do not clear Workers Cache.
 
 Contracts follow OpenCode's instance HttpApi structure: each domain exports a
 `*Api`, and `contracts/api.ts` composes them with chained `addHttpApi` calls.

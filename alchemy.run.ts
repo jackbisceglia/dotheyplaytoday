@@ -12,7 +12,14 @@ import {
   Planetscale,
 } from "./packages/core/dist/lib/database/clients/postgres/resource.js";
 import { SeedDev, SeedProduction } from "./packages/data/dist/seed/action.js";
-import { CatalogDeployRevision } from "./packages/data/dist/seed/index.js";
+import {
+  deriveSubjectRevision,
+  publishSubjectRevision,
+} from "./packages/data/dist/seed/subject-revision.js";
+import {
+  CatalogDeployRevision,
+  SeedCollections,
+} from "./packages/data/dist/seed/index.js";
 import NotifyJobWorker from "./packages/jobs/dist/notify/worker.js";
 import OpsWorker from "./packages/jobs/dist/ops/worker.js";
 import Web, { bindWebUrl } from "./packages/web/resource.ts";
@@ -36,17 +43,25 @@ export default Alchemy.Stack(
     const hyperdrive = yield* DatabaseHyperdrive;
     const DatabaseTarget = Output.interpolate`${planetscale.database.id}/${planetscale.role.branch}`;
 
+    const apiWorker = yield* ApiWorker;
     if (stage === "production") {
-      yield* SeedProduction("SeedProduction", {
+      const subjectRevision = deriveSubjectRevision(SeedCollections);
+      const seed = yield* SeedProduction("SeedProduction", {
         target: DatabaseTarget,
         version: CatalogDeployRevision,
+        subjectRevision,
+      });
+      const revision = yield* publishSubjectRevision(seed, subjectRevision);
+      yield* apiWorker.bind("SubjectRevision", {
+        bindings: [
+          { type: "plain_text", name: "SUBJECT_REVISION", text: revision },
+        ],
       });
     } else if (context.dev) {
       yield* SeedDev("SeedDev", {});
     }
 
     const web = yield* Web;
-    const apiWorker = yield* ApiWorker;
     const notifyJobWorker = yield* NotifyJobWorker;
     const opsWorker = yield* OpsWorker;
 

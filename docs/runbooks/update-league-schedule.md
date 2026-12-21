@@ -52,8 +52,8 @@ notes on other leagues are at the end.
    date with a positive `.N` suffix (`YYYY-MM-DD.1`, `.2` for a second change
    the same day). `alchemy.run.ts` derives `SeedProduction`'s `version` input
    from every registered collection's `<id>::<revision>` sorted and joined by
-   `\n`, so `SeedProduction` only reruns when a collection's `revision` (or the
-   database target) changes. Note the whole-catalog opt-in caveat:
+   `\n`, so schedule changes require a revision bump. Changes to subject
+   data or the database target also trigger a seed.
    `SeedProduction` still runs one transactional whole-catalog import, so
    bumping any single collection re-imports all checked-in collections, and
    unbumped checked-in edits in another collection will also be imported the
