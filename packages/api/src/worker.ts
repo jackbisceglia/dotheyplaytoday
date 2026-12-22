@@ -1,5 +1,6 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { ALCHEMY_PHASE, Stack } from "alchemy";
+import * as Output from "alchemy/Output";
 import { getManagedServiceDomain } from "@dtpt/core/lib/alchemy/domain";
 import { SeedConfig } from "@dtpt/core/lib/config/seed";
 import { DatabaseHyperdrive } from "@dtpt/core/lib/database/clients/postgres/resource";
@@ -97,3 +98,20 @@ export const bindApiUrl = (worker: Cloudflare.Worker, api: Cloudflare.Worker) =>
       },
     ],
   });
+
+/** Start a cold API cache only after the production seed succeeds. */
+export const bindRevision = Effect.fn("ApiWorker.bindRevision")(function* (
+  revision: Output.Output<string | undefined, never>,
+) {
+  const worker = yield* ApiWorker;
+  yield* worker.bind("CatalogRevision", {
+    bindings: [
+      {
+        type: "plain_text",
+        name: "CATALOG_REVISION",
+        // Older successful seeds persisted no output.
+        text: Output.map(revision, (value) => value ?? "unversioned"),
+      },
+    ],
+  });
+});

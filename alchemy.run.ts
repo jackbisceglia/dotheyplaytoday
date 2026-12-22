@@ -5,7 +5,10 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as AlchemyPlanetscale from "@alchemy.run/planetscale";
 import { Effect, Layer } from "effect";
 
-import ApiWorker, { bindApiUrl } from "./packages/api/dist/worker.js";
+import ApiWorker, {
+  bindApiUrl,
+  bindRevision,
+} from "./packages/api/dist/worker.js";
 import { Domain } from "./packages/core/dist/lib/alchemy/domain/resource.js";
 import {
   DatabaseHyperdrive,
@@ -37,10 +40,11 @@ export default Alchemy.Stack(
     const DatabaseTarget = Output.interpolate`${planetscale.database.id}/${planetscale.role.branch}`;
 
     if (stage === "production") {
-      yield* SeedProduction("SeedProduction", {
+      const CatalogRevision = yield* SeedProduction("SeedProduction", {
         target: DatabaseTarget,
         version: CatalogDeployRevision,
       });
+      yield* bindRevision(CatalogRevision);
     } else if (context.dev) {
       yield* SeedDev("SeedDev", {});
     }

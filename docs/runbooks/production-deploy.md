@@ -215,6 +215,15 @@ instead of sharing a single `CatalogSeedVersion` constant.
   without bumping its `revision` will still be imported whenever another
   collection's revision bump triggers `SeedProduction`.
 
+The production seed returns its revision after the catalog transaction
+succeeds. The API Worker binds that output as `CATALOG_REVISION` so Alchemy
+can order the Worker update after the seed in the same deploy. A previously
+completed seed with no saved output uses `unversioned` until the next seed.
+
+Schedule-only revision bumps also refresh the API Worker. If the seed succeeds
+but the Worker update fails, retry the same deploy. The old Worker can serve
+cached subjects for up to one hour. Keep cross-version caching disabled.
+
 ## API route restructure
 
 Registration and token deletion now use `POST /api/user` and

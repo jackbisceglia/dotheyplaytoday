@@ -593,11 +593,13 @@ Separate follow-ups are:
 
 Global API middleware sets `Cache-Control: no-store`. The subjects list
 handler opts into [Workers Cache](https://developers.cloudflare.com/workers/cache/)
-with `public, max-age=0, s-maxage=900` only for 200 responses to the exact
+with `public, max-age=0, s-maxage=3600` only for 200 responses to the exact
 `GET /api/subjects` URL. Browser and SSR service binding
 requests retain separate `Vary: Origin` variants when their origins differ.
-New API Worker versions start cold. Catalog updates can take up to 15 minutes
-to appear in the cached list.
+Production binds the successful seed's revision to the API Worker. Each
+revision bump, including schedule-only changes, starts a new Worker version
+with a cold cache after seeding. If the database changes without a new API
+version, existing entries can remain fresh for up to one hour.
 
 Contracts follow OpenCode's instance HttpApi structure: each domain exports a
 `*Api`, and `contracts/api.ts` composes them with chained `addHttpApi` calls.
