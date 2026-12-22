@@ -80,6 +80,7 @@ export const SeedProduction = Action(
 
       const collections = yield* seedCatalog().pipe(Effect.provide(SeedLayer));
       yield* Effect.log(summarizeCatalog(collections));
+      return input.version;
     });
   }),
 );

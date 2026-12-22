@@ -675,7 +675,7 @@ describe("assembled HTTP API", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual([subject]);
     expect(response.headers.get("cache-control")).toBe(
-      "public, max-age=0, s-maxage=900",
+      "public, max-age=0, s-maxage=3600",
     );
     expect(response.headers.get("vary")).toBe("Origin");
     expect(response.headers.get("access-control-allow-origin")).toBe(
