@@ -16,6 +16,7 @@ type NcaamScheduleEntry = readonly [
 // Evidence and withheld games: docs/catalogs/ncaam-maintenance-2026-12-18.md.
 // prettier-ignore
 const Schedule: readonly NcaamScheduleEntry[] = [
+  ["401922521", "2026-12-30T00:00:00Z", "Indiana State Sycamores", "Drake Bulldogs"],
   ["401932059", "2026-12-22T02:00:00Z", "UTEP Miners", "Kent State Golden Flashes"],
   ["401909552", "2026-11-06T21:00:00Z", "Boston College Eagles", "Massachusetts Minutemen"],
   ["401909555", "2026-11-19T01:00:00Z", "Harvard Crimson", "Boston College Eagles"],
@@ -2075,7 +2076,7 @@ const Schedule: readonly NcaamScheduleEntry[] = [
   ["401911530", "2026-12-29T02:00:00Z", "UC Davis Aggies", "Pacific Union Pioneers"],
   ["401928847", "2026-12-29T20:00:00Z", "Ohio Bobcats", "Bryant & Stratton (OH) Bobcats"],
   ["401925102", "2026-12-29T21:00:00Z", "Houston Cougars", "Texas A&M-Corpus Christi Islanders"],
-  ["401921824", "2026-12-29T21:00:00Z", "South Carolina Gamecocks", "South Carolina State Bulldogs"],
+  ["401921824", "2026-12-29T23:00:00Z", "South Carolina Gamecocks", "South Carolina State Bulldogs"],
   ["401909758", "2026-12-30T00:00:00Z", "Baylor Bears", "Mississippi Valley State Delta Devils"],
   ["401906859", "2026-12-30T00:00:00Z", "Tennessee Volunteers", "Norfolk State Spartans"],
   ["401928844", "2026-12-30T00:00:00Z", "Miami (OH) RedHawks", "Union Commonwealth (KY) Bulldogs"],
