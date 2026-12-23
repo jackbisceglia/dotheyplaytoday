@@ -4,7 +4,7 @@ import { subjects } from "./subjects.js";
 
 export const nflCollection = SportsCatalogSeedEncoded.make({
   id: "sports.nfl",
-  revision: "2026-12-15.1",
+  revision: "2026-12-23.1",
   subjects,
   events,
 });
