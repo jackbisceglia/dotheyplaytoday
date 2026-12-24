@@ -13,6 +13,161 @@ type UfcSubjectSeed = MmaSeedEncoded["subjects"][number];
 
 // Champions, divisional top 15, and P4P: https://www.ufc.com/rankings (October 6, 2026).
 export const Fighters = {
+  StevenAsplund: {
+    id: "209499b3-8904-4fb6-a671-cd3b01b7ade6",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Steven Asplund",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Steven Asplund"),
+  },
+  GokhanSaricam: {
+    id: "29e03437-c3b2-4265-94bb-5d93230032db",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Gokhan Saricam",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Gokhan Saricam"),
+  },
+  GilbertUrbina: {
+    id: "40fdbe50-9f12-401c-8808-ff9f935da44f",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Gilbert Urbina",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Gilbert Urbina"),
+  },
+  RobertValentin: {
+    id: "309f97be-e845-4915-9096-54bd1d8b11c3",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Robert Valentin",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Robert Valentin"),
+  },
+  RyanSpann: {
+    id: "b0a70669-6612-4222-bd93-07b64ca75571",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Ryan Spann",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Ryan Spann"),
+  },
+  LouieSutherland: {
+    id: "3a31d853-4df7-4e6e-8fb8-f6306da74930",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Louie Sutherland",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Louie Sutherland"),
+  },
+  KennedyNzechukwu: {
+    id: "a43d930f-3625-4728-a6aa-debdd9e04496",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Kennedy Nzechukwu",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Kennedy Nzechukwu"),
+  },
+  ElishaEllison: {
+    id: "e4a7f22e-b23a-4592-9a4b-672bf419f38c",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Elisha Ellison",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Elisha Ellison"),
+  },
+  AldenCoria: {
+    id: "8ad8ec3b-a4fb-416a-8aa5-347ed1d90aa4",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Alden Coria",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Alden Coria"),
+  },
+  MichaelAljarouj: {
+    id: "966a944c-2440-4bf9-93a0-ef042af73441",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Michael Aljarouj",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Michael Aljarouj"),
+  },
+  SamHughes: {
+    id: "5f5c92c7-b14b-43f2-9740-c02650141764",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Sam Hughes",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Sam Hughes"),
+  },
+  KarolinaKowalkiewicz: {
+    id: "88b0a983-a71e-49cc-b1a2-a217d3d7ee41",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Karolina Kowalkiewicz",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Karolina Kowalkiewicz"),
+  },
+  JohnGarza: {
+    id: "bea9a8d5-c985-4fff-94f6-6c879f741509",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "John Garza",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("John Garza"),
+  },
+  ToshiomiKazama: {
+    id: "b3b5e7b6-6a49-4e52-adbf-46ed31086c6f",
+    _tag: "mma_fighter",
+    details: {
+      _tag: "mma_fighter",
+      league: { id: "ufc" },
+      display: "Toshiomi Kazama",
+      p4p: null,
+    },
+    feedIds: getFighterFeedIds("Toshiomi Kazama"),
+  },
+
   RobertoSoldic: {
     id: "c67a3516-4f1c-4c63-99e7-33fbd96551a1",
     _tag: "mma_fighter",
