@@ -2396,6 +2396,132 @@ export const events: readonly UfcEventSeed[] = [
           placement: "main",
         },
       },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Steven Asplund",
+          fightId: "fight-7",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Gokhan Saricam",
+          fightId: "fight-7",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Gilbert Urbina",
+          fightId: "fight-8",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Robert Valentin",
+          fightId: "fight-8",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Ryan Spann",
+          fightId: "fight-9",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Louie Sutherland",
+          fightId: "fight-9",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Kennedy Nzechukwu",
+          fightId: "fight-10",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Elisha Ellison",
+          fightId: "fight-10",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Alden Coria",
+          fightId: "fight-11",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Michael Aljarouj",
+          fightId: "fight-11",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Sam Hughes",
+          fightId: "fight-12",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Karolina Kowalkiewicz",
+          fightId: "fight-12",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "John Garza",
+          fightId: "fight-13",
+          placement: "prelims",
+        },
+      },
+      {
+        _tag: "mma_card",
+        details: {
+          _tag: "mma_card",
+          title: "Toshiomi Kazama",
+          fightId: "fight-13",
+          placement: "prelims",
+        },
+      },
     ],
   },
   {
