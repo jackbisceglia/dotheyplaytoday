@@ -20,4 +20,5 @@
 - Update current documentation when behavior or architecture changes.
 - Run relevant tests while editing.
 - Run heavy validation commands (tests, lint, typecheck, build) sequentially; other agents may be validating other worktrees at the same time.
+- Stop a dev stack you started when you finish with it, unless the user asked to keep it running. Each one holds about 1 GiB of memory. Never stop a stack another session started.
 - Run `pnpm lint` and `pnpm typecheck` before declaring implementation work complete.
