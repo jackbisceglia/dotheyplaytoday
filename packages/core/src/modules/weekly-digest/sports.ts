@@ -13,6 +13,7 @@ import {
 import { SubjectDetails, SubjectId } from "../subjects/schema.js";
 import type { SportTeamSubject } from "../subjects/variants/sport.schema.js";
 import type { User } from "../users/schema.js";
+import { scheduleFormats } from "./format.js";
 import type { WeeklyDigest } from "./schema.js";
 
 export class SportsScheduleRenderError extends Schema.TaggedError<SportsScheduleRenderError>()(
@@ -105,27 +106,16 @@ export const sportsSchedule = Effect.fn("SportsSchedule.present")(function* (
       a.id.localeCompare(b.id),
   );
 
+  const formats = scheduleFormats(timezone);
   const rows = yield* Effect.forEach(ordered, (game) =>
     Effect.gen(function* () {
-      const start = DateTime.setZone(game.startsAt, timezone);
-
       return {
-        date: DateTime.format(start, {
-          locale: "en-US",
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-        }),
+        date: DateTime.formatIntl(game.startsAt, formats.date),
         label: yield* matchup(subject.id, team, game),
         ...exactOptional(game.details.event, (eventName) => ({
           eventName,
         })),
-        time: DateTime.format(start, {
-          locale: "en-US",
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        }),
+        time: DateTime.formatIntl(game.startsAt, formats.time),
       };
     }),
   );
