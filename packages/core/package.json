@@ -27,8 +27,7 @@
     "@effect/sql-pg": "catalog:",
     "alchemy": "catalog:",
     "drizzle-orm": "catalog:",
-    "effect": "catalog:",
-    "resend": "catalog:"
+    "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
