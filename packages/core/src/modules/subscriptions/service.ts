@@ -1,4 +1,4 @@
-import { and, eq, notInArray } from "drizzle-orm";
+import { and, count, eq, notInArray } from "drizzle-orm";
 import {
   Array,
   Context,
@@ -25,6 +25,7 @@ import { Subject, SubjectId } from "../subjects/schema.js";
 import { User, usersTable } from "../users/schema.js";
 import { InvalidSubjectSelection, SubjectCapacityReached } from "./errors.js";
 import {
+  Schedule,
   Subscription,
   SubscriptionId,
   SubscriptionInsert,
@@ -33,6 +34,7 @@ import {
 } from "./schema.js";
 import { hasConflictingSelections } from "./selection.js";
 import { SubscriptionPolicy } from "./policy.js";
+import { SubscriptionTiming } from "./time.js";
 
 export type NotificationRecipient = typeof NotificationRecipient.Type;
 export const NotificationRecipient = Schema.Struct({
@@ -57,6 +59,16 @@ export class Subscriptions extends Context.Service<
 
     readonly listNotificationRecipients: () => Effect.Effect<
       readonly NotificationRecipient[],
+      DatabaseReadError | Schema.SchemaError
+    >;
+
+    readonly listDueNotificationRecipients: (
+      nowUtc: DateTime.Utc,
+    ) => Effect.Effect<
+      {
+        readonly recipients: readonly NotificationRecipient[];
+        readonly notDue: number;
+      },
       DatabaseReadError | Schema.SchemaError
     >;
 
@@ -91,8 +103,23 @@ const decodeSubjects = Schema.decodeUnknownEffect(Schema.Array(Subject));
 const decodeNotificationRecipients = Schema.decodeUnknownEffect(
   Schema.Array(NotificationRecipient),
 );
+const decodeSendTime = Schema.decodeUnknownEffect(
+  Schema.Struct({
+    timezone: User.fields.timezone,
+    schedule: Schedule,
+  }),
+);
 const encodeSubscription = Schema.encodeEffect(SubscriptionInsert);
 const encodeLastSentAt = Schema.encodeEffect(Schema.DateTimeUtcFromString);
+
+const shapeNotificationRecipient = <TUser, TSubject, TSubscription>({
+  user,
+  subject,
+  ...subscription
+}: TSubscription & { readonly user: TUser; readonly subject: TSubject }) => ({
+  user,
+  subscription: { ...subscription, subject },
+});
 
 export const SubscriptionsLayer = Layer.effect(
   Subscriptions,
@@ -168,19 +195,76 @@ export const SubscriptionsLayer = Layer.effect(
           })
           .pipe(mapToReadError("Subscriptions.listNotificationRecipients"));
 
-        const shaped = rows.map(({ user, subject, ...subscription }) => ({
-          user,
-          subscription: {
-            ...subscription,
-            subject,
-          },
-        }));
-
-        const notificationRecipients =
-          yield* decodeNotificationRecipients(shaped);
-
-        return notificationRecipients;
+        return yield* decodeNotificationRecipients(
+          rows.map(shapeNotificationRecipient),
+        );
       });
+
+    const listDueNotificationRecipients: Subscriptions["Service"]["listDueNotificationRecipients"] =
+      Effect.fn("Subscriptions.listDueNotificationRecipients")(
+        function* (nowUtc) {
+          const mapError = mapToReadError(
+            "Subscriptions.listDueNotificationRecipients",
+          );
+
+          const sendTimes = yield* database
+            .select({
+              timezone: usersTable.timezone,
+              schedule: subscriptionsTable.schedule,
+              subscriptions: count(),
+            })
+            .from(subscriptionsTable)
+            .innerJoin(usersTable, eq(usersTable.id, subscriptionsTable.userId))
+            .where(eq(usersTable.emailVerified, true))
+            .groupBy(usersTable.timezone, subscriptionsTable.schedule)
+            .pipe(mapError);
+
+          // The database only matches exact stored values, so isDue stays the
+          // single definition of due.
+          const checked = yield* Effect.forEach(sendTimes, (stored) =>
+            Effect.map(decodeSendTime(stored), ({ timezone, schedule }) => ({
+              ...stored,
+              isDue: SubscriptionTiming.isDue({
+                nowUtc,
+                user: { timezone },
+                subscription: { schedule },
+              }),
+            })),
+          );
+          const due = checked.filter((sendTime) => sendTime.isDue);
+          const notDue = checked
+            .filter((sendTime) => !sendTime.isDue)
+            .reduce((total, { subscriptions }) => total + subscriptions, 0);
+
+          if (Array.isReadonlyArrayEmpty(due)) {
+            return { recipients: [], notDue };
+          }
+
+          const rows = yield* database.query.subscriptionsTable
+            .findMany({
+              where: {
+                user: { emailVerified: true },
+                OR: due.map(({ timezone, schedule }) => ({
+                  user: { timezone },
+                  schedule: { eq: schedule },
+                })),
+              },
+              with: {
+                user: true,
+                subject: true,
+              },
+              orderBy: { id: "asc" },
+            })
+            .pipe(mapError);
+
+          return {
+            recipients: yield* decodeNotificationRecipients(
+              rows.map(shapeNotificationRecipient),
+            ),
+            notDue,
+          };
+        },
+      );
 
     const replaceForUser: Subscriptions["Service"]["replaceForUser"] =
       Effect.fn("Subscriptions.replaceForUser")(function* (input) {
@@ -304,6 +388,7 @@ export const SubscriptionsLayer = Layer.effect(
       list,
       listForUser,
       listNotificationRecipients,
+      listDueNotificationRecipients,
       replaceForUser,
       markSent,
     });

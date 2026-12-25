@@ -87,6 +87,12 @@ SQL migration `0006_subject_league_membership.sql` adds nested membership to exi
   retry twice within the run. A timed-out send is not retried or marked sent
   because the provider may have accepted it. Recipients that are not due appear
   only as a count in the final `notify: done` log.
+- Scheduled runs load only due recipients.
+  `Subscriptions.listDueNotificationRecipients()` counts subscriptions per stored
+  timezone and schedule, decides each pair with `SubscriptionTiming.isDue`, and
+  selects rows by exact match on the due pairs. The run still checks every loaded
+  row. Forced and single-user runs load everyone. Within a run, each subject's
+  events are read once per local day; failed reads are not reused.
 - Typed Effect config at runtime boundaries.
 
 ### Authentication boundary
@@ -188,10 +194,11 @@ verification or code sign-in attempts per client IP per minute, using Cloudflare
 multiple isolates and isolate restarts do not share counters. A distributed
 limit would require shared storage or an edge rate-limiting rule.
 
-`Subscriptions.listNotificationRecipients()` restricts its relational database
-query to `user.emailVerified: true`. Both normal and forced notification runs
-load recipients through that query, so pending users never enter event lookup,
-scheduling, delivery, or last-sent processing. Force only bypasses due-time and
+`Subscriptions.listNotificationRecipients()` and
+`Subscriptions.listDueNotificationRecipients()` restrict their database queries
+to verified users. Forced and normal notification runs load recipients through
+those queries, so pending users never enter event lookup, scheduling, delivery,
+or last-sent processing. Force only bypasses due-time and
 already-sent guards after recipient selection. Persisted confirmation makes
 saved subscriptions eligible for subsequent runs under ordinary scheduling
 rules; no notification hook, immediate send, or last-sent reset is involved.

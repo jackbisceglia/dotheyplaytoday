@@ -99,6 +99,7 @@ const makeHarness = (opts: HarnessOptions = {}) => {
         replaceForUser: () => Effect.die("unused"),
         listNotificationRecipients: () =>
           Effect.succeed(opts.recipients ?? recipients),
+        listDueNotificationRecipients: () => Effect.die("unused"),
         markSent: () =>
           Effect.die("Weekly digest must not change daily history"),
       }),

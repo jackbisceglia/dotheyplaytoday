@@ -307,9 +307,17 @@ export const notify = Effect.fn("Notify")(function* (opts: NotifyOptions) {
     userEmail: opts.userEmail,
   });
 
-  const recipients = yield* subscriptions
-    .listNotificationRecipients()
-    .pipe(Effect.timeout(timeouts.loadRecipients), Effect.retry(readRetry));
+  // Forced and single-user runs report on recipients whether or not they are due.
+  const loadRecipients =
+    opts.force || Option.isSome(targetUser)
+      ? subscriptions
+          .listNotificationRecipients()
+          .pipe(Effect.map((recipients) => ({ recipients, notDue: 0 })))
+      : subscriptions.listDueNotificationRecipients(now);
+  const { recipients, notDue } = yield* loadRecipients.pipe(
+    Effect.timeout(timeouts.loadRecipients),
+    Effect.retry(readRetry),
+  );
   const toProcess = targetUser.pipe(
     Option.match({
       onNone: () => recipients,
@@ -320,6 +328,7 @@ export const notify = Effect.fn("Notify")(function* (opts: NotifyOptions) {
   yield* Effect.logInfo("notify: loaded", {
     recipients: recipients.length,
     selected: toProcess.length,
+    notDue,
   });
 
   if (Option.isSome(targetUser) && Array.isReadonlyArrayEmpty(toProcess)) {
@@ -340,10 +349,10 @@ export const notify = Effect.fn("Notify")(function* (opts: NotifyOptions) {
     Array.countBy(outcomes, (value) => value === outcome);
 
   yield* Effect.logInfo("notify: done", {
-    processed: toProcess.length,
+    processed: toProcess.length + notDue,
     sent: count("sent"),
     failed: count("failed"),
-    notDue: count("not-due"),
+    notDue: notDue + count("not-due"),
     alreadySent: count("already-sent"),
     noEvents: count("no-events"),
   });
