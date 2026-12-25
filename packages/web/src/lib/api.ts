@@ -5,6 +5,7 @@ import type { Duration } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 
+import { earlyReads } from "./earlyReads.js";
 import { RuntimeClient } from "./platform.js";
 
 const RuntimeHttpClient = Effect.gen(function* () {
@@ -40,6 +41,7 @@ export function withApiClient<A, E>(
     Effect.provideService(FetchHttpClient.RequestInit, {
       credentials: "include",
     }),
+    Effect.provideService(FetchHttpClient.Fetch, earlyReads.fetch),
   );
 
   return RuntimeClient.runPromise(procedure);
@@ -58,6 +60,7 @@ export function withApiResult<A, E>(
     Effect.provideService(FetchHttpClient.RequestInit, {
       credentials: "include",
     }),
+    Effect.provideService(FetchHttpClient.Fetch, earlyReads.fetch),
     Effect.result,
   );
 
