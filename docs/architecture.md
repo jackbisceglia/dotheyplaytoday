@@ -619,7 +619,11 @@ SSR cannot assume it has the session cookie. After a browser verifies a session,
 Web stores a non-authoritative local auth hint. A synchronous document script
 uses that hint to replace-navigate root visits to `/home` before the SSR landing
 page paints; the authenticated route still verifies the real session and clears
-stale hints. In-app visits never paint the landing page for a signed-in session
+stale hints. A failed refetch keeps the session Web already holds, so a dropped
+request never replaces a working dashboard; only a null session or a 401 signs
+the user out, and signing out drops the held session without waiting for a
+refetch. With no session held, a failed check, or one still unanswered after
+10 seconds, shows an error with a retry. In-app visits never paint the landing page for a signed-in session
 either: the landing route renders nothing once the session is authenticated,
 and the header wordmark links signed-in visitors to `/home`. The root route exposes code sign-in through a query-driven modal, and
 `/home` provides confirmation, sign-out, and unsubscribe entry points. The dashboard loads private preferences in the browser and shares its team
