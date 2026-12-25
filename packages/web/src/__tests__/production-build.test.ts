@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -66,6 +66,8 @@ afterAll(async () => {
 
 // The entry hydrates the whole document, so a script that runs before the
 // shell is parsed leaves a page that looks fine and ignores every click.
+// Immutable caching below makes an early script more likely, so it depends on
+// this holding.
 it("loads the client entry only after the whole shell", async () => {
   const shell = html.slice(0, html.indexOf("</html>"));
   const scripts = shell.match(/<script[^>]*\ssrc=[^>]*>/g);
@@ -76,4 +78,18 @@ it("loads the client entry only after the whole shell", async () => {
   expect(shell).toMatch(
     /<\/footer>(<!--[^>]*-->)*<script[^>]*\ssrc=[^>]*><\/script><\/body>$/,
   );
+});
+
+it("caches only content-hashed files as immutable", async () => {
+  const rules = (await readFile(join(out, "client/_headers"), "utf8"))
+    .split("\n")
+    .filter((line) => line && !line.startsWith("#"));
+  expect(rules).toEqual([
+    "/assets/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+  ]);
+
+  const assets = await readdir(join(out, "client/assets"));
+  expect(assets).not.toHaveLength(0);
+  expect(assets.filter((name) => !/-[\w-]{8}\.\w+$/.test(name))).toEqual([]);
 });
