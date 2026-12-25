@@ -403,9 +403,15 @@ eligibility helpers in `weekly-digest/scope.ts` before grouping by user. The
 helpers use tagged-union guards and require matching subject/detail variants:
 `sports_team` (including NCAA), `mma_fighter`, and `mma_tracking` are supported.
 It sends one personalized email per user, without consulting daily send times
-or last-sent timestamps. It uses the existing `Events.listBySubject` active-event
-query with a half-open local-week UTC range and never writes a subscription's
-`lastSentAt`.
+or last-sent timestamps. Each run reads active events once through
+`Events.listBySubjects`, over the span covering every recipient's local week,
+then narrows them to each user's own half-open local-week UTC range. Every email
+in a run therefore shows the schedule as it stood when the run started. The run
+never writes a subscription's `lastSentAt`.
+
+Database reads are retried twice; if one still fails, the run stops before any
+email goes out. `listBySubjects` returns a separate decode result per subject,
+so a malformed stored event only skips the users who follow it.
 
 Core's `weekly-digest` model carries subject/event `groups`. Its email
 composition owns the headline, quiet-week copy, and footer, using
@@ -447,8 +453,9 @@ No registry or sports behavior is added to the shared layout.
 Weekly sending requires no new database schema or saved email snapshots.
 Each send uses `weekly-digest:<user-id>:<Monday-date>` as its provider
 idempotency key. The email adapter retries transient failures within a send;
-recipient-specific render and provider failures are logged while the batch
-continues. There is no durable record of individual batch completion. Repeated
+a send unanswered after ten seconds is tried once more under the same key.
+Any failure for one recipient is logged while the batch continues. There is no
+durable record of individual batch completion. Repeated
 or concurrent runs rebuild content under the same key; changed schedules or
 roster edits may
 produce a provider idempotency conflict. [Provider deduplication](https://resend.com/docs/dashboard/emails/idempotency-keys)

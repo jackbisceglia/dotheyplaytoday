@@ -1,5 +1,14 @@
 import { inArray, sql } from "drizzle-orm";
-import { Array, Context, DateTime, Effect, Layer, Match, Schema } from "effect";
+import {
+  Array,
+  Context,
+  DateTime,
+  Effect,
+  Layer,
+  Match,
+  Result,
+  Schema,
+} from "effect";
 
 import {
   DatabaseReadError,
@@ -71,6 +80,21 @@ export class Events extends Context.Service<
       DatabaseReadError | Schema.SchemaError
     >;
 
+    /**
+     * Has an entry for every requested subject. Each entry is its own decode
+     * result, so a malformed event only fails the subjects linked to it.
+     */
+    readonly listBySubjects: (
+      subjectIds: readonly SubjectId[],
+      opts?: ListBySubjectOptions,
+    ) => Effect.Effect<
+      ReadonlyMap<
+        SubjectId,
+        Result.Result<readonly EventWithParticipants[], Schema.SchemaError>
+      >,
+      DatabaseReadError | Schema.SchemaError
+    >;
+
     readonly listForUser: (
       userId: UserId,
       opts?: ListForUserOptions,
@@ -104,6 +128,9 @@ export class Events extends Context.Service<
 const decodeEvent = Schema.decodeUnknownEffect(Event);
 const decodeEvents = Schema.decodeUnknownEffect(Schema.Array(Event));
 const decodeEventWithParticipants = Schema.decodeUnknownEffect(
+  EventWithParticipants,
+);
+const decodeEventsWithParticipants = Schema.decodeUnknownEffect(
   Schema.Array(EventWithParticipants),
 );
 const encodeEvent = Schema.encodeEffect(EventInsert);
@@ -136,9 +163,9 @@ export const EventsLayer = Layer.effect(
       },
     );
 
-    const listBySubject: Events["Service"]["listBySubject"] = Effect.fn(
-      "Events.listBySubject",
-    )(function* (subjectId, opts) {
+    const makeEventFilter = Effect.fn("Events.makeEventFilter")(function* (
+      opts: ListBySubjectOptions | undefined,
+    ) {
       const availabilityFilter = Match.value(opts?.availability).pipe(
         Match.when(undefined, () => "active" as const),
         // undefined means no availability filter.
@@ -158,15 +185,22 @@ export const EventsLayer = Layer.effect(
         ),
       );
 
+      return {
+        ...exactOptional(availabilityFilter, (availability) => ({
+          availability,
+        })),
+        ...exactOptional(startsAt, (startsAt) => ({ startsAt })),
+      };
+    });
+
+    const listBySubject: Events["Service"]["listBySubject"] = Effect.fn(
+      "Events.listBySubject",
+    )(function* (subjectId, opts) {
+      const filter = yield* makeEventFilter(opts);
+
       const rows = yield* database.query.eventsTable
         .findMany({
-          where: {
-            ...exactOptional(availabilityFilter, (availability) => ({
-              availability,
-            })),
-            ...exactOptional(startsAt, (startsAt) => ({ startsAt })),
-            subjectEvents: { subjectId },
-          },
+          where: { ...filter, subjectEvents: { subjectId } },
           with: {
             participants: {
               orderBy: { id: "asc" },
@@ -176,9 +210,66 @@ export const EventsLayer = Layer.effect(
         })
         .pipe(mapToReadError("Events.listBySubject", { subjectId, opts }));
 
-      const eventsWithParticipants = yield* decodeEventWithParticipants(rows);
+      return yield* decodeEventsWithParticipants(rows);
+    });
 
-      return eventsWithParticipants;
+    const listBySubjects: Events["Service"]["listBySubjects"] = Effect.fn(
+      "Events.listBySubjects",
+    )(function* (subjectIds, opts) {
+      const filter = yield* makeEventFilter(opts);
+
+      const chunks = yield* Effect.forEach(
+        Array.chunksOf([...new Set(subjectIds)], BatchSize),
+        Effect.fn(function* (chunk) {
+          const subjectId = { in: chunk };
+          const rows = yield* database.query.eventsTable
+            .findMany({
+              where: { ...filter, subjectEvents: { subjectId } },
+              with: {
+                participants: {
+                  orderBy: { id: "asc" },
+                },
+                subjectEvents: { where: { subjectId } },
+              },
+              orderBy: { startsAt: "asc", id: "asc" },
+            })
+            .pipe(
+              mapToReadError("Events.listBySubjects", {
+                subjectCount: chunk.length,
+                opts,
+              }),
+            );
+
+          const links = yield* Effect.forEach(
+            rows,
+            Effect.fn(function* (row) {
+              const event = yield* Effect.result(
+                decodeEventWithParticipants(row),
+              );
+
+              return row.subjectEvents.map((link) => ({
+                subjectId: link.subjectId,
+                event,
+              }));
+            }),
+          );
+          const linksBySubject = Array.groupBy(
+            links.flat(),
+            (link) => link.subjectId,
+          );
+
+          return chunk.map((subjectId) => {
+            const links = linksBySubject[subjectId] ?? [];
+
+            return [
+              subjectId,
+              Result.all(links.map((link) => link.event)),
+            ] as const;
+          });
+        }),
+      );
+
+      return new Map(chunks.flat());
     });
 
     const listForUser: Events["Service"]["listForUser"] = Effect.fn(
@@ -332,6 +423,7 @@ export const EventsLayer = Layer.effect(
     return Events.of({
       get,
       listBySubject,
+      listBySubjects,
       listForUser,
       setParticipants,
       upsert,
