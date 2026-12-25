@@ -7,8 +7,9 @@ const account = {
   user: { id: "user", email: "fan@example.com" },
 };
 
-// Better Auth captures fetch when the client is created.
+// The auth client reads its URL and captures fetch when it is created.
 const fetch = vi.hoisted(() => {
+  vi.stubEnv("VITE_API_URL_BASE", "https://api.example.com");
   const mock = vi.fn<typeof globalThis.fetch>();
   vi.stubGlobal("fetch", mock);
   return mock;
