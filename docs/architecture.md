@@ -473,6 +473,10 @@ orchestration, not database rollback.
 - The removed SQLite suites are represented by the behavior-focused [PostgreSQL persistence test plan](./test-plan/postgres.md). Reintroduce and prune those cases against disposable Alchemy-managed branches.
 - The opt-in PostgreSQL infrastructure test deploys a disposable database and Worker stack, queries PlanetScale through Worker → Hyperdrive, and destroys the stack. It requires both provider credentials.
 - Provider and network boundaries may use fakes.
+- Test files share one module graph per Vitest worker, because re-importing Effect
+  and Alchemy for every file dominated suite CPU. Files that mock modules, stub
+  globals, or patch prototypes run in the `isolated` project listed in
+  `vitest.config.ts`; add a file there when it starts doing so.
 - Behavior changes require focused tests covering the changed path.
 - Repository-wide completion checks are `pnpm lint` and `pnpm typecheck`.
 
