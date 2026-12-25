@@ -634,7 +634,8 @@ minimum. Faster loads and visitors without the hint never see it.
 The hint also lets an inline script (`earlyReads`) start the session check and
 the dashboard's private reads while the app is still downloading. Both API
 clients fetch through `earlyReads.fetch`, which gives each response to the first
-request for its URL, sends a fresh request if the early one failed, and discards
+request for its URL, sends a fresh request if the early one failed or was
+refused, and discards
 the rest before any write, so sign-in, sign-out, and saves always read again.
 In-app visits never paint the landing page for a signed-in session
 either: the landing route renders nothing once the session is authenticated,

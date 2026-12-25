@@ -83,6 +83,33 @@ it("asks again when an early read failed", async () => {
   expect(requested().at(-1)).toBe("/api/auth/get-session");
 });
 
+it("asks again when an early read was refused", async () => {
+  fetch
+    .mockResolvedValueOnce(Response.json(null))
+    .mockResolvedValueOnce(new Response(null, { status: 401 }));
+  const { withApiClient } = await load("/home", "1");
+
+  const { email } = await withApiClient((api) => api.user.get());
+  expect(email).toBe("a@example.com");
+});
+
+it("does not answer a request that was cancelled", async () => {
+  await load("/home", "1");
+  const { earlyReads } = await import("../earlyReads.js");
+  fetch.mockImplementation((_input, init) =>
+    init?.signal?.aborted
+      ? Promise.reject(new DOMException("Aborted", "AbortError"))
+      : Promise.resolve(Response.json(null)),
+  );
+
+  await expect(
+    earlyReads.fetch("https://api.example.com/api/auth/get-session", {
+      method: "GET",
+      signal: AbortSignal.abort(),
+    }),
+  ).rejects.toThrow("Aborted");
+});
+
 it.each([
   ["a signed-out visitor", "/home", null],
   ["another page", "/", "1"],

@@ -30,6 +30,13 @@ export const earlyReads = {
     const read = reads?.get(url);
     reads?.delete(url);
 
-    return read?.catch(() => fetch(input, init)) ?? fetch(input, init);
+    const send = () => fetch(input, init);
+    if (!read) return send();
+
+    // An early 401 may predate a sign-in from another tab.
+    return read.then(
+      (response) => (response.ok && !init?.signal?.aborted ? response : send()),
+      send,
+    );
   },
 } as const;
