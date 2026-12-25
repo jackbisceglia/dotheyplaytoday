@@ -366,7 +366,9 @@ in its own `Loading` and `Errored` boundaries, so one still loading or failed
 never holds the page or the heading.
 The `/home` route preloads both private queries on the client only, because
 the API cookie lives in the browser, so they load alongside the authenticated
-shell's session check.
+shell's session check. Code sign-in starts them as soon as the code is accepted,
+after invalidating anything cached for an earlier account, and the landing route
+keeps reading them until `/home` takes over.
 The dashboard has an `Errored` boundary but deliberately no `Loading`: its
 pending read holds the transition, so the authenticated shell keeps its splash
 (or blank screen) until the whole page can render with its data, under the same
@@ -374,7 +376,8 @@ pending read holds the transition, so the authenticated shell keeps its splash
 while something reads it, or for a few seconds after, so private data doesn't
 outlive the signed-in page. The form derives its saved roster and delivery
 times from that data and initializes a separate draft when editing begins. Successful writes
-revalidate preferences and events; cancelled or failed writes never replace it.
+revalidate preferences and events together: `Dashboard` keeps reading the
+current block while the editor hides the schedule. Cancelled or failed writes never replace it.
 The pinned schedule filter is a `team` search param, replaced rather than
 pushed and matched against the saved roster; changing it reuses the cached
 queries. `Schedule` animates a pin change as a FLIP: other rows and days leave

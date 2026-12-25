@@ -20,6 +20,13 @@ export function Dashboard() {
     );
   const weeks = createMemo(() => scheduleWeeks(preferences().user.timezone));
 
+  // The editor hides the schedule. Reading its events here too means a save
+  // refetches them alongside the preferences instead of after them. Failures
+  // stay with the schedule.
+  createMemo(() => {
+    void Promise.allSettled([getEvents(undefined)]);
+  });
+
   // No `Loading` here on purpose: a pending read holds the transition, so the
   // authenticated shell keeps its splash (or blank) until the whole page can
   // show with its data, instead of revealing the chrome first.
