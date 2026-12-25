@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -11,6 +11,7 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 
 let out: string;
 let html: string;
+let home: string;
 
 /** Lets the Worker bundle run in Node, with an API that has no catalog. */
 const runInNode: Plugin = {
@@ -55,8 +56,13 @@ beforeAll(async () => {
   const server = (await import(
     pathToFileURL(join(out, "ssr/server.js")).href
   )) as { handleRequest: (request: Request) => Promise<Response> };
-  const response = await server.handleRequest(new Request("http://web.test/"));
-  html = await response.text();
+  const load = async (path: string) => {
+    const url = new URL(path, "http://web.test");
+    const response = await server.handleRequest(new Request(url));
+    return response.text();
+  };
+  html = await load("/");
+  home = await load("/home");
 }, 60_000);
 
 afterAll(async () => {
@@ -75,5 +81,19 @@ it("loads the client entry only after the whole shell", async () => {
   expect(await readdir(join(out, "client/assets"))).toContain(src);
   expect(shell).toMatch(
     /<\/footer>(<!--[^>]*-->)*<script[^>]*\ssrc=[^>]*><\/script><\/body>$/,
+  );
+});
+
+it("serves /home with only a splash that stays hidden until the script shows it", async () => {
+  const body = /<body>(.*)<\/body>/s.exec(home)?.[1];
+  expect(body?.match(/class="splash(?: [^"]*)?"/g)).toEqual([
+    'class="splash splash-booting"',
+  ]);
+  expect(body).not.toContain("<main");
+
+  const stylesheet = /href="\/assets\/([^"]+\.css)"/.exec(home)?.[1] ?? "";
+  const css = await readFile(join(out, "client/assets", stylesheet), "utf8");
+  expect(css).toContain(
+    "html:not([data-splash-shown-at]) .splash-booting{display:none}",
   );
 });
