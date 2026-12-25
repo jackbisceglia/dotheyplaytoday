@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Inter:wght@400..800&family=JetBrains+Mono:wght@500&display=swap");
+@import "./fonts.css";
 
 :root {
   /* Brand: the mascot and wordmark draw from these. */
@@ -25,7 +25,7 @@
   --raise: 0 1px 0 rgba(0, 0, 0, 0.04);
   --recess: inset 0 1px 1px rgba(0, 0, 0, 0.035);
   --shadow: var(--raise);
-  --font: "Inter", system-ui, sans-serif;
+  --font: "Inter", "Inter Fallback", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -213,7 +213,7 @@ body::before {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-family: "Archivo", var(--font);
+  font-family: "Archivo", "Archivo Fallback", var(--font);
   font-weight: 900;
   font-stretch: 70%;
   font-size: 1.1rem;
@@ -1352,7 +1352,7 @@ body::before {
 .roster-team .team-abbr {
   max-width: 100%;
   overflow: hidden;
-  font-family: "Archivo", var(--font);
+  font-family: "Archivo", "Archivo Fallback", var(--font);
   font-size: 1.25rem;
   font-stretch: 125%;
   font-weight: 800;
@@ -3258,7 +3258,7 @@ body:has(.dashboard-form[data-editing="true"]) .site-footer {
 .feedback-title,
 .unsubscribe-title,
 .dashboard-title {
-  font-family: "Archivo", var(--font);
+  font-family: "Archivo", "Archivo Fallback", var(--font);
   font-stretch: 112%;
   font-weight: 800;
   letter-spacing: -0.01em;
