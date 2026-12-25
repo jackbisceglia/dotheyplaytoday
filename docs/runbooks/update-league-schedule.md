@@ -75,6 +75,19 @@ notes on other leagues are at the end.
    for corrections) describing the source query and which games were
    deliberately left out.
 
+## Evidence ledgers
+
+Keep the full per-game ledger as a working file outside the repository. In
+`docs/catalogs/`, commit only what a later run needs:
+
+- Coverage: date window, sources, retrieval date, and the number of games
+  screened and unchanged.
+- One entry for each game that was added, corrected, disputed or withheld, with
+  its evidence URLs and decision.
+
+Do not commit rows for unchanged games. The catalog already records their
+current values, and later runs read these files.
+
 ## UFC
 
 UFC cards, fights, and fighters use a separate [catalog update workflow](./update-ufc-catalog.md). UFC uses fighter participants and requires confirmed broadcast start times.
