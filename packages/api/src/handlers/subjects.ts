@@ -19,7 +19,8 @@ const withSubjectCache = HttpEffect.withPreResponseHandler(
 
     return Effect.succeed(
       HttpServerResponse.setHeader(
-        response,
+        // A cached copy would replay the timing of the request that filled it.
+        HttpServerResponse.removeHeader(response, "server-timing"),
         "cache-control",
         "public, max-age=0, s-maxage=3600",
       ),

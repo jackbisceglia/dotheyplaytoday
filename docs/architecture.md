@@ -601,6 +601,18 @@ revision bump, including schedule-only changes, starts a new Worker version
 with a cold cache after seeding. If the database changes without a new API
 version, existing entries can remain fresh for up to one hour.
 
+The same middleware adds `Server-Timing: isolate;desc=cold|warm, app;dur=<ms>` to
+uncached GET responses. `cold` marks the first request an isolate's router
+handles. `app` runs from the router to the finished response. Worker clocks
+advance only across I/O, so it is time spent waiting on sessions and queries and
+excludes CPU and isolate startup. Compare routes to split it:
+`/api/auth/get-session` is the session lookup, and `/api/subjects?probe=1` is the
+catalog query without the cache. The cacheable `/api/subjects` response omits the
+header so a hit cannot replay the timing of the request that filled it. Writes
+omit it because exact durations could reveal which accounts exist. Without
+`Timing-Allow-Origin`, browser dev tools and `curl` show it but cross-origin
+scripts cannot read it.
+
 Contracts follow OpenCode's instance HttpApi structure: each domain exports a
 `*Api`, and `contracts/api.ts` composes them with chained `addHttpApi` calls.
 The shared contracts remain in `core`; matching implementation files live in
