@@ -90,9 +90,12 @@ SQL migration `0006_subject_league_membership.sql` adds nested membership to exi
 - Scheduled runs load only due recipients.
   `Subscriptions.listDueNotificationRecipients()` counts subscriptions per stored
   timezone and schedule, decides each pair with `SubscriptionTiming.isDue`, and
-  selects rows by exact match on the due pairs. The run still checks every loaded
-  row. Forced and single-user runs load everyone. Within a run, each subject's
-  events are read once per local day; failed reads are not reused.
+  selects rows by exact match on the due pairs. If fewer rows return than were
+  counted, it logs an error and loads everyone instead. The run still checks every
+  loaded row. An unreadable row is logged and skipped without affecting other
+  recipients. Forced and single-user runs load everyone and still fail on an
+  unreadable row. Within a run, each subject's events are read once per local day;
+  failed reads are not reused.
 - Typed Effect config at runtime boundaries.
 
 ### Authentication boundary

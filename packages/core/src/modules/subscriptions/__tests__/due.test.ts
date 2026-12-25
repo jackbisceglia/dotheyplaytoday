@@ -1,79 +1,22 @@
-import { PGlite } from "@electric-sql/pglite";
 import { expect, layer } from "@effect/vitest";
 import { sql } from "drizzle-orm";
-import { DateTime, Effect, Layer, Redacted, Schema } from "effect";
-import { SecureRandom } from "effect/crypto";
-import { readdirSync, readFileSync } from "node:fs";
-import { createServer } from "node:net";
+import { DateTime, Effect, Layer, Logger, Schema } from "effect";
 
-import {
-  createDatabaseLayer,
-  Database,
-} from "../../../lib/database/service.js";
-import { IdLayer } from "../../../lib/id/service.js";
-import { Subscriptions, SubscriptionsLayer } from "../service.js";
+import { Database } from "../../../lib/database/service.js";
+import { Subscriptions } from "../service.js";
 import { SubscriptionTiming } from "../time.js";
+import { hideFromDueReads, SubscriptionsLayerPostgres } from "./postgres.js";
 
-const migrations = new URL(
-  "../../../../../data/migrations/postgres/",
-  import.meta.url,
-);
+const captureLogs = () => {
+  const logs: unknown[] = [];
 
-const terminate = "X".charCodeAt(0);
-
-/** Serves an in-memory Postgres over a socket, so the real driver is used. */
-const databaseUrl = Effect.acquireRelease(
-  Effect.promise(async () => {
-    const database = new PGlite();
-    for (const file of readdirSync(migrations).sort()) {
-      if (file.endsWith(".sql")) {
-        await database.exec(readFileSync(new URL(file, migrations), "utf8"));
-      }
-    }
-
-    const server = createServer((socket) => {
-      let pending = Promise.resolve();
-      socket.on("data", (message) => {
-        // PGlite has one session, which must outlive each client connection.
-        if (message[0] === terminate) return;
-        pending = pending.then(async () => {
-          socket.write(await database.execProtocolRaw(message));
-        });
-      });
-      socket.on("error", () => socket.destroy());
-    });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
-
-    return { database, server };
-  }),
-  ({ database, server }) =>
-    Effect.promise(async () => {
-      server.close();
-      await database.close();
-    }),
-).pipe(
-  Effect.map(({ server }) => {
-    const address = server.address();
-    if (address === null || typeof address === "string") {
-      throw new Error("Expected a TCP address");
-    }
-
-    return Redacted.make(
-      `postgresql://postgres:password@127.0.0.1:${address.port.toString()}/postgres`,
-    );
-  }),
-);
-
-const DatabaseLayer = Layer.unwrap(
-  Effect.map(databaseUrl, (url) => createDatabaseLayer(Effect.succeed(url))),
-);
-const TestLayer = SubscriptionsLayer.pipe(
-  Layer.provide(IdLayer),
-  Layer.provide(SecureRandom.layerWebCrypto),
-  Layer.provideMerge(DatabaseLayer),
-);
+  return {
+    logs,
+    CaptureLogs: Logger.layer([
+      Logger.make((options) => logs.push(options.message)),
+    ]),
+  };
+};
 
 const timezones = [
   "America/New_York",
@@ -113,65 +56,109 @@ const seed = Effect.gen(function* () {
     ) from users cross join subjects`);
 });
 
-layer(Layer.effectDiscard(seed).pipe(Layer.provideMerge(TestLayer)))(
-  "listDueNotificationRecipients",
-  (it) => {
-    it.effect.each([
-      { name: "a normal day", at: "2027-01-02T14:00:00Z" },
-      { name: "a late tick", at: "2027-01-02T14:04:59Z" },
-      { name: "an early tick", at: "2027-01-02T13:59:01Z" },
-      { name: "a tick between slots", at: "2027-01-02T14:07:00Z" },
-      { name: "the skipped US hour", at: "2027-03-14T07:00:00Z" },
-      { name: "the repeated US hour", at: "2027-11-07T06:00:00Z" },
-      { name: "the skipped UK hour", at: "2027-03-28T01:00:00Z" },
-      { name: "the repeated UK hour", at: "2027-10-31T01:15:00Z" },
-      { name: "the repeated Sydney hour", at: "2027-04-03T16:00:00Z" },
-      { name: "the skipped Lord Howe half hour", at: "2027-10-02T15:30:00Z" },
-      { name: "local midnight", at: "2027-01-02T10:00:00Z" },
-    ])("matches isDue on $name", ({ at }) =>
-      Effect.gen(function* () {
-        const subscriptions = yield* Subscriptions;
-        const nowUtc = DateTime.makeUnsafe(at);
-        const everyone = yield* subscriptions.listNotificationRecipients();
-        const expected = everyone.filter(({ subscription, user }) =>
-          SubscriptionTiming.isDue({ nowUtc, subscription, user }),
-        );
+layer(
+  Layer.effectDiscard(seed).pipe(
+    Layer.provideMerge(SubscriptionsLayerPostgres),
+  ),
+)("listDueNotificationRecipients", (it) => {
+  it.effect.each([
+    { name: "a normal day", at: "2027-01-02T14:00:00Z" },
+    { name: "a late tick", at: "2027-01-02T14:04:59Z" },
+    { name: "an early tick", at: "2027-01-02T13:59:01Z" },
+    { name: "a tick between slots", at: "2027-01-02T14:07:00Z" },
+    { name: "the skipped US hour", at: "2027-03-14T07:00:00Z" },
+    { name: "the repeated US hour", at: "2027-11-07T06:00:00Z" },
+    { name: "the skipped UK hour", at: "2027-03-28T01:00:00Z" },
+    { name: "the repeated UK hour", at: "2027-10-31T01:15:00Z" },
+    { name: "the repeated Sydney hour", at: "2027-04-03T16:00:00Z" },
+    { name: "the skipped Lord Howe half hour", at: "2027-10-02T15:30:00Z" },
+    { name: "local midnight", at: "2027-01-02T10:00:00Z" },
+  ])("matches isDue on $name", ({ at }) =>
+    Effect.gen(function* () {
+      const subscriptions = yield* Subscriptions;
+      const nowUtc = DateTime.makeUnsafe(at);
+      const everyone = yield* subscriptions.listNotificationRecipients();
+      const expected = everyone.filter(({ subscription, user }) =>
+        SubscriptionTiming.isDue({ nowUtc, subscription, user }),
+      );
 
-        const actual =
-          yield* subscriptions.listDueNotificationRecipients(nowUtc);
+      const actual = yield* subscriptions.listDueNotificationRecipients(nowUtc);
 
-        expect(everyone).toHaveLength(timezones.length * 96);
-        expect(actual.recipients).toEqual(expected);
-        expect(actual.notDue).toBe(everyone.length - expected.length);
-        expect(expected.length > 0).toBe(!at.includes("14:07"));
-      }),
-    );
+      expect(everyone).toHaveLength(timezones.length * 96);
+      expect(actual.recipients).toEqual(expected);
+      expect(actual.notDue).toBe(everyone.length - expected.length);
+      expect(expected.length > 0).toBe(!at.includes("14:07"));
+    }),
+  );
 
-    it.effect(
-      "fails like the full list when a stored schedule is invalid",
-      () =>
-        Effect.gen(function* () {
-          const database = yield* Database;
-          const subscriptions = yield* Subscriptions;
-          yield* database.execute(sql`
-          update subscriptions set schedule = '{"_tag":"fixed_local_time"}'
-          where id = (
-            select subscriptions.id from subscriptions
-            join users on users.id = user_id where email_verified limit 1
-          )`);
+  it.effect("loads everyone when the due query misses a recipient", () => {
+    const { logs, CaptureLogs } = captureLogs();
 
-          const all = yield* Effect.flip(
-            subscriptions.listNotificationRecipients(),
-          );
-          const due = yield* Effect.flip(
-            subscriptions.listDueNotificationRecipients(
-              DateTime.makeUnsafe("2027-01-02T14:00:00Z"),
+    return Effect.gen(function* () {
+      const subscriptions = yield* Subscriptions;
+      const nowUtc = DateTime.makeUnsafe("2027-01-02T14:00:00Z");
+      const everyone = yield* subscriptions.listNotificationRecipients();
+      const { recipients } =
+        yield* subscriptions.listDueNotificationRecipients(nowUtc);
+      const [hidden] = recipients;
+      if (!hidden) throw new Error("Expected a due recipient");
+      yield* hideFromDueReads(hidden.user.email);
+
+      const actual = yield* subscriptions.listDueNotificationRecipients(nowUtc);
+
+      expect(actual).toEqual({ recipients: everyone, notDue: 0 });
+      expect(logs).toEqual([
+        [
+          "Due recipients are missing; loading everyone instead",
+          { expected: recipients.length, loaded: recipients.length - 1 },
+        ],
+      ]);
+    }).pipe(Effect.scoped, Effect.provide(CaptureLogs));
+  });
+
+  // The invalid rows written here stay in the shared database, so this runs last.
+  it.effect("skips only recipients with an unreadable schedule or zone", () => {
+    const { logs, CaptureLogs } = captureLogs();
+
+    return Effect.gen(function* () {
+      const database = yield* Database;
+      const subscriptions = yield* Subscriptions;
+      const nowUtc = DateTime.makeUnsafe("2027-01-02T14:00:00Z");
+      const due = subscriptions
+        .listDueNotificationRecipients(nowUtc)
+        .pipe(
+          Effect.map(({ recipients }) =>
+            recipients.filter(({ subscription, user }) =>
+              SubscriptionTiming.isDue({ nowUtc, subscription, user }),
             ),
-          );
+          ),
+        );
+      const [badSchedule, badZone, ...rest] = yield* due;
+      const [hidden] = rest;
+      if (!badSchedule || !badZone || !hidden) {
+        throw new Error("Expected due recipients");
+      }
+      yield* database.execute(sql`
+          update subscriptions set schedule = '{"_tag":"fixed_local_time"}'
+          where id = ${badSchedule.subscription.id}`);
+      yield* database.execute(sql`
+          update users set timezone = 'Mars/Olympus'
+          where id = ${badZone.user.id}`);
 
-          expect(Schema.isSchemaError(all)).toBe(true);
-          expect(Schema.isSchemaError(due)).toBe(true);
-        }),
-    );
-  },
-);
+      expect(yield* due).toEqual(rest);
+      expect(JSON.stringify(logs)).toContain(
+        "Skipping unreadable notification send time",
+      );
+
+      yield* hideFromDueReads(hidden.user.email);
+
+      expect(yield* due).toEqual(rest);
+      expect(JSON.stringify(logs)).toContain("loading everyone instead");
+      expect(
+        Schema.isSchemaError(
+          yield* Effect.flip(subscriptions.listNotificationRecipients()),
+        ),
+      ).toBe(true);
+    }).pipe(Effect.scoped, Effect.provide(CaptureLogs));
+  });
+});

@@ -62,6 +62,10 @@ export class Subscriptions extends Context.Service<
       DatabaseReadError | Schema.SchemaError
     >;
 
+    /**
+     * Skips and logs unreadable rows. `recipients` may include people who are
+     * not due, so callers must still check each one.
+     */
     readonly listDueNotificationRecipients: (
       nowUtc: DateTime.Utc,
     ) => Effect.Effect<
@@ -69,7 +73,7 @@ export class Subscriptions extends Context.Service<
         readonly recipients: readonly NotificationRecipient[];
         readonly notDue: number;
       },
-      DatabaseReadError | Schema.SchemaError
+      DatabaseReadError
     >;
 
     readonly replaceForUser: (input: {
@@ -102,6 +106,9 @@ const decodeSubscriptionsWithSubject = Schema.decodeUnknownEffect(
 const decodeSubjects = Schema.decodeUnknownEffect(Schema.Array(Subject));
 const decodeNotificationRecipients = Schema.decodeUnknownEffect(
   Schema.Array(NotificationRecipient),
+);
+const decodeNotificationRecipient = Schema.decodeUnknownEffect(
+  NotificationRecipient,
 );
 const decodeSendTime = Schema.decodeUnknownEffect(
   Schema.Struct({
@@ -182,23 +189,46 @@ export const SubscriptionsLayer = Layer.effect(
       return yield* decodeSubscriptionsWithSubject(rows);
     });
 
+    const findVerifiedRecipients = Effect.fn(function* () {
+      const rows = yield* database.query.subscriptionsTable
+        .findMany({
+          where: { user: { emailVerified: true } },
+          with: {
+            user: true,
+            subject: true,
+          },
+          orderBy: { id: "asc" },
+        })
+        .pipe(mapToReadError("Subscriptions.listNotificationRecipients"));
+
+      return rows.map(shapeNotificationRecipient);
+    });
+
     const listNotificationRecipients: Subscriptions["Service"]["listNotificationRecipients"] =
       Effect.fn("Subscriptions.listNotificationRecipients")(function* () {
-        const rows = yield* database.query.subscriptionsTable
-          .findMany({
-            where: { user: { emailVerified: true } },
-            with: {
-              user: true,
-              subject: true,
-            },
-            orderBy: { id: "asc" },
-          })
-          .pipe(mapToReadError("Subscriptions.listNotificationRecipients"));
-
         return yield* decodeNotificationRecipients(
-          rows.map(shapeNotificationRecipient),
+          yield* findVerifiedRecipients(),
         );
       });
+
+    // One unreadable row must not cost every other recipient their email.
+    const decodeReadableRecipients = Effect.fn(function* (
+      rows: Effect.Success<ReturnType<typeof findVerifiedRecipients>>,
+    ) {
+      const decoded = yield* Effect.forEach(rows, (row) =>
+        decodeNotificationRecipient(row).pipe(
+          Effect.asSome,
+          Effect.catchTag("SchemaError", (error) =>
+            Effect.logError("Skipping unreadable notification recipient", {
+              subscription: row.subscription.id,
+              error: error.message,
+            }).pipe(Effect.as(Option.none<NotificationRecipient>())),
+          ),
+        ),
+      );
+
+      return Array.getSomes(decoded);
+    });
 
     const listDueNotificationRecipients: Subscriptions["Service"]["listDueNotificationRecipients"] =
       Effect.fn("Subscriptions.listDueNotificationRecipients")(
@@ -221,16 +251,27 @@ export const SubscriptionsLayer = Layer.effect(
 
           // The database only matches exact stored values, so isDue stays the
           // single definition of due.
-          const checked = yield* Effect.forEach(sendTimes, (stored) =>
-            Effect.map(decodeSendTime(stored), ({ timezone, schedule }) => ({
-              ...stored,
-              isDue: SubscriptionTiming.isDue({
-                nowUtc,
-                user: { timezone },
-                subscription: { schedule },
-              }),
-            })),
+          const decoded = yield* Effect.forEach(sendTimes, (stored) =>
+            decodeSendTime(stored).pipe(
+              Effect.map(({ timezone, schedule }) =>
+                Option.some({
+                  ...stored,
+                  isDue: SubscriptionTiming.isDue({
+                    nowUtc,
+                    user: { timezone },
+                    subscription: { schedule },
+                  }),
+                }),
+              ),
+              Effect.catchTag("SchemaError", (error) =>
+                Effect.logError("Skipping unreadable notification send time", {
+                  ...stored,
+                  error: error.message,
+                }).pipe(Effect.as(Option.none())),
+              ),
+            ),
           );
+          const checked = Array.getSomes(decoded);
           const due = checked.filter((sendTime) => sendTime.isDue);
           const notDue = checked
             .filter((sendTime) => !sendTime.isDue)
@@ -257,8 +298,29 @@ export const SubscriptionsLayer = Layer.effect(
             })
             .pipe(mapError);
 
+          const expected = due.reduce(
+            (total, { subscriptions }) => total + subscriptions,
+            0,
+          );
+
+          // A subscription removed between the two reads also lands here, which
+          // costs one slower run. A missed recipient would get no email today.
+          if (rows.length < expected) {
+            yield* Effect.logError(
+              "Due recipients are missing; loading everyone instead",
+              { expected, loaded: rows.length },
+            );
+
+            return {
+              recipients: yield* decodeReadableRecipients(
+                yield* findVerifiedRecipients(),
+              ),
+              notDue: 0,
+            };
+          }
+
           return {
-            recipients: yield* decodeNotificationRecipients(
+            recipients: yield* decodeReadableRecipients(
               rows.map(shapeNotificationRecipient),
             ),
             notDue,
