@@ -609,6 +609,11 @@ revision bump, including schedule-only changes, starts a new Worker version
 with a cold cache after seeding. If the database changes without a new API
 version, existing entries can remain fresh for up to one hour.
 
+The subjects handler gives the catalog read five seconds, so a silent database
+becomes a 500 instead of a hung request. Cancelling the query can take the
+driver up to five more. The limit lives in the API handler because jobs and
+seeding share the database layer.
+
 Contracts follow OpenCode's instance HttpApi structure: each domain exports a
 `*Api`, and `contracts/api.ts` composes them with chained `addHttpApi` calls.
 The shared contracts remain in `core`; matching implementation files live in
