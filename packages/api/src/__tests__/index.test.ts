@@ -373,7 +373,7 @@ describe("assembled HTTP API", () => {
     expect(await subscriptions.json()).toEqual([
       Schema.encodeSync(SubscriptionWithSubject)(subscription),
     ]);
-    expect(f.get).toHaveBeenCalledExactlyOnceWith(user.id);
+    expect(f.get).not.toHaveBeenCalled();
     expect(f.list).toHaveBeenCalledExactlyOnceWith(user.id);
 
     f.list.mockReturnValue(Effect.succeed([]));
@@ -407,6 +407,21 @@ describe("assembled HTTP API", () => {
     expect(f.listEvents).not.toHaveBeenCalled();
   });
 
+  it("reads the user's current profile on every request", async () => {
+    const f = await makeFixture();
+    const cookie = await f.signIn();
+    await f.database.exec(
+      "UPDATE users SET email = 'new@example.com', timezone = 'Asia/Tokyo'",
+    );
+    expect(await (await f.request("/user", undefined, cookie)).json()).toEqual({
+      email: "new@example.com",
+      timezone: "Asia/Tokyo",
+    });
+
+    await f.database.exec("UPDATE users SET timezone = 'Not/AZone'");
+    expect((await f.request("/user", undefined, cookie)).status).toBe(500);
+  });
+
   it("maps persistence failures and keeps errors uncached", async () => {
     const f = await makeFixture();
     const cookie = await f.signIn();
@@ -419,13 +434,10 @@ describe("assembled HTTP API", () => {
       [new UserNotFound({ key: "id", value: user.id }), 401],
       [new DatabaseReadError({ operation: "Users.get" }), 500],
     ] as const) {
-      f.get.mockReturnValue(Effect.fail(error));
       f.listEvents.mockReturnValue(Effect.fail(error));
-      for (const path of ["/user", "/user/events"]) {
-        const response = await f.request(path, undefined, cookie);
-        expect(response.status).toBe(status);
-        expect(response.headers.get("cache-control")).toBe("no-store");
-      }
+      const response = await f.request("/user/events", undefined, cookie);
+      expect(response.status).toBe(status);
+      expect(response.headers.get("cache-control")).toBe("no-store");
     }
     const response = await f.request("/user/subscription", undefined, cookie);
     expect(response.status).toBe(500);
