@@ -630,7 +630,13 @@ page paints; the authenticated route still verifies the real session and clears
 stale hints. The `/home` HTML holds the same splash, hidden and with nothing
 user-specific. When the hint is set and the app has not taken over within 700ms,
 an inline script shows it, and hydration adopts that element and its 400ms
-minimum. Faster loads and visitors without the hint never see it. In-app visits never paint the landing page for a signed-in session
+minimum. Faster loads and visitors without the hint never see it.
+The hint also lets an inline script (`earlyReads`) start the session check and
+the dashboard's private reads while the app is still downloading. Both API
+clients fetch through `earlyReads.fetch`, which gives each response to the first
+request for its URL, sends a fresh request if the early one failed, and discards
+the rest before any write, so sign-in, sign-out, and saves always read again.
+In-app visits never paint the landing page for a signed-in session
 either: the landing route renders nothing once the session is authenticated,
 and the header wordmark links signed-in visitors to `/home`. The root route exposes code sign-in through a query-driven modal, and
 `/home` provides confirmation, sign-out, and unsubscribe entry points. The dashboard loads private preferences in the browser and shares its team

@@ -3,11 +3,13 @@ import { createAuthClient } from "better-auth/client";
 import { emailOTPClient } from "better-auth/client/plugins";
 
 import { useStore } from "./auth/solid.js";
+import { earlyReads } from "./earlyReads.js";
 import { RuntimeClient } from "./platform.js";
 
 export const auth = createAuthClient({
   baseURL: RuntimeClient.runSync(ApiUrl),
   plugins: [emailOTPClient()],
+  fetchOptions: { customFetchImpl: earlyReads.fetch },
 });
 
 export type SessionStatus =

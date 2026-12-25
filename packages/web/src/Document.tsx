@@ -1,6 +1,7 @@
 import { HydrationScript } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 
+import { earlyReads } from "./lib/earlyReads.js";
 import { hint } from "./lib/auth/hint.js";
 import { paths } from "./lib/paths.js";
 import { activeThemes } from "./lib/themes.js";
@@ -21,6 +22,7 @@ export default function Document(props: ParentProps) {
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
         <script>{authHintScript}</script>
         <script>{bootSplash.script}</script>
+        <script>{earlyReads.script}</script>
         <HydrationScript />
       </head>
       <body>
