@@ -517,7 +517,9 @@ any collection's `revision` opts into re-importing the entire checked-in catalog
 ### Lint policy
 
 Each package's `oxlint.config.ts` imports and extends the root config with
-`extends: [base]`. `pnpm lint` keeps the recursive package workflow. The root
+`extends: [base]`. `pnpm lint` checks every package in one Oxlint process, so the
+type-aware program is loaded once, and still applies each package's own config.
+It runs four threads to bound peak memory. The root
 config enables `options.typeAware` using `oxlint-tsgolint`, so package scripts
 and direct `oxlint` runs need no flag. Build dependent packages before linting,
 as production CI already does. `pnpm typecheck` and the four non-web package
