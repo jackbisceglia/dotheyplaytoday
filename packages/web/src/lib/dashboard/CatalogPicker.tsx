@@ -1,6 +1,6 @@
 import type { Subject } from "@dtpt/core/modules/subjects/schema";
 import { revalidate } from "@solidjs/router";
-import { Result } from "effect";
+import { Option } from "effect";
 
 import { getSubjects, type SubjectsResult } from "../subjects.js";
 import { SubjectPicker } from "../ui/SubjectPicker.jsx";
@@ -13,8 +13,8 @@ export function CatalogPicker(props: {
 }) {
   return (
     <>
-      {Result.match(props.subjects, {
-        onSuccess: (subjects) => (
+      {Option.match(Option.fromNullishOr(props.subjects), {
+        onSome: (subjects) => (
           <SubjectPicker
             subjects={subjects}
             selected={props.selected}
@@ -22,7 +22,7 @@ export function CatalogPicker(props: {
             onToggle={props.onToggle}
           />
         ),
-        onFailure: () => (
+        onNone: () => (
           <p class="form-error dashboard-load-error" role="alert">
             We couldn't load the available picks.{" "}
             <button
