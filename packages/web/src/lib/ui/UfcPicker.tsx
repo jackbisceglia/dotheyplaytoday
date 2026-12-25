@@ -11,7 +11,11 @@ import {
 
 import { getSubjectLogo } from "../catalog/index.js";
 import { getVisibleUfcFighters } from "../catalog/ufc.js";
-import { searchKey } from "../search.js";
+import {
+  loadTransliteration,
+  needsTransliteration,
+  searchKey,
+} from "../search.js";
 
 export function UfcPicker(props: {
   readonly subjects: readonly Subject[];
@@ -20,6 +24,8 @@ export function UfcPicker(props: {
   readonly onToggle: (subject: Subject) => void;
 }) {
   const [search, setSearch] = createSignal("");
+  const [transliteration, setTransliteration] =
+    createSignal<Awaited<ReturnType<typeof loadTransliteration>>>();
   const searchId = `ufc-fighter-search-${createUniqueId()}`;
   const coverage = createMemo(() =>
     props.subjects
@@ -32,9 +38,17 @@ export function UfcPicker(props: {
       }),
   );
   const fighters = createMemo(() =>
-    getVisibleUfcFighters(props.subjects, search()),
+    getVisibleUfcFighters(
+      props.subjects,
+      search(),
+      transliteration()?.transliterate,
+    ),
   );
-  const searching = () => searchKey(search()).length > 0;
+  const searching = () =>
+    searchKey(search(), transliteration()?.transliterate).length > 0;
+  // Until transliteration arrives, an empty result may only mean the fold
+  // could not read the query.
+  const unread = () => !transliteration() && needsTransliteration(search());
   let list: HTMLDivElement | undefined;
 
   onSettled(() => () => {
@@ -102,7 +116,15 @@ export function UfcPicker(props: {
             // the page down to the viewport's bottom; the slack sits above the
             // footer.
             document.body.style.minHeight = `${String(scrollY + innerHeight)}px`;
-            setSearch(event.currentTarget.value);
+            const text = event.currentTarget.value;
+            setSearch(text);
+            if (needsTransliteration(text)) {
+              // On failure the folded results stay; the next keystroke retries.
+              void loadTransliteration().then(
+                setTransliteration,
+                () => undefined,
+              );
+            }
             list?.scrollTo({ top: 0 });
           }}
         />
@@ -116,7 +138,7 @@ export function UfcPicker(props: {
             each={fighters()}
             fallback={
               <p class="ufc-empty">
-                {searching()
+                {searching() && !unread()
                   ? "No matching fighters."
                   : "Search to find a fighter."}
               </p>
