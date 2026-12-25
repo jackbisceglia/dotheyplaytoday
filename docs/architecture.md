@@ -300,6 +300,13 @@ places the script at the end of `<body>` instead. It stays async so hydration
 does not wait for the streamed catalog. `production-build.test.ts` builds the
 app and checks the served HTML.
 
+`packages/web/public/_headers` lets browsers keep `/assets/*` for a year without
+revalidating, because Vite content-hashes every file there. Alchemy sends the
+file's rules with the asset config. HTML, email images, the favicon, and the
+social card keep Cloudflare's defaults. This caching relies on the script
+placement above: a cached script is ready sooner, so it would win that race more
+often.
+
 Local production deploys load `.env.production` through
 `--env-file .env.production`. Pushes to `main` run the same exact `production`
 stage through GitHub Actions, with the production GitHub environment injecting
