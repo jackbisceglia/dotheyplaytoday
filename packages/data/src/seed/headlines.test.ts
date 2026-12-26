@@ -28,5 +28,7 @@ it("ships a valid headline PNG for every catalog subject, in every theme, and th
     const png = readFileSync(path);
     expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([960, 298]);
+    // True-color banners ran to 112KB; palette ones stay near 30KB.
+    expect(png.length, path.pathname).toBeLessThan(48_000);
   }
 });

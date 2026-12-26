@@ -243,6 +243,8 @@ abbreviation variant, because team names repeat across leagues with different
 emoji. `pnpm @web assets:generate` collects every tiled headline, including one
 per catalog team and the generic UFC banner, and renders them into the web
 app's `public/email/headlines/`, which is committed and served with the site.
+They are 8-bit palette PNGs to keep emails light; the renderer keeps true color
+for any banner whose palette version falls below 45 dB PSNR.
 Rerun it after building core and data whenever headline copy, the catalog,
 team emoji, or the artwork changes. Body copy uses each platform's system UI
 font on the client's own background.

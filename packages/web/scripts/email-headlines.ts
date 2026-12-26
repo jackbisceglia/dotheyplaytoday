@@ -22,6 +22,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import satori, { type Font } from "satori";
+import sharp from "sharp";
 import { runnerImport } from "vite";
 
 import {
@@ -55,6 +56,8 @@ const MASCOT_GAP = 20;
 const SIZE = 44;
 const MIN_SIZE = 32;
 const GLYPH = 150;
+/** Palette banners below this PSNR, in dB, ship in true color instead. */
+const MIN_PSNR = 45;
 
 const { width: WIDTH, height: HEIGHT } = HeadlineImageSize;
 /** The banner face; the row beneath it is the 1px ledge. */
@@ -318,6 +321,40 @@ const fit = async (lines: Lines, room: Artwork["room"], file: string) => {
   throw new Error(`${file} does not fit its tile at ${MIN_SIZE.toString()}px`);
 };
 
+const flatten = (png: Buffer) =>
+  sharp(png).flatten({ background: "#ffffff" }).raw().toBuffer();
+
+const psnr = (original: Buffer, encoded: Buffer) => {
+  let squares = 0;
+
+  for (let index = 0; index < original.length; index += 1) {
+    squares += ((original[index] ?? 0) - (encoded[index] ?? 0)) ** 2;
+  }
+
+  return 10 * Math.log10((255 ** 2 * original.length) / squares);
+};
+
+/**
+ * sharp stamps 72 DPI, which Outlook can size images by. Resvg's PNGs carry no
+ * density, so drop the chunk: 9 bytes of data in 12 of framing.
+ */
+const withoutDensity = (png: Buffer) => {
+  const start = png.indexOf("pHYs") - 4;
+  return png.copyWithin(start, start + 21).subarray(0, -21);
+};
+
+/** An 8-bit palette PNG, or the original where 256 colors are too few. */
+const compress = async (png: Buffer) => {
+  const palette = withoutDensity(
+    await sharp(png)
+      .png({ palette: true, effort: 10, compressionLevel: 9 })
+      .toBuffer(),
+  );
+  const quality = psnr(await flatten(png), await flatten(palette));
+
+  return quality >= MIN_PSNR ? palette : png;
+};
+
 type Headline = {
   readonly lines: Lines;
   readonly variant?: string | undefined;
@@ -358,6 +395,15 @@ await rm(path.join(publicDir, "email/headlines"), {
   force: true,
 });
 
+const write = async (file: string, png: Buffer) => {
+  const target = path.join(publicDir, file);
+
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, await compress(png));
+};
+
+const writes: Promise<void>[] = [];
+
 for (const [file, { lines, emoji, theme }] of headlines) {
   const artwork = theme === undefined ? regular : themed[theme];
   const size = await fit(lines, artwork.room, file);
@@ -369,11 +415,10 @@ for (const [file, { lines, emoji, theme }] of headlines) {
     ),
     { width: WIDTH * SCALE, height: HEIGHT * SCALE, fonts },
   );
-  const png = new Resvg(svg).render().asPng();
-  const target = path.join(publicDir, file);
 
-  await mkdir(path.dirname(target), { recursive: true });
-  await writeFile(target, png);
+  writes.push(write(file, new Resvg(svg).render().asPng()));
 }
+
+await Promise.all(writes);
 
 console.log(`rendered ${headlines.length.toString()} email headlines`);
