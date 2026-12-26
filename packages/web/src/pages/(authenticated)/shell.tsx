@@ -1,9 +1,10 @@
 import { useNavigate } from "@solidjs/router";
-import { createEffect, Errored, Match, Switch } from "solid-js";
+import { createEffect, Errored, Show } from "solid-js";
 import type { ParentProps } from "solid-js";
 
 import { getSessionStatus, useSession } from "../../lib/auth.js";
 import { useApplicationPath } from "../../lib/paths.js";
+import { bootSplash } from "../../lib/ui/bootSplash.js";
 import { Splash } from "../../lib/ui/Splash.jsx";
 import { usePendingIndicator } from "../../lib/ui/usePendingIndicator.js";
 
@@ -35,6 +36,7 @@ function Authenticated(props: ParentProps) {
   const landingHref = useApplicationPath("landing");
   const showSplash = usePendingIndicator(
     () => getSessionStatus(session()) === "pending",
+    bootSplash.takeOver,
   );
 
   createEffect(
@@ -51,17 +53,17 @@ function Authenticated(props: ParentProps) {
   );
 
   return (
-    <Switch>
-      <Match when={showSplash()}>
-        <Splash />
-      </Match>
-      <Match when={session().data}>{props.children}</Match>
-    </Switch>
+    <Show
+      when={!showSplash() && session().data}
+      fallback={<Splash isBooting={!showSplash()} />}
+    >
+      {props.children}
+    </Show>
   );
 }
 
-// A brief unknown session renders nothing rather than a splash; redirects
-// wait for the client session.
+// A brief unknown session keeps the splash hidden; redirects wait for the
+// client session.
 export function AuthenticatedShell(props: ParentProps) {
   return (
     <Errored fallback={(_error, reset) => <SessionError onRetry={reset} />}>
