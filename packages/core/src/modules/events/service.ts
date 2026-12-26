@@ -275,7 +275,10 @@ export const EventsLayer = Layer.effect(
     const listForUser: Events["Service"]["listForUser"] = Effect.fn(
       "Events.listForUser",
     )(function* (userId, opts) {
-      const user = yield* users.get(userId);
+      const [user, picks] = yield* Effect.all(
+        [users.get(userId), subscriptions.listForUser(userId)],
+        { concurrency: 2 },
+      );
       const nowUtc = yield* DateTime.now;
       const range = Match.value(opts).pipe(
         Match.when(Match.undefined, () =>
@@ -296,17 +299,21 @@ export const EventsLayer = Layer.effect(
         ),
       );
 
-      const picks = yield* subscriptions.listForUser(userId);
+      const eventsBySubject = yield* listBySubjects(
+        picks.map((pick) => pick.subjectId),
+        { range },
+      );
 
       return yield* Effect.forEach(
         picks,
         Effect.fn(function* (pick) {
           return {
             ...pick,
-            events: yield* listBySubject(pick.subjectId, { range }),
+            events: yield* Effect.fromResult(
+              eventsBySubject.get(pick.subjectId) ?? Result.succeed([]),
+            ),
           };
         }),
-        { concurrency: 4 },
       );
     });
 

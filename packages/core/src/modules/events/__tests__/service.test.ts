@@ -7,7 +7,7 @@ import { vi } from "vitest";
 import { Subject, SubjectId } from "../../subjects/schema.js";
 import { SubscriptionWithSubject } from "../../subscriptions/schema.js";
 import { Subscriptions } from "../../subscriptions/service.js";
-import { Users } from "../../users/service.js";
+import { UserNotFound, Users } from "../../users/service.js";
 import { User } from "../../users/schema.js";
 import { EventId } from "../schema.js";
 import { Events, EventsLayer, EventWithParticipants } from "../service.js";
@@ -65,6 +65,16 @@ const game = (id: string, startsAt: string) =>
       },
     ],
   });
+const row = (
+  event: EventWithParticipants,
+  ...subjects: readonly Subject[]
+) => ({
+  ...Schema.encodeSync(EventWithParticipants)(event),
+  subjectEvents: subjects.map((subject) => ({
+    eventId: event.id,
+    subjectId: subject.id,
+  })),
+});
 const utc = Schema.decodeUnknownSync(Schema.DateTimeUtcFromString);
 
 describe("user schedule", () => {
@@ -86,7 +96,7 @@ describe("user schedule", () => {
         const events = yield* Events;
         const result = yield* events.listForUser(user.id);
         expect(result).toEqual([
-          { ...pick(celtics), events: [shared, earlier] },
+          { ...pick(celtics), events: [earlier, shared] },
           { ...pick(knicks), events: [shared] },
         ]);
       }).pipe(
@@ -114,7 +124,7 @@ describe("user schedule", () => {
                   where: {
                     availability: string;
                     startsAt: { gte: string; lt: string };
-                    subjectEvents: { subjectId: string };
+                    subjectEvents: { subjectId: { in: readonly string[] } };
                   };
                 }) => {
                   expect(options.where.availability).toBe("active");
@@ -122,15 +132,14 @@ describe("user schedule", () => {
                     gte: "2026-03-08T05:00:00.000Z",
                     lt: "2026-03-22T04:00:00.000Z",
                   });
-                  const games =
-                    options.where.subjectEvents.subjectId === celtics.id
-                      ? [shared, earlier]
-                      : [shared];
-                  return Effect.succeed(
-                    games.map((game) =>
-                      Schema.encodeSync(EventWithParticipants)(game),
-                    ),
-                  );
+                  expect(options.where.subjectEvents.subjectId.in).toEqual([
+                    celtics.id,
+                    knicks.id,
+                  ]);
+                  return Effect.succeed([
+                    row(earlier, celtics),
+                    row(shared, knicks, celtics),
+                  ]);
                 },
               },
             },
@@ -175,6 +184,63 @@ describe("user schedule", () => {
   );
 });
 
+describe("user schedule failures", () => {
+  const listForUser = (
+    getUser: Users["Service"]["get"],
+    findMany: () => Effect.Effect<readonly unknown[]>,
+  ) =>
+    Effect.gen(function* () {
+      const events = yield* Events;
+      return yield* events.listForUser(user.id).pipe(Effect.flip);
+    }).pipe(
+      Effect.provide(EventsLayer),
+      Effect.provide([
+        Layer.mock(Users, { get: getUser }),
+        Layer.mock(Subscriptions, {
+          listForUser: () => Effect.succeed([pick(celtics), pick(knicks)]),
+        }),
+        Layer.mock(Id, {}),
+        // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes query.eventsTable.findMany; other database members are never accessed.
+        // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.
+        Layer.succeed(Database, {
+          query: { eventsTable: { findMany } },
+        } as unknown as Database),
+      ]),
+    );
+
+  it.effect(
+    "fails the whole schedule when one pick has a malformed event",
+    () =>
+      Effect.gen(function* () {
+        const event = game(
+          "00000000-0000-4000-8000-000000000010",
+          "2026-03-09T23:00:00.000Z",
+        );
+        const error = yield* listForUser(
+          () => Effect.succeed(user),
+          () =>
+            Effect.succeed([
+              row(event, celtics),
+              { ...row(event, knicks), details: {} },
+            ]),
+        );
+
+        expect(error._tag).toBe("SchemaError");
+      }),
+  );
+
+  it.effect("reports a missing user without reading events", () =>
+    Effect.gen(function* () {
+      const error = yield* listForUser(
+        (id) => Effect.fail(new UserNotFound({ key: "id", value: id })),
+        () => Effect.die("Unexpected event lookup"),
+      );
+
+      expect(error._tag).toBe("UserNotFound");
+    }),
+  );
+});
+
 describe("batched event reads", () => {
   type FindManyOptions = {
     where: {
@@ -198,16 +264,6 @@ describe("batched event reads", () => {
         } as unknown as Database),
       ]),
     );
-  const row = (
-    event: EventWithParticipants,
-    ...subjects: readonly Subject[]
-  ) => ({
-    ...Schema.encodeSync(EventWithParticipants)(event),
-    subjectEvents: subjects.map((subject) => ({
-      eventId: event.id,
-      subjectId: subject.id,
-    })),
-  });
   const first = game(
     "00000000-0000-4000-8000-000000000020",
     "2026-03-08T06:00:00.000Z",
