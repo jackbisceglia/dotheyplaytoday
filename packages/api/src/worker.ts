@@ -44,6 +44,8 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
     return {
       main: import.meta.url,
       compatibility: { date: "2026-06-02", flags: ["nodejs_compat"] },
+      // PlanetScale's `us-east` region is AWS us-east-1.
+      placement: { region: "aws:us-east-1" },
       dev: { port: 8080, strictPort: true },
       ...exactOptional(domain, (domain) => ({ domain })),
     };
