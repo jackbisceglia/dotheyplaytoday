@@ -78,7 +78,7 @@ SQL migration `0006_subject_league_membership.sql` adds nested membership to exi
 - Resend email delivery and console dry runs. Scheduled notifications depend on
   the `Notifier` service, with interchangeable email and console layers. The
   provider-neutral `Email` service sends complete outbound emails, and its
-  Resend layer factory binds the required sender. Resend also owns SDK calls,
+  Resend layer factory binds the required sender. Resend also owns HTTP calls,
   API-key configuration, retry policy, and provider error mapping.
   Email-provider modules expose a resolved-options layer constructor and a
   Config-backed adapter with the same shape.
@@ -562,7 +562,7 @@ The adoption deliberately leaves these upstream policies disabled:
 
 - Unknown input parameters, runtime `typeof`, and broad dictionaries require
   separate decisions about error/I/O boundaries and diagnostic metadata.
-- Module mocking requires reviewing existing auth and Resend test seams.
+- Module mocking requires reviewing existing auth test seams.
 - Shape naming requires reviewing exported configuration aliases.
 - Spacing remains a formatting choice; adopting it would create an unrelated
   repository-wide whitespace diff.

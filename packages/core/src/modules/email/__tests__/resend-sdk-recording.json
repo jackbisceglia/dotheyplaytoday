@@ -1,0 +1,229 @@
+{
+  "source": "resend@6.9.1",
+  "requests": {
+    "operational": {
+      "method": "POST",
+      "path": "/emails",
+      "headers": {
+        "authorization": "Bearer re_test_key",
+        "user-agent": "resend-node:6.9.1",
+        "content-type": "application/json",
+        "idempotency-key": "feedback:2026-12-25",
+        "content-length": "151"
+      },
+      "body": "{\"from\":\"dotheyplaytoday <sender@example.com>\",\"html\":\"<p>4:00 PM EDT</p>\",\"subject\":\"Celtics play today\",\"text\":\"4:00 PM EDT\",\"to\":\"user@example.com\"}"
+    },
+    "unsubscribable": {
+      "method": "POST",
+      "path": "/emails",
+      "headers": {
+        "authorization": "Bearer re_test_key",
+        "user-agent": "resend-node:6.9.1",
+        "content-type": "application/json",
+        "idempotency-key": "00000000-0000-4000-8000-000000000401:2026-05-24T13:00Z",
+        "content-length": "230"
+      },
+      "body": "{\"from\":\"dotheyplaytoday <sender@example.com>\",\"headers\":{\"List-Unsubscribe\":\"<https://example.com/unsubscribe/t?a=1&b=%20>\"},\"html\":\"<p>4:00 PM EDT</p>\",\"subject\":\"Celtics play today\",\"text\":\"4:00 PM EDT\",\"to\":\"user@example.com\"}"
+    },
+    "special characters": {
+      "method": "POST",
+      "path": "/emails",
+      "headers": {
+        "authorization": "Bearer re_test_key",
+        "user-agent": "resend-node:6.9.1",
+        "content-type": "application/json",
+        "idempotency-key": "special",
+        "content-length": "286"
+      },
+      "body": "{\"from\":\"dotheyplaytoday <sender@example.com>\",\"html\":\"<a href=\\\"https://example.com/?a=1&amp;b='2'\\\">“🏈”</a></script>\",\"subject\":\"🏀 \\\"Knicks\\\" & Nets' \\\\ Montréal – 東京\",\"text\":\"tab\\there\\r\\nline separator\\u0000 👨‍👩‍👧‍👦 é\",\"to\":\"user@example.com\"}"
+    },
+    "long HTML": {
+      "method": "POST",
+      "path": "/emails",
+      "headers": {
+        "authorization": "Bearer re_test_key",
+        "user-agent": "resend-node:6.9.1",
+        "content-type": "application/json",
+        "idempotency-key": "long",
+        "content-length": "19733"
+      },
+      "body": "{\"from\":\"dotheyplaytoday <sender@example.com>\",\"html\":\"<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n<p class=\\\"row\\\">🏒 Bruins &bull; 7:00 PM</p>\\n\",\"subject\":\"Celtics play today\",\"text\":\"4:00 PM EDT\",\"to\":\"user@example.com\"}"
+    }
+  },
+  "responses": {
+    "success": {
+      "attempts": 1,
+      "outcome": {
+        "tag": "delivered"
+      }
+    },
+    "201 success": {
+      "attempts": 1,
+      "outcome": {
+        "tag": "delivered"
+      }
+    },
+    "400 invalid key": {
+      "attempts": 1,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "invalid_idempotency_key",
+        "statusCode": 400,
+        "message": "Why: invalid_idempotency_key"
+      }
+    },
+    "401 bad API key": {
+      "attempts": 1,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "validation_error",
+        "statusCode": 401,
+        "message": "Why: validation_error"
+      }
+    },
+    "409 idempotency conflict": {
+      "attempts": 1,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "invalid_idempotent_request",
+        "statusCode": 409,
+        "message": "Why: invalid_idempotent_request"
+      }
+    },
+    "422 validation": {
+      "attempts": 1,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "validation_error",
+        "statusCode": 422,
+        "message": "Why: validation_error"
+      }
+    },
+    "429 quota": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "daily_quota_exceeded",
+        "statusCode": 429,
+        "message": "Why: daily_quota_exceeded"
+      }
+    },
+    "429 burst": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "rate_limit_exceeded",
+        "statusCode": 429,
+        "message": "Why: rate_limit_exceeded"
+      }
+    },
+    "429 then success": {
+      "attempts": 2,
+      "outcome": {
+        "tag": "delivered"
+      }
+    },
+    "500 burst": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "internal_server_error",
+        "statusCode": 500,
+        "message": "Why: internal_server_error"
+      }
+    },
+    "500 twice then success": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "delivered"
+      }
+    },
+    "500 then 422": {
+      "attempts": 2,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "validation_error",
+        "statusCode": 422,
+        "message": "Why: validation_error"
+      }
+    },
+    "body status overrides HTTP status": {
+      "attempts": 1,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "validation_error",
+        "statusCode": null,
+        "message": "No status"
+      }
+    },
+    "403 plain text": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "application_error",
+        "statusCode": 403,
+        "message": "Internal server error. We are unable to process your request right now, please try again later."
+      }
+    },
+    "502 HTML": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "application_error",
+        "statusCode": 502,
+        "message": "Internal server error. We are unable to process your request right now, please try again later."
+      }
+    },
+    "500 empty": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "application_error",
+        "statusCode": 500,
+        "message": "Internal server error. We are unable to process your request right now, please try again later."
+      }
+    },
+    "200 malformed": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "application_error",
+        "statusCode": null,
+        "message": "Unable to fetch data. The request could not be resolved."
+      }
+    },
+    "200 empty": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "application_error",
+        "statusCode": null,
+        "message": "Unable to fetch data. The request could not be resolved."
+      }
+    },
+    "200 truncated": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "application_error",
+        "statusCode": null,
+        "message": "Unable to fetch data. The request could not be resolved."
+      }
+    },
+    "dropped connection": {
+      "attempts": 3,
+      "outcome": {
+        "tag": "EmailResponseError",
+        "code": "application_error",
+        "statusCode": null,
+        "message": "Unable to fetch data. The request could not be resolved."
+      }
+    },
+    "dropped then success": {
+      "attempts": 2,
+      "outcome": {
+        "tag": "delivered"
+      }
+    }
+  }
+}

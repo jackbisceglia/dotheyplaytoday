@@ -17,6 +17,5 @@ catalog:
   drizzle-orm: 1.0.0-rc.5
   effect: 4.2.1
   pg: 8.22.0
-  resend: ^6.9.1
 
 catalogMode: manual

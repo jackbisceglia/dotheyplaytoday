@@ -1,9 +1,15 @@
 import { cdlRematch, empire } from "../../weekly-digest/__tests__/fixtures.js";
 import { describe, expect, it } from "@effect/vitest";
 import { Cause, ConfigProvider, DateTime, Effect, Exit, Layer } from "effect";
-import type { CreateEmailOptions, CreateEmailResponse } from "resend";
-import { beforeEach, vi } from "vitest";
+import { beforeEach } from "vitest";
 
+import {
+  resendFetch,
+  ResendFetchLayer,
+  resetResendFetch,
+  respondWith,
+  sentEmails,
+} from "../../email/__tests__/resend-fetch.js";
 import { EmailResponseError } from "../../email/errors.js";
 import { NotifierLayerEmail, EmailRenderError } from "../email.js";
 import { NotifierError } from "../errors.js";
@@ -15,29 +21,6 @@ import {
 import type { Notification } from "../notification.js";
 import { card, all } from "../../mma/__tests__/fixtures.js";
 import { Notifier } from "../service.js";
-
-const resendMock = vi.hoisted(() => ({
-  constructor: vi.fn(),
-  send: vi.fn<(options: CreateEmailOptions) => Promise<CreateEmailResponse>>(),
-}));
-
-vi.mock("resend", () => ({
-  Resend: class {
-    readonly emails = {
-      send: resendMock.send,
-    };
-
-    constructor(apiKey: string) {
-      resendMock.constructor(apiKey);
-    }
-  },
-}));
-
-const successResponse: CreateEmailResponse = {
-  data: { id: "email-id" },
-  error: null,
-  headers: null,
-};
 
 const EmailConfigLayerTest = ConfigProvider.layer(
   ConfigProvider.fromEnv({
@@ -52,6 +35,7 @@ const EmailConfigLayerTest = ConfigProvider.layer(
 
 const NotifierLayerEmailTest = NotifierLayerEmail.pipe(
   Layer.provideMerge(EmailConfigLayerTest),
+  Layer.provideMerge(ResendFetchLayer),
 );
 
 const send = (input: Notification) =>
@@ -61,20 +45,16 @@ const send = (input: Notification) =>
     yield* notifier.send(input);
   }).pipe(Effect.provide(NotifierLayerEmailTest));
 
-const lastPayload = () => {
-  const payload = resendMock.send.mock.calls[0]?.[0];
+const firstPayload = Effect.gen(function* () {
+  const [email] = yield* Effect.promise(sentEmails);
 
-  if (!payload) throw new Error("Expected an email send call");
+  if (!email) throw new Error("Expected an email send call");
 
-  return payload;
-};
+  return email.payload;
+});
 
 describe("email rendering", () => {
-  beforeEach(() => {
-    resendMock.constructor.mockReset();
-    resendMock.send.mockReset();
-    resendMock.send.mockResolvedValue(successResponse);
-  });
+  beforeEach(resetResendFetch);
 
   it.effect("renders college football through the sports daily email", () =>
     Effect.gen(function* () {
@@ -91,7 +71,7 @@ describe("email rendering", () => {
           ),
         ],
       });
-      const payload = lastPayload();
+      const payload = yield* firstPayload;
       expect(payload.subject).toBe("Football play today");
       expect(payload.text).toContain("New York Football @ Test Opponent");
       expect(payload.text).toContain("7:30 PM EST");
@@ -105,7 +85,7 @@ describe("email rendering", () => {
     Effect.gen(function* () {
       yield* send({ ...notification, subject: all, events: [ufcCard()] });
 
-      const payload = lastPayload();
+      const payload = yield* firstPayload;
       expect(payload.subject).toBe("UFC is on today");
       expect(payload.text).toBe(
         [
@@ -136,7 +116,7 @@ describe("email rendering", () => {
         events: [ufcCard()],
       });
 
-      const payload = lastPayload();
+      const payload = yield* firstPayload;
       expect(payload.subject).toBe("Kyle Nelson fights today");
       expect(payload.html).toContain(
         'src="https://example.com:8080/email/headlines/ufc-is-on-today.png"',
@@ -163,7 +143,7 @@ describe("email rendering", () => {
         events: [ufcCard()],
       });
 
-      expect(lastPayload().text).toContain(
+      expect((yield* firstPayload).text).toContain(
         [
           "UFC Fight Night: Buckley vs Malott",
           "10:00 PM EDT, main card",
@@ -185,9 +165,9 @@ describe("email rendering", () => {
           fighter("Kyle Nelson"),
           fighter("Erin Blanchfield"),
         ]) {
-          resendMock.send.mockClear();
+          resendFetch.mockClear();
           yield* send({ ...notification, subject, events: [ufcCard()] });
-          bodies.push(lastPayload().text);
+          bodies.push((yield* firstPayload).text);
         }
 
         const [coverage, nelson, blanchfield] = bodies;
@@ -208,7 +188,7 @@ describe("email rendering", () => {
         events: [ufcCard()],
       });
 
-      expect(lastPayload().text).toContain(
+      expect((yield* firstPayload).text).toContain(
         "  - Prelims, 7:00 PM EDT - Louis Jourdain vs. Opponent TBD",
       );
     }),
@@ -223,7 +203,7 @@ describe("email rendering", () => {
         events: [{ ...card, participants: card.participants.toReversed() }],
       });
 
-      expect(lastPayload().text).toContain(
+      expect((yield* firstPayload).text).toContain(
         "  - Prelims, 7:00 PM EDT - Kyle Nelson vs. Cristian Perez Gonzalez",
       );
     }),
@@ -247,7 +227,7 @@ describe("email rendering", () => {
         ],
       });
 
-      const { text } = lastPayload();
+      const { text } = yield* firstPayload;
       expect(text).toContain(
         "UFC Fight Night: Buckley vs Malott\n10:00 PM EDT, main card\n  - Prelims, 7:00 PM EDT",
       );
@@ -301,7 +281,7 @@ describe("email rendering", () => {
         for (const input of invalidFeeds) {
           expect(Exit.isFailure(yield* Effect.exit(send(input)))).toBe(true);
         }
-        expect(resendMock.send).not.toHaveBeenCalled();
+        expect(resendFetch).not.toHaveBeenCalled();
       }),
   );
 
@@ -309,8 +289,8 @@ describe("email rendering", () => {
     Effect.gen(function* () {
       yield* send({ ...notification, subject: empire, events: cdlRematch });
 
-      expect(resendMock.send).toHaveBeenCalledOnce();
-      const payload = lastPayload();
+      expect(resendFetch).toHaveBeenCalledOnce();
+      const payload = yield* firstPayload;
       expect(payload.text).toContain(
         "2:00 PM EST - Houston Empire vs Miami Heretics (CDL Kickoff Minor)",
       );
@@ -327,8 +307,8 @@ describe("email rendering", () => {
       Effect.gen(function* () {
         yield* send(notification);
 
-        expect(resendMock.send).toHaveBeenCalledOnce();
-        const payload = lastPayload();
+        expect(resendFetch).toHaveBeenCalledOnce();
+        const payload = yield* firstPayload;
 
         // Subject and headline use the bare team name; the body keeps the
         // full participant titles.
@@ -402,8 +382,8 @@ describe("email rendering", () => {
           ],
         });
 
-        expect(resendMock.send).toHaveBeenCalledOnce();
-        const payload = lastPayload();
+        expect(resendFetch).toHaveBeenCalledOnce();
+        const payload = yield* firstPayload;
 
         expect(payload.text).toContain(
           "4:00 PM EDT - Knicks & Nets @ Celtics <Home>",
@@ -456,21 +436,17 @@ describe("email rendering", () => {
           }
         }
 
-        expect(resendMock.send).not.toHaveBeenCalled();
+        expect(resendFetch).not.toHaveBeenCalled();
       });
     },
   );
 
   it.effect("maps email transport errors to the notifier boundary", () => {
-    resendMock.send.mockResolvedValue({
-      data: null,
-      error: {
-        name: "validation_error",
-        message: "Invalid recipient",
-        statusCode: 422,
-      },
-      headers: null,
-    } satisfies CreateEmailResponse);
+    respondWith(422, {
+      name: "validation_error",
+      message: "Invalid recipient",
+      statusCode: 422,
+    });
 
     return Effect.gen(function* () {
       const error = yield* send(notification).pipe(Effect.flip);
@@ -487,11 +463,7 @@ describe("email rendering", () => {
 });
 
 describe("email themes", () => {
-  beforeEach(() => {
-    resendMock.constructor.mockReset();
-    resendMock.send.mockReset();
-    resendMock.send.mockResolvedValue(successResponse);
-  });
+  beforeEach(resetResendFetch);
 
   it.effect("uses the theme's tile on the recipient's local day", () =>
     Effect.gen(function* () {
@@ -499,7 +471,7 @@ describe("email themes", () => {
         ...notification,
         sendAt: DateTime.makeUnsafe("2026-12-20T14:00:00.000Z"),
       });
-      expect(lastPayload().html).toContain(
+      expect((yield* firstPayload).html).toContain(
         "/email/headlines/winter/celtics-play-today--nba-bos.png",
       );
 
@@ -508,7 +480,7 @@ describe("email themes", () => {
         ...notification,
         sendAt: DateTime.makeUnsafe("2026-12-01T03:00:00.000Z"),
       });
-      expect(resendMock.send.mock.calls[1]?.[0].html).toContain(
+      expect((yield* Effect.promise(sentEmails))[1]?.payload.html).toContain(
         "/email/headlines/celtics-play-today--nba-bos.png",
       );
     }),
@@ -522,8 +494,8 @@ describe("email themes", () => {
       yield* Effect.forEach([24, 25, 26], (day) =>
         send({ ...notification, sendAt: newYorkMorning(day) }),
       );
-      const [eve, christmas, after] = resendMock.send.mock.calls.map(
-        ([payload]) => payload,
+      const [eve, christmas, after] = (yield* Effect.promise(sentEmails)).map(
+        ({ payload }) => payload,
       );
 
       expect(christmas?.html).toContain(
@@ -552,7 +524,7 @@ describe("email themes", () => {
         events: [ufcCard()],
       });
 
-      expect(lastPayload().html).toContain(
+      expect((yield* firstPayload).html).toContain(
         "/email/headlines/christmas/ufc-is-on-today.png",
       );
     }),

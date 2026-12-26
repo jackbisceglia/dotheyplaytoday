@@ -1,15 +1,14 @@
-import {
-  EmailTestLayer,
-  recipient,
-  resendMock,
-  resetEmailMock,
-  url,
-  code,
-} from "./fixtures.js";
+import { EmailTestLayer, recipient, url, code } from "./fixtures.js";
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { beforeEach } from "vitest";
 
+import {
+  resendFetch,
+  resetResendFetch,
+  respondWith,
+  sentEmails,
+} from "../../__tests__/resend-fetch.js";
 import { EmailResponseError } from "../../errors.js";
 import {
   renderSignInCode,
@@ -19,7 +18,7 @@ import {
 } from "../sign-in.js";
 
 describe("sign-in email", () => {
-  beforeEach(resetEmailMock);
+  beforeEach(resetResendFetch);
 
   it.effect(
     "renders the action and unchanged URL in text and escaped HTML",
@@ -45,24 +44,23 @@ describe("sign-in email", () => {
     () =>
       Effect.gen(function* () {
         yield* sendSignInLink(recipient, url);
-        expect(resendMock.send).toHaveBeenCalledOnce();
-        expect(resendMock.send.mock.calls[0]?.[0]).toMatchObject({
+        const emails = yield* Effect.promise(sentEmails);
+        expect(emails).toHaveLength(1);
+        expect(emails[0]?.payload).toMatchObject({
           from: "dotheyplaytoday <sender@example.com>",
           to: recipient,
           subject: "Sign in to dotheyplaytoday",
         });
-        expect(resendMock.send.mock.calls[0]?.[0].text).toContain(url);
-        expect(resendMock.send.mock.calls[0]?.[1]).toEqual({
-          idempotencyKey: "delivery-id",
-        });
+        expect(emails[0]?.payload.text).toContain(url);
+        expect(emails[0]?.idempotencyKey).toBe("delivery-id");
       }).pipe(Effect.provide(EmailTestLayer)),
   );
 
   it.effect("preserves typed delivery failure", () => {
-    resendMock.send.mockResolvedValue({
-      data: null,
-      error: { name: "validation_error", message: "Rejected", statusCode: 422 },
-      headers: null,
+    respondWith(422, {
+      name: "validation_error",
+      message: "Rejected",
+      statusCode: 422,
     });
     return Effect.gen(function* () {
       const error = yield* sendSignInLink(recipient, url).pipe(Effect.flip);
@@ -73,13 +71,13 @@ describe("sign-in email", () => {
           statusCode: 422,
         }),
       );
-      expect(resendMock.send).toHaveBeenCalledOnce();
+      expect(resendFetch).toHaveBeenCalledOnce();
     }).pipe(Effect.provide(EmailTestLayer));
   });
 });
 
 describe("sign-in code email", () => {
-  beforeEach(resetEmailMock);
+  beforeEach(resetResendFetch);
 
   it.effect("renders the code in text and HTML without a link", () =>
     Effect.gen(function* () {
@@ -107,16 +105,15 @@ describe("sign-in code email", () => {
     () =>
       Effect.gen(function* () {
         yield* sendSignInCode(recipient, code);
-        expect(resendMock.send).toHaveBeenCalledOnce();
-        expect(resendMock.send.mock.calls[0]?.[0]).toMatchObject({
+        const emails = yield* Effect.promise(sentEmails);
+        expect(emails).toHaveLength(1);
+        expect(emails[0]?.payload).toMatchObject({
           from: "dotheyplaytoday <sender@example.com>",
           to: recipient,
           subject: "Your dotheyplaytoday sign-in code",
         });
-        expect(resendMock.send.mock.calls[0]?.[0].text).toContain(code);
-        expect(resendMock.send.mock.calls[0]?.[1]).toEqual({
-          idempotencyKey: "delivery-id",
-        });
+        expect(emails[0]?.payload.text).toContain(code);
+        expect(emails[0]?.idempotencyKey).toBe("delivery-id");
       }).pipe(Effect.provide(EmailTestLayer)),
   );
 });

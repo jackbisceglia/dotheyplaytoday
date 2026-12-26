@@ -1,41 +1,11 @@
 import { ConfigProvider, Effect, Layer, Schema } from "effect";
-import type {
-  CreateEmailOptions,
-  CreateEmailRequestOptions,
-  CreateEmailResponse,
-} from "resend";
-import { vi } from "vitest";
 
 import { Id } from "../../../../lib/id/service.js";
 import { EmailAddressFromString } from "../../../users/schema.js";
-
-const mock = vi.hoisted(() => ({
-  send: vi.fn<
-    (
-      payload: CreateEmailOptions,
-      options?: CreateEmailRequestOptions,
-    ) => Promise<CreateEmailResponse>
-  >(),
-}));
-
-vi.mock("resend", () => ({
-  Resend: class {
-    readonly emails = { send: mock.send };
-  },
-}));
-
-export const resendMock = mock;
-
-export const resetEmailMock = () => {
-  resendMock.send.mockReset();
-  resendMock.send.mockResolvedValue({
-    data: { id: "email-id" },
-    error: null,
-    headers: null,
-  });
-};
+import { ResendFetchLayer } from "../../__tests__/resend-fetch.js";
 
 export const EmailTestLayer = Layer.mergeAll(
+  ResendFetchLayer,
   ConfigProvider.layer(
     ConfigProvider.fromEnv({
       env: {
