@@ -20,8 +20,26 @@ export function getSessionStatus(
   session: ReturnType<typeof auth.useSession.get>,
 ): SessionStatus {
   if (session.isPending) return "pending";
-  if (session.error) return "unavailable";
-  return session.data ? "authenticated" : "unauthenticated";
+  // Better Auth keeps the session when a refetch fails, and drops it on a 401.
+  if (session.data) return "authenticated";
+  if (session.error && session.error.status !== 401) return "unavailable";
+  return "unauthenticated";
+}
+
+// Better Auth holds the old session until a refetch succeeds, so signing out
+// drops it without waiting for one.
+export async function signOut() {
+  const result = await auth.signOut();
+
+  if (!result.error) {
+    auth.$store.atoms.session?.set({
+      ...auth.useSession.get(),
+      data: null,
+      error: null,
+    });
+  }
+
+  return result;
 }
 
 // Public session hook; the better-auth/solid swap only edits this file.
