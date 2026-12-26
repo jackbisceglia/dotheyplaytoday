@@ -292,13 +292,11 @@ Alchemy's workerd runner cannot safely reload an SSR program during an
 in-flight request; native ESM dependencies are transformed without
 prebundling.
 
-Web authors `src/entry-client.tsx` and `src/entry-server.tsx` instead of using
-the entries `@solidjs/vite-plugin` generates. The generated setup puts an async
-entry script in `<head>`, and hydrating before the whole shell has been parsed
-halts Solid's reactivity: the page renders but ignores every click. `Document`
-places the script at the end of `<body>` instead. It stays async so hydration
-does not wait for the streamed catalog. `production-build.test.ts` builds the
-app and checks the served HTML.
+Values that `query` loads on the server reach the browser with only their own
+properties. An Effect `Result` or `Option` keeps its tag on its prototype, so a
+failure arrives looking like a success and hydration halts the page. Return
+plain values from those queries: `getSubjects` resolves to `null` when the
+catalog fails to load.
 
 Local production deploys load `.env.production` through
 `--env-file .env.production`. Pushes to `main` run the same exact `production`

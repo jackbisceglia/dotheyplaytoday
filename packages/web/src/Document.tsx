@@ -23,12 +23,7 @@ export default function Document(props: ParentProps) {
         <script>{bootSplash.script}</script>
         <HydrationScript />
       </head>
-      <body>
-        {props.children}
-        {/* Must follow the whole shell: hydrating a partial one kills the page.
-            Async, so it does not wait for the streamed catalog. */}
-        <script type="module" async src="/src/entry-client.tsx" />
-      </body>
+      <body>{props.children}</body>
     </html>
   );
 }

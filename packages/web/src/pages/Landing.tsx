@@ -1,5 +1,5 @@
 import { revalidate, useNavigate, useSearchParams } from "@solidjs/router";
-import { Result } from "effect";
+import { Option } from "effect";
 import { createEffect, createMemo, Loading, Show } from "solid-js";
 
 import { getSessionStatus, useSession } from "../lib/auth.js";
@@ -79,9 +79,9 @@ export function Landing() {
               </div>
             }
           >
-            {Result.match(result(), {
-              onSuccess: (subjects) => <SignupForm subjects={subjects} />,
-              onFailure: () => (
+            {Option.match(Option.fromNullishOr(result()), {
+              onSome: (subjects) => <SignupForm subjects={subjects} />,
+              onNone: () => (
                 <>
                   <SignupTitle />
                   <p class="form-error" role="alert">
