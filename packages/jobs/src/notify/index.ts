@@ -1,3 +1,4 @@
+import type { DatabaseReadError } from "@dtpt/core/lib/database/errors";
 import { Notification } from "@dtpt/core/modules/notifier/notification";
 import { Notifier } from "@dtpt/core/modules/notifier/service";
 import {
@@ -14,9 +15,34 @@ import {
   EmailAddressFromString,
   type User,
 } from "@dtpt/core/modules/users/schema";
-import { Array, Data, DateTime, Effect, Option, Schema } from "effect";
+import {
+  Array,
+  Cause,
+  Data,
+  DateTime,
+  Effect,
+  Option,
+  Schedule,
+  Schema,
+} from "effect";
 
-type WorkflowStep = "send" | "mark-sent";
+type WorkflowStep = "load-events" | "send" | "mark-sent";
+
+// Recipients run one at a time, so one unanswered call would stall the rest.
+const timeouts = {
+  loadRecipients: "60 seconds",
+  loadEvents: "10 seconds",
+  send: "15 seconds",
+  markSent: "10 seconds",
+} as const;
+
+const readRetry = {
+  schedule: Schedule.exponential("250 millis").pipe(
+    Schedule.upTo({ times: 2 }),
+  ),
+  while: (error: DatabaseReadError | Schema.SchemaError | Cause.TimeoutError) =>
+    error._tag !== "SchemaError",
+};
 
 type NotifyContext = {
   readonly subscription: NotificationRecipient["subscription"]["id"];
@@ -103,9 +129,15 @@ const notifyOneRecipient = Effect.fn("Notify.notifyOneRecipient")(
       timezone: user.timezone,
     });
 
-    const eventsToday = yield* events.listBySubject(subscription.subject.id, {
-      range,
-    });
+    const eventsToday = yield* events
+      .listBySubject(subscription.subject.id, { range })
+      .pipe(
+        Effect.timeout(timeouts.loadEvents),
+        Effect.retry(readRetry),
+        Effect.mapError(
+          (error) => new NotifyFailed({ ...ctx, error, step: "load-events" }),
+        ),
+      );
 
     const eventsToInclude = yield* requireHasEventsToday(eventsToday, ctx);
 
@@ -132,13 +164,13 @@ const notifyOneRecipient = Effect.fn("Notify.notifyOneRecipient")(
       },
     );
 
-    yield* notifier
-      .send(notification)
-      .pipe(
-        Effect.mapError(
-          (error) => new NotifyFailed({ ...ctx, error, step: "send" }),
-        ),
-      );
+    // A timed-out send may still have been accepted, so it is never retried here.
+    yield* notifier.send(notification).pipe(
+      Effect.timeout(timeouts.send),
+      Effect.mapError(
+        (error) => new NotifyFailed({ ...ctx, error, step: "send" }),
+      ),
+    );
 
     yield* Effect.logInfo(
       opts.dryRun ? "notify: dry-run delivered" : "notify: sent",
@@ -152,6 +184,7 @@ const notifyOneRecipient = Effect.fn("Notify.notifyOneRecipient")(
       yield* subscriptions
         .markSent({ subscriptionId: subscription.id, sentAt: now })
         .pipe(
+          Effect.timeout(timeouts.markSent),
           Effect.mapError(
             (error) => new NotifyFailed({ ...ctx, error, step: "mark-sent" }),
           ),
@@ -159,14 +192,24 @@ const notifyOneRecipient = Effect.fn("Notify.notifyOneRecipient")(
 
       yield* Effect.logInfo("notify: marked sent", ctx);
     }
+
+    return "sent" as const;
   },
   Effect.catchTags({
     NotifyJobSkipped: (e) =>
-      Effect.logInfo("Skipping Recipient", {
-        reason: e.reason,
-        subscription: e.subscription,
-        user: e.user,
-        subject: e.subject,
+      Effect.gen(function* () {
+        // Nearly every recipient is not due on a given tick; logging each one
+        // exceeds Cloudflare's per-invocation log limit and hides failures.
+        if (e.reason !== "not-due") {
+          yield* Effect.logInfo("Skipping Recipient", {
+            reason: e.reason,
+            subscription: e.subscription,
+            user: e.user,
+            subject: e.subject,
+          });
+        }
+
+        return e.reason;
       }),
     NotifyJobFailed: (e) =>
       Effect.logError(`Recipient failed on ${e.step} `, {
@@ -174,8 +217,24 @@ const notifyOneRecipient = Effect.fn("Notify.notifyOneRecipient")(
         user: e.user,
         subject: e.subject,
         error: e.error,
-      }),
+      }).pipe(Effect.as("failed" as const)),
   }),
+  (effect, recipient) =>
+    effect.pipe(
+      Effect.catchCauseIf(
+        (cause) => !Cause.hasInterrupts(cause),
+        (cause) =>
+          Effect.logError(
+            "Recipient failed unexpectedly",
+            {
+              subscription: recipient.subscription.id,
+              user: recipient.user.email,
+              subject: recipient.subscription.subject.id,
+            },
+            cause,
+          ).pipe(Effect.as("failed" as const)),
+      ),
+    ),
 );
 
 export type NotifyOptions = Partial<typeof NotifyOptions.Type>;
@@ -201,7 +260,9 @@ export const notify = Effect.fn("Notify")(function* (opts: NotifyOptions) {
     userEmail: opts.userEmail,
   });
 
-  const recipients = yield* subscriptions.listNotificationRecipients();
+  const recipients = yield* subscriptions
+    .listNotificationRecipients()
+    .pipe(Effect.timeout(timeouts.loadRecipients), Effect.retry(readRetry));
   const toProcess = targetUser.pipe(
     Option.match({
       onNone: () => recipients,
@@ -220,14 +281,22 @@ export const notify = Effect.fn("Notify")(function* (opts: NotifyOptions) {
     });
   }
 
-  yield* Effect.forEach(toProcess, (recipient) =>
+  const outcomes = yield* Effect.forEach(toProcess, (recipient) =>
     notifyOneRecipient(recipient, now, {
       dryRun: opts.dryRun ?? false,
       force: opts.force ?? false,
     }),
   );
 
+  const count = (outcome: (typeof outcomes)[number]) =>
+    Array.countBy(outcomes, (value) => value === outcome);
+
   yield* Effect.logInfo("notify: done", {
     processed: toProcess.length,
+    sent: count("sent"),
+    failed: count("failed"),
+    notDue: count("not-due"),
+    alreadySent: count("already-sent"),
+    noEvents: count("no-events"),
   });
 });
