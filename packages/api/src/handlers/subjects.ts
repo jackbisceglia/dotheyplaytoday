@@ -4,7 +4,11 @@ import { Effect } from "effect";
 import { HttpEffect, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
-const UnexpectedErrorTags = ["DatabaseReadError", "SchemaError"] as const;
+const UnexpectedErrorTags = [
+  "DatabaseReadError",
+  "SchemaError",
+  "TimeoutError",
+] as const;
 
 const withSubjectCache = HttpEffect.withPreResponseHandler(
   (request, response) => {
@@ -37,7 +41,7 @@ export const SubjectsGroupLayer = HttpApiBuilder.group(
       "list",
       Effect.fn("SubjectsHttpApi.list")(
         function* () {
-          return yield* subjects.list();
+          return yield* subjects.list().pipe(Effect.timeout("5 seconds"));
         },
         Effect.tapErrorTag(UnexpectedErrorTags, (e) =>
           Effect.logError("subjects: unexpected failure", {
