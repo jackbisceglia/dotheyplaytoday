@@ -131,7 +131,9 @@ Alchemy supplies the live execution context and scope to each fetch. On the
 first auth operation in an execution, the Auth adapter uses Alchemy’s
 `makeExecutionMemo` to resolve Hyperdrive credentials and construct the SDK.
 The adapter reuses the SDK within that execution. Its one-connection pool
-closes with the execution scope.
+closes with the execution scope. Connecting and each query time out after five
+seconds, so a database that stops answering fails the auth operation instead of
+hanging the request.
 
 Magic-link email uses the existing transactional Email/Resend workflow. After
 eligibility is checked, delivery is registered directly with the Worker's

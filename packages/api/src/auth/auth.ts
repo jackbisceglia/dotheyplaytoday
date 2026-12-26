@@ -70,7 +70,15 @@ const decodeSignInCodeBody = Schema.decodeUnknownOption(
 
 const createAuthPool = (connectionString: string) =>
   Effect.acquireRelease(
-    Effect.sync(() => new Pool({ connectionString, max: 1 })),
+    Effect.sync(
+      () =>
+        new Pool({
+          connectionString,
+          max: 1,
+          connectionTimeoutMillis: 5000,
+          query_timeout: 5000,
+        }),
+    ),
     (pool) => Effect.promise(() => pool.end()),
   );
 
