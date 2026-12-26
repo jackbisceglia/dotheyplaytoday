@@ -1,5 +1,14 @@
 import { describe, expect, it } from "@effect/vitest";
-import { ConfigProvider, DateTime, Effect, Layer } from "effect";
+import {
+  ConfigProvider,
+  DateTime,
+  Effect,
+  Fiber,
+  Layer,
+  Result,
+  Schema,
+} from "effect";
+import { TestClock } from "effect/testing";
 
 import { DatabaseReadError } from "@dtpt/core/lib/database/errors";
 import { Email } from "@dtpt/core/modules/email/service";
@@ -9,7 +18,6 @@ import type { EventWithParticipants } from "@dtpt/core/modules/events/joined";
 import {
   all,
   numbered,
-  card,
   fighterA,
 } from "@dtpt/core/modules/mma/__tests__/fixtures";
 import {
@@ -28,10 +36,21 @@ import {
   college,
   collegeFootball,
   makeGame,
+  mets,
 } from "@dtpt/core/modules/weekly-digest/__tests__/fixtures";
+import { weeklyDigestWindow } from "@dtpt/core/modules/weekly-digest/time";
+import type { SubjectId } from "@dtpt/core/modules/subjects/schema";
 import { weeklyDigest } from "../index.js";
 
 const now = DateTime.makeUnsafe("2026-10-05T15:00:00Z");
+
+const card = ufcCard({
+  title: "UFC test",
+  timings: {
+    prelims: "2026-10-10T23:00:00.000Z",
+    main: "2026-10-11T02:00:00.000Z",
+  },
+});
 
 const recipients = digest.groups.map((team, index) =>
   NotificationRecipient.make({
@@ -76,7 +95,9 @@ type HarnessOptions = {
   readonly recipients?: readonly NotificationRecipient[];
   readonly quiet?: boolean;
   readonly send?: Email["Service"]["send"];
-  readonly readFailure?: boolean;
+  readonly readFailures?: number;
+  readonly recipientFailures?: number;
+  readonly malformed?: SubjectId;
   readonly events?: readonly EventWithParticipants[];
 };
 
@@ -86,9 +107,10 @@ const makeHarness = (opts: HarnessOptions = {}) => {
     rendered: Parameters<Email["Service"]["send"]>[1];
   }[] = [];
   const queries: {
-    subjectId: string;
-    options: Parameters<Events["Service"]["listBySubject"]>[1];
+    subjectIds: readonly SubjectId[];
+    options: Parameters<Events["Service"]["listBySubjects"]>[1];
   }[] = [];
+  let recipientReads = 0;
 
   const layer = Layer.mergeAll(
     Layer.succeed(
@@ -98,7 +120,16 @@ const makeHarness = (opts: HarnessOptions = {}) => {
         listForUser: () => Effect.die("unused"),
         replaceForUser: () => Effect.die("unused"),
         listNotificationRecipients: () =>
-          Effect.succeed(opts.recipients ?? recipients),
+          Effect.gen(function* () {
+            recipientReads += 1;
+
+            if (recipientReads <= (opts.recipientFailures ?? 0))
+              return yield* new DatabaseReadError({
+                operation: "test.listNotificationRecipients",
+              });
+
+            return opts.recipients ?? recipients;
+          }),
         markSent: () =>
           Effect.die("Weekly digest must not change daily history"),
       }),
@@ -110,21 +141,35 @@ const makeHarness = (opts: HarnessOptions = {}) => {
         listForUser: () => Effect.die("unused"),
         upsert: () => Effect.die("unused"),
         setParticipants: () => Effect.die("unused"),
-        listBySubject: (subjectId, options) =>
+        listBySubject: () => Effect.die("unused"),
+        listBySubjects: (subjectIds, options) =>
           Effect.gen(function* () {
-            queries.push({ subjectId, options });
+            queries.push({ subjectIds, options });
 
-            if (opts.readFailure)
+            if (queries.length <= (opts.readFailures ?? 0))
               return yield* new DatabaseReadError({
-                operation: "test.listBySubject",
+                operation: "test.listBySubjects",
               });
 
-            if (opts.events) return opts.events;
+            const malformed = yield* Effect.result(
+              Schema.decodeUnknownEffect(Schema.Array(Schema.Never))([{}]),
+            );
 
-            return opts.quiet
-              ? []
-              : (digest.groups.find((team) => team.subject.id === subjectId)
-                  ?.events ?? []);
+            const read = (subjectId: SubjectId) => {
+              if (subjectId === opts.malformed) return malformed;
+              if (opts.quiet) return Result.succeed([]);
+
+              return Result.succeed(
+                opts.events ??
+                  digest.groups.find((team) => team.subject.id === subjectId)
+                    ?.events ??
+                  [],
+              );
+            };
+
+            return new Map(
+              subjectIds.map((subjectId) => [subjectId, read(subjectId)]),
+            );
           }),
       }),
     ),
@@ -183,11 +228,13 @@ describe("weekly digest orchestration", () => {
         yield* weeklyDigest({ now }).pipe(Effect.provide(mixed.layer));
 
         expect(mixed.sends).toHaveLength(1);
-        expect(mixed.queries.map((query) => query.subjectId)).toEqual([
-          otherRecipient.subscription.subjectId,
-          college.id,
-          all.id,
-          followedFighter.id,
+        expect(mixed.queries.map((query) => query.subjectIds)).toEqual([
+          [
+            otherRecipient.subscription.subjectId,
+            college.id,
+            all.id,
+            followedFighter.id,
+          ],
         ]);
         expect(mixed.sends[0]?.rendered.body.text).toContain(
           college.details.display,
@@ -340,12 +387,12 @@ describe("weekly digest orchestration", () => {
       Effect.gen(function* () {
         const harness = makeHarness({
           recipients: [...recipients, otherRecipient],
-          events: [ufcCard()],
+          events: [card],
         });
 
         yield* weeklyDigest({ now }).pipe(Effect.provide(harness.layer));
 
-        expect(harness.queries).toHaveLength(5);
+        expect(harness.queries).toHaveLength(1);
         expect(harness.sends).toHaveLength(0);
       }),
   );
@@ -401,11 +448,10 @@ describe("weekly digest orchestration", () => {
         expect(harness.sends[1]?.delivery.idempotencyKey).toBe(
           `weekly-digest:${other.user.id}:2026-10-05`,
         );
-        expect(
-          DateTime.formatIso(
-            harness.queries.at(-1)?.options?.range?.from ?? now,
-          ),
-        ).toBe("2026-10-05T10:00:00.000Z");
+        expect(harness.queries[0]?.options?.range).toEqual({
+          from: DateTime.makeUnsafe("2026-10-05T04:00:00.000Z"),
+          to: DateTime.makeUnsafe("2026-10-12T10:00:00.000Z"),
+        });
       }),
   );
 
@@ -417,7 +463,7 @@ describe("weekly digest orchestration", () => {
 
       expect(harness.sends).toHaveLength(1);
       expect(harness.sends[0]?.rendered.body.text).toContain("New York Mets");
-      expect(harness.queries).toHaveLength(4);
+      expect(harness.queries).toHaveLength(1);
       for (const query of harness.queries) {
         expect(DateTime.formatIso(query.options?.range?.from ?? now)).toBe(
           "2026-10-05T04:00:00.000Z",
@@ -469,7 +515,7 @@ describe("weekly digest orchestration", () => {
       yield* weeklyDigest({ now, dryRun: true }).pipe(
         Effect.provide(harness.layer),
       );
-      expect(harness.queries).toHaveLength(4);
+      expect(harness.queries).toHaveLength(1);
       expect(harness.sends).toHaveLength(0);
     }),
   );
@@ -489,18 +535,160 @@ describe("weekly digest orchestration", () => {
       }),
   );
 
-  it.effect(
-    "does not send an incomplete digest after an event read failure",
-    () =>
-      Effect.gen(function* () {
-        const harness = makeHarness({ readFailure: true });
-        const error = yield* weeklyDigest({ now }).pipe(
-          Effect.provide(harness.layer),
-          Effect.flip,
+  it.effect("sends nothing when the event read keeps failing", () =>
+    Effect.gen(function* () {
+      const harness = makeHarness({ readFailures: Infinity });
+      const run = yield* weeklyDigest({ now }).pipe(
+        Effect.provide(harness.layer),
+        Effect.flip,
+        Effect.forkChild,
+      );
+      yield* TestClock.adjust("1 minute");
+
+      expect(yield* Fiber.join(run)).toBeInstanceOf(DatabaseReadError);
+      expect(harness.queries).toHaveLength(3);
+      expect(harness.sends).toHaveLength(0);
+    }),
+  );
+
+  it.effect("recovers when each read fails once", () =>
+    Effect.gen(function* () {
+      const harness = makeHarness({ recipientFailures: 1, readFailures: 1 });
+      const run = yield* weeklyDigest({ now }).pipe(
+        Effect.provide(harness.layer),
+        Effect.forkChild,
+      );
+      yield* TestClock.adjust("1 minute");
+      yield* Fiber.join(run);
+
+      expect(harness.queries).toHaveLength(2);
+      expect(harness.sends).toHaveLength(1);
+    }),
+  );
+
+  it.effect("a malformed event only skips users following its subject", () =>
+    Effect.gen(function* () {
+      const harness = makeHarness({
+        recipients: [...recipients, coverageRecipient],
+        malformed: digest.groups[0].subject.id,
+        quiet: true,
+      });
+      yield* weeklyDigest({ now }).pipe(Effect.provide(harness.layer));
+
+      expect(harness.sends.map((send) => send.delivery.recipient)).toEqual([
+        coverageRecipient.user.email,
+      ]);
+    }),
+  );
+
+  it.effect("reads once and gives every user their own local week", () =>
+    Effect.gen(function* () {
+      // Los Angeles leaves daylight saving time during this week; Kiritimati
+      // and Pago Pago are the furthest apart zones in use.
+      const zones = [
+        "Pacific/Kiritimati",
+        "Pacific/Pago_Pago",
+        "America/Los_Angeles",
+        "Asia/Kolkata",
+      ];
+      const batch = DateTime.makeUnsafe("2026-10-26T15:00:00Z");
+      const users = zones.map((zone, index) => {
+        const timezone = DateTime.zoneMakeNamedUnsafe(zone);
+
+        return {
+          window: weeklyDigestWindow(batch, timezone),
+          recipient: NotificationRecipient.make({
+            ...otherRecipient,
+            user: {
+              ...otherRecipient.user,
+              timezone,
+              id: UserId.make(
+                `00000000-0000-4000-8000-${(500 + index).toString().padStart(12, "0")}`,
+              ),
+              email: EmailAddress.make(`zone${index.toString()}@example.com`),
+            },
+          }),
+        };
+      });
+      const starts = users.flatMap(({ window }) =>
+        [window.from, window.to].flatMap((edge) => [
+          DateTime.subtract(edge, { milliseconds: 1 }),
+          edge,
+        ]),
+      );
+      const harness = makeHarness({
+        recipients: users.map(({ recipient }) => recipient),
+        events: starts.map((start, index) =>
+          makeGame(
+            mets,
+            `Opponent ${index.toString()}.`,
+            DateTime.formatIso(start),
+            800 + index,
+          ),
+        ),
+      });
+      yield* weeklyDigest({ now: batch }).pipe(Effect.provide(harness.layer));
+
+      expect(harness.queries).toHaveLength(1);
+      expect(harness.queries[0]?.options?.range).toEqual({
+        from: users[0]?.window.from,
+        to: users[1]?.window.to,
+      });
+      expect(harness.sends).toHaveLength(zones.length);
+      for (const [index, { window }] of users.entries()) {
+        const text = harness.sends[index]?.rendered.body.text ?? "";
+        const from = DateTime.toEpochMillis(window.from);
+        const to = DateTime.toEpochMillis(window.to);
+
+        expect(
+          starts.map((_, game) =>
+            text.includes(`Opponent ${game.toString()}.`),
+          ),
+        ).toEqual(
+          starts.map((start) => {
+            const at = DateTime.toEpochMillis(start);
+
+            return at >= from && at < to;
+          }),
         );
-        expect(error).toBeInstanceOf(DatabaseReadError);
-        expect(harness.sends).toHaveLength(0);
-      }),
+      }
+    }),
+  );
+
+  it.effect("retries an unanswered send with its key, then moves on", () =>
+    Effect.gen(function* () {
+      const harness = makeHarness({
+        recipients: [...recipients, otherRecipient],
+        send: (delivery) =>
+          delivery.recipient === digest.user.email ? Effect.never : Effect.void,
+      });
+      const run = yield* weeklyDigest({ now }).pipe(
+        Effect.provide(harness.layer),
+        Effect.forkChild,
+      );
+      yield* TestClock.adjust("1 minute");
+      yield* Fiber.join(run);
+
+      const stuck = `weekly-digest:${digest.user.id}:2026-10-05`;
+      expect(harness.sends.map((send) => send.delivery.idempotencyKey)).toEqual(
+        [stuck, stuck, `weekly-digest:${otherRecipient.user.id}:2026-10-05`],
+      );
+    }),
+  );
+
+  it.effect("continues other users after an unexpected defect", () =>
+    Effect.gen(function* () {
+      const harness = makeHarness({
+        recipients: [...recipients, otherRecipient],
+        send: (delivery) =>
+          delivery.recipient === digest.user.email
+            ? Effect.die("unexpected")
+            : Effect.void,
+      });
+      yield* weeklyDigest({ now }).pipe(Effect.provide(harness.layer));
+
+      expect(harness.sends).toHaveLength(2);
+    }),
   );
 
   it.effect(
@@ -513,7 +701,7 @@ describe("weekly digest orchestration", () => {
           dryRun: true,
         }).pipe(Effect.provide(harness.layer));
 
-        expect(harness.queries).toHaveLength(4);
+        expect(harness.queries).toHaveLength(1);
         expect(harness.sends).toHaveLength(0);
       }),
   );

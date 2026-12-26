@@ -187,6 +187,7 @@ const makeHarness = (opts: HarnessOptions) => {
       get: () => Effect.die("unused"),
       upsert: () => Effect.die("unused"),
       setParticipants: () => Effect.die("unused"),
+      listBySubjects: () => Effect.die("unused"),
       listBySubject: (subjectId, queryOpts) =>
         Effect.sync(() =>
           eventQueries.push({ subjectId, opts: queryOpts }),

@@ -4,6 +4,7 @@ import { EventId } from "../events/schema.js";
 import { isEventWithParticipants } from "../events/joined.js";
 import { SubjectDetails, SubjectId } from "../subjects/schema.js";
 import type { User } from "../users/schema.js";
+import { scheduleFormats } from "./format.js";
 import type { WeeklyDigest } from "./schema.js";
 
 export class MmaScheduleRenderError extends Schema.TaggedError<MmaScheduleRenderError>()(
@@ -56,24 +57,14 @@ export const mmaSchedule = Effect.fn("MmaSchedule.present")(function* (
         DateTime.toEpochMillis(b.details.timings.main) ||
       a.id.localeCompare(b.id),
   );
+  const formats = scheduleFormats(timezone);
   const rows = ordered.map((card) => {
-    const start = DateTime.setZone(card.details.timings.main, timezone);
-    const time = DateTime.format(start, {
-      locale: "en-US",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
+    const start = card.details.timings.main;
 
     return {
-      date: DateTime.format(start, {
-        locale: "en-US",
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-      }),
+      date: DateTime.formatIntl(start, formats.date),
       label: card.details.title,
-      time: `${time}, Main Card`,
+      time: `${DateTime.formatIntl(start, formats.time)}, Main Card`,
     };
   });
 

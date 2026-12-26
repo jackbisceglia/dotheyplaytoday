@@ -115,7 +115,8 @@ Conferences organize team browsing; they are not separate subscriptions. UFC off
 - Weekly sends do not write daily subscription history or introduce a delivery
   table. Each recipient uses `weekly-digest:<user-id>:<Monday-date>` as the
   provider idempotency key. Transient transport failures use the email
-  adapter's existing bounded retries. There are no saved message snapshots or
+  adapter's existing bounded retries, and one unanswered send cannot hold up
+  the remaining recipients. There are no saved message snapshots or
   durable per-recipient completion records.
 - Development supports `pnpm @jobs start:notify --weekly` with `--dry-run`,
   `--user <email>`, and `--now <ISO-UTC-instant>`. Manual weekly runs execute

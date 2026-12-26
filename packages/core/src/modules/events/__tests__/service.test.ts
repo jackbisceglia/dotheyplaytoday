@@ -1,10 +1,10 @@
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "@effect/vitest";
-import { DateTime, Effect, Layer, Schema } from "effect";
+import { DateTime, Effect, Layer, Result, Schema } from "effect";
 import { SecureRandom } from "effect/crypto";
 import { vi } from "vitest";
 
-import { Subject } from "../../subjects/schema.js";
+import { Subject, SubjectId } from "../../subjects/schema.js";
 import { SubscriptionWithSubject } from "../../subscriptions/schema.js";
 import { Subscriptions } from "../../subscriptions/service.js";
 import { Users } from "../../users/service.js";
@@ -172,6 +172,131 @@ describe("user schedule", () => {
           } as unknown as Database),
         ]),
       ),
+  );
+});
+
+describe("batched event reads", () => {
+  type FindManyOptions = {
+    where: {
+      availability: string;
+      startsAt: { gte: string; lt: string };
+      subjectEvents: { subjectId: { in: readonly string[] } };
+    };
+  };
+  const makeLayer = (
+    findMany: (options: FindManyOptions) => Effect.Effect<readonly unknown[]>,
+  ) =>
+    EventsLayer.pipe(
+      Layer.provide([
+        Layer.mock(Users, {}),
+        Layer.mock(Subscriptions, {}),
+        Layer.mock(Id, {}),
+        // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes query.eventsTable.findMany; other database members are never accessed.
+        // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.
+        Layer.succeed(Database, {
+          query: { eventsTable: { findMany } },
+        } as unknown as Database),
+      ]),
+    );
+  const row = (
+    event: EventWithParticipants,
+    ...subjects: readonly Subject[]
+  ) => ({
+    ...Schema.encodeSync(EventWithParticipants)(event),
+    subjectEvents: subjects.map((subject) => ({
+      eventId: event.id,
+      subjectId: subject.id,
+    })),
+  });
+  const first = game(
+    "00000000-0000-4000-8000-000000000020",
+    "2026-03-08T06:00:00.000Z",
+  );
+  const second = game(
+    "00000000-0000-4000-8000-000000000010",
+    "2026-03-09T23:00:00.000Z",
+  );
+  const nets = team("00000000-0000-4000-8000-000000000005", "Brooklyn Nets");
+
+  it.effect("groups active events in the range by subject, in order", () =>
+    Effect.gen(function* () {
+      const findMany = vi.fn((_: FindManyOptions) =>
+        Effect.succeed([row(first, celtics), row(second, knicks, celtics)]),
+      );
+      const events = yield* Events.pipe(Effect.provide(makeLayer(findMany)));
+      const result = yield* events.listBySubjects(
+        [celtics.id, knicks.id, nets.id, celtics.id],
+        {
+          range: {
+            from: utc("2026-03-08T05:00:00.000Z"),
+            to: utc("2026-03-22T04:00:00.000Z"),
+          },
+        },
+      );
+
+      expect([...result]).toEqual([
+        [celtics.id, Result.succeed([first, second])],
+        [knicks.id, Result.succeed([second])],
+        [nets.id, Result.succeed([])],
+      ]);
+      expect(findMany).toHaveBeenCalledTimes(1);
+      expect(findMany.mock.calls[0]?.[0].where).toEqual({
+        availability: "active",
+        startsAt: {
+          gte: "2026-03-08T05:00:00.000Z",
+          lt: "2026-03-22T04:00:00.000Z",
+        },
+        subjectEvents: {
+          subjectId: { in: [celtics.id, knicks.id, nets.id] },
+        },
+      });
+    }),
+  );
+
+  it.effect("fails only the subjects linked to a malformed event", () =>
+    Effect.gen(function* () {
+      const malformed = { ...row(first, celtics), details: {} };
+      const events = yield* Events.pipe(
+        Effect.provide(
+          makeLayer(() =>
+            Effect.succeed([malformed, row(second, celtics, knicks)]),
+          ),
+        ),
+      );
+      const result = yield* events.listBySubjects([celtics.id, knicks.id]);
+
+      expect(result.get(celtics.id)).toMatchObject({
+        failure: { _tag: "SchemaError" },
+      });
+      expect(result.get(knicks.id)).toEqual(Result.succeed([second]));
+    }),
+  );
+
+  it.effect("chunks subjects at 500 and skips the read for none", () =>
+    Effect.gen(function* () {
+      const chunks: number[] = [];
+      const events = yield* Events.pipe(
+        Effect.provide(
+          makeLayer((options) =>
+            Effect.sync(() => {
+              chunks.push(options.where.subjectEvents.subjectId.in.length);
+              return [];
+            }),
+          ),
+        ),
+      );
+
+      expect((yield* events.listBySubjects([])).size).toBe(0);
+      expect(chunks).toEqual([]);
+
+      const subjectIds = Array.from({ length: 502 }, (_, index) =>
+        SubjectId.make(
+          `00000000-0000-4000-8000-${index.toString().padStart(12, "0")}`,
+        ),
+      );
+      expect((yield* events.listBySubjects(subjectIds)).size).toBe(502);
+      expect(chunks).toEqual([500, 2]);
+    }),
   );
 });
 
