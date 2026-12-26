@@ -1,8 +1,16 @@
 import { revalidate, useNavigate, useSearchParams } from "@solidjs/router";
 import { Result } from "effect";
-import { createEffect, createMemo, Loading, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Loading,
+  Show,
+} from "solid-js";
 
 import { getSessionStatus, useSession } from "../lib/auth.js";
+import { getEvents } from "../lib/dashboard/events.js";
+import { getPreferences } from "../lib/dashboard/preferences.js";
 import { Layout } from "../layouts/Layout.jsx";
 import { usePageMetadata } from "../lib/metadata.js";
 import { useApplicationPath } from "../lib/paths.js";
@@ -26,6 +34,16 @@ export function Landing() {
   const homeHref = useApplicationPath("home");
   const loginHref = useApplicationPath("login");
   const [search] = useSearchParams();
+  const [isSignedIn, setIsSignedIn] = createSignal(false);
+
+  // The dashboard's data loads alongside the session refresh. Reading it here
+  // keeps the router from dropping it before /home takes over; failures stay
+  // with the dashboard.
+  createMemo(() => {
+    if (isSignedIn()) {
+      void Promise.allSettled([getPreferences(), getEvents(undefined)]);
+    }
+  });
 
   createEffect(
     () => getSessionStatus(session()),
@@ -47,7 +65,13 @@ export function Landing() {
         ]}
       >
         <Show when={search.modal === "login"}>
-          <Login />
+          <Login
+            onSignedIn={() => {
+              // An account signed out moments ago may still be cached.
+              revalidate([getPreferences.key, getEvents.key]);
+              setIsSignedIn(true);
+            }}
+          />
         </Show>
         <section class="hero">
           <h1 class="hero-headline">
