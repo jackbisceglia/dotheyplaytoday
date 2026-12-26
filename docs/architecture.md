@@ -139,8 +139,12 @@ eligibility is checked, delivery is registered directly with the Worker's
 There is no separate auth task queue. Protected reads use
 `auth.use(client => client.api.getSession({ headers }))`; the adapter maps SDK
 rejections to `AuthRequestError`.
-Both reads validate the session user ID through `UserId.makeEffect` and delegate
-persistence and decoding to `Users.get` and `Subscriptions.listForUser`.
+Better Auth loads the session and its user from the database on every request,
+so the reads do not load the user again. The user read decodes `email` and
+`timezone` from the session's user (`timezone` is a Better Auth additional
+field, so session and code sign-in responses also carry it). The subscription
+read validates the session user ID through `UserId.makeEffect` and delegates to
+`Subscriptions.listForUser`.
 Responses, including errors, set `Cache-Control: no-store`.
 
 Email OTP is restricted to the sign-in endpoint, which also confirms existing

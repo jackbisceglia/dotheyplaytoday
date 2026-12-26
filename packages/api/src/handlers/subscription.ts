@@ -45,9 +45,7 @@ export const SubscriptionGroupLayer = HttpApiBuilder.group(
 
             const userId = yield* UserId.makeEffect(session.user.id);
 
-            const user = yield* users.get(userId);
-
-            return yield* subscriptions.listForUser(user.id);
+            return yield* subscriptions.listForUser(userId);
           },
           Effect.tapError(
             whenSchemaIssue((error) =>
@@ -63,7 +61,6 @@ export const SubscriptionGroupLayer = HttpApiBuilder.group(
             Effect.fail(new HttpApiError.InternalServerError({})),
           ),
           Effect.catchTags({
-            UserNotFound: () => Effect.fail(new HttpApiError.Unauthorized({})),
             AuthRequestError: () =>
               Effect.fail(new HttpApiError.InternalServerError({})),
             DatabaseReadError: () =>

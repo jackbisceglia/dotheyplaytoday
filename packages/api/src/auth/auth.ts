@@ -125,6 +125,11 @@ export const makeAuthInstance = Effect.fn("Auth.makeInstance")(function* (
         verification: authVerificationsTable,
       },
     }),
+    user: {
+      additionalFields: {
+        timezone: { type: "string", required: true, input: false },
+      },
+    },
     disabledPaths: [
       "/update-user",
       "/email-otp/check-verification-otp",
