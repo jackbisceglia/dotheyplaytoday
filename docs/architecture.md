@@ -344,10 +344,11 @@ Its schedule is a separate `getEvents` router query backed by authenticated
 `GET /api/user/events`. The endpoint takes identity from the session and
 timezone from the stored user, returns each subscription with its events and
 participants, and sets `Cache-Control: no-store`. Core `Events.listForUser`
-accepts the session's user ID and composes `Users.get`,
-`Subscriptions.listForUser`, and concurrent `Events.listBySubject` calls,
-querying active events from today's local midnight through the exclusive
-midnight fourteen calendar days later. The endpoint instead reads a block of
+accepts the session's user ID, runs `Users.get` and
+`Subscriptions.listForUser` together, then makes one `Events.listBySubjects`
+call for every pick; a malformed event fails the whole read. It queries active
+events from today's local midnight through the exclusive midnight fourteen
+calendar days later. The endpoint instead reads a block of
 `EventsBlockWeeks` (four) local weeks via `SubscriptionTiming.localWeeksUtcRange`:
 the current Monday-to-Sunday week onward, or with `?week=YYYY-MM-DD` the weeks
 starting on that local date, either way no earlier than today. Naming the date
