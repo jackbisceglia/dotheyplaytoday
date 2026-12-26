@@ -147,6 +147,7 @@ const makeEvent = (
 
 type HarnessOptions = {
   readonly recipients: readonly NotificationRecipient[];
+  readonly notDue?: number;
   readonly eventsBySubject?: ReadonlyMap<
     string,
     readonly EventWithParticipants[]
@@ -182,6 +183,11 @@ const makeHarness = (opts: HarnessOptions) => {
       listForUser: () =>
         Effect.die("Notification jobs must not use account reads"),
       listNotificationRecipients: () => Effect.succeed(opts.recipients),
+      listDueNotificationRecipients: () =>
+        Effect.succeed({
+          recipients: opts.recipients,
+          notDue: opts.notDue ?? 0,
+        }),
       replaceForUser: () => Effect.succeed([]),
       markSent: (input) =>
         Effect.sync(() => markSentCalls.push(input)).pipe(
@@ -387,6 +393,46 @@ describe("notify orchestration", () => {
 
       expect(harness.deliveries).toHaveLength(1);
       expect(harness.deliveries[0]?.user.email).toBe("target@example.com");
+    }),
+  );
+
+  it.effect.each([
+    { name: "forced", opts: { force: true }, expected: "all" },
+    {
+      name: "single-user",
+      opts: { userEmail: decode(EmailAddress)("fan@example.com") },
+      expected: "all",
+    },
+    { name: "dry", opts: { dryRun: true }, expected: "due" },
+    { name: "scheduled", opts: {}, expected: "due" },
+  ])(
+    "loads $expected recipients for a $name run",
+    Effect.fnUntraced(function* ({ opts, expected }) {
+      const loads: string[] = [];
+      const harness = makeHarness({ recipients: [] });
+      const Recording = Layer.effect(
+        Subscriptions,
+        Effect.map(Subscriptions, (subscriptions) =>
+          Subscriptions.of({
+            ...subscriptions,
+            listNotificationRecipients: () =>
+              Effect.sync(() => {
+                loads.push("all");
+                return [];
+              }),
+            listDueNotificationRecipients: (nowUtc) =>
+              Effect.sync(() => {
+                expect(nowUtc).toBe(now);
+                loads.push("due");
+                return { recipients: [], notDue: 0 };
+              }),
+          }),
+        ),
+      ).pipe(Layer.provideMerge(harness.layer));
+
+      yield* notify({ ...opts, now }).pipe(Effect.provide(Recording));
+
+      expect(loads).toEqual([expected]);
     }),
   );
 
@@ -632,7 +678,7 @@ describe("notify orchestration", () => {
     let attempts = 0;
     const harness = makeHarness({ recipients: [] });
     const failure = new DatabaseReadError({
-      operation: "Subscriptions.listNotificationRecipients",
+      operation: "Subscriptions.listDueNotificationRecipients",
     });
     const FailingSubscriptions = Layer.effect(
       Subscriptions,
@@ -641,7 +687,7 @@ describe("notify orchestration", () => {
 
         return Subscriptions.of({
           ...subscriptions,
-          listNotificationRecipients: () =>
+          listDueNotificationRecipients: () =>
             Effect.suspend(() => {
               attempts += 1;
               return Effect.fail(failure);
@@ -767,6 +813,7 @@ describe("notify orchestration", () => {
         makeRecipient({ sendAtSecondsLocal: 10 * 60 * 60 }),
         makeRecipient({ subscriptionId: ids.subscriptionB }),
       ],
+      notDue: 5,
       eventsBySubject: new Map([
         [makeRecipient().subscription.subject.id, [makeEvent()]],
       ]),
@@ -781,10 +828,10 @@ describe("notify orchestration", () => {
       expect(logs.at(-1)).toEqual([
         "notify: done",
         {
-          processed: 2,
+          processed: 7,
           sent: 1,
           failed: 0,
-          notDue: 1,
+          notDue: 6,
           alreadySent: 0,
           noEvents: 0,
         },
