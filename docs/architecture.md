@@ -292,6 +292,15 @@ Alchemy's workerd runner cannot safely reload an SSR program during an
 in-flight request; native ESM dependencies are transformed without
 prebundling.
 
+Web fonts are Google's subsets of Archivo, Inter and JetBrains Mono, vendored in
+`packages/web/src/fonts/` and trimmed to the weights and widths the CSS uses, so
+first paint waits for no third party. `styles/fonts.css` declares them beside
+fallback faces that adjust Arial or Roboto to their metrics, which keeps the
+layout still when they swap in. `Document` preloads the two Latin files at low
+priority from the end of `<body>`, behind the client JavaScript.
+`public/_headers` caches the hashed font files as immutable; other assets
+revalidate on each visit.
+
 Local production deploys load `.env.production` through
 `--env-file .env.production`. Pushes to `main` run the same exact `production`
 stage through GitHub Actions, with the production GitHub environment injecting

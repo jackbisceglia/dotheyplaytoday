@@ -1,6 +1,8 @@
 import { HydrationScript } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 
+import archivo from "./fonts/Archivo-latin.woff2";
+import inter from "./fonts/Inter-latin.woff2";
 import { hint } from "./lib/auth/hint.js";
 import { paths } from "./lib/paths.js";
 import { activeThemes } from "./lib/themes.js";
@@ -21,7 +23,27 @@ export default function Document(props: ParentProps) {
         <script>{authHintScript}</script>
         <HydrationScript />
       </head>
-      <body>{props.children}</body>
+      <body>
+        {props.children}
+        {/* Fonts load behind the JavaScript. In the head, Chrome would also
+            hold the first paint for them. */}
+        <link
+          rel="preload"
+          href={archivo}
+          as="font"
+          type="font/woff2"
+          crossorigin="anonymous"
+          fetchpriority="low"
+        />
+        <link
+          rel="preload"
+          href={inter}
+          as="font"
+          type="font/woff2"
+          crossorigin="anonymous"
+          fetchpriority="low"
+        />
+      </body>
     </html>
   );
 }
