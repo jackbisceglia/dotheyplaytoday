@@ -82,6 +82,11 @@ SQL migration `0006_subject_league_membership.sql` adds nested membership to exi
   API-key configuration, retry policy, and provider error mapping.
   Email-provider modules expose a resolved-options layer constructor and a
   Config-backed adapter with the same shape.
+- Daily reminders isolate recipients: a failed, defective, or unanswered call is
+  logged and the run continues, while interruption still stops it. Database reads
+  retry twice within the run. A timed-out send is not retried or marked sent
+  because the provider may have accepted it. Recipients that are not due appear
+  only as a count in the final `notify: done` log.
 - Typed Effect config at runtime boundaries.
 
 ### Authentication boundary

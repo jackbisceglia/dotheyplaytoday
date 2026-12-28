@@ -16,7 +16,17 @@ import {
   Subscriptions,
   type Notification,
 } from "@dtpt/core";
-import { DateTime, Effect, Exit, Layer, Schema } from "effect";
+import {
+  DateTime,
+  Deferred,
+  Effect,
+  Exit,
+  Fiber,
+  Layer,
+  Logger,
+  Schema,
+} from "effect";
+import { TestClock } from "effect/testing";
 
 import {
   card,
@@ -482,36 +492,8 @@ describe("notify orchestration", () => {
     });
   });
 
-  it.effect("aborts the run when event reads fail", () => {
-    const recipient = makeRecipient();
-    const harness = makeHarness({
-      recipients: [recipient],
-      listBySubject: () =>
-        Effect.fail(
-          new DatabaseReadError({
-            operation: "Events.listBySubject",
-          }),
-        ),
-    });
-
-    return Effect.gen(function* () {
-      const error = yield* notify({ now }).pipe(
-        Effect.provide(harness.layer),
-        Effect.flip,
-      );
-
-      expect(error).toBeInstanceOf(DatabaseReadError);
-      expect(harness.deliveries).toHaveLength(0);
-      expect(harness.markSentCalls).toHaveLength(0);
-    });
-  });
-
-  it.effect("aborts the run when rendering dies", () => {
-    const first = makeRecipient({
-      email: "first@example.com",
-      subjectId: ids.subjectA,
-      subscriptionId: ids.subscriptionA,
-    });
+  describe("when one recipient fails", () => {
+    const first = makeRecipient({ email: "first@example.com" });
     const second = makeRecipient({
       userId: ids.userB,
       email: "second@example.com",
@@ -520,24 +502,197 @@ describe("notify orchestration", () => {
       subscriptionId: ids.subscriptionB,
       subjectName: "Knicks",
     });
+    const recipients = [first, second];
+    const eventsBySubject = new Map([
+      [first.subscription.subject.id, [makeEvent()]],
+      [second.subscription.subject.id, [makeEvent({ id: ids.eventB })]],
+    ]);
+    const isFirst = (notification: Notification) =>
+      notification.subscription.id === first.subscription.id;
+
+    const run = (harness: ReturnType<typeof makeHarness>) =>
+      Effect.gen(function* () {
+        const fiber = yield* Effect.forkChild(
+          notify({ now }).pipe(Effect.provide(harness.layer)),
+        );
+        yield* TestClock.adjust("5 minutes");
+        yield* Fiber.join(fiber);
+      });
+
+    const expectOnlySecondMarked = (
+      harness: ReturnType<typeof makeHarness>,
+    ) => {
+      expect(harness.markSentCalls).toEqual([
+        { subscriptionId: second.subscription.id, sentAt: now },
+      ]);
+    };
+
+    it.effect.each([
+      {
+        name: "failed",
+        read: Effect.fail(
+          new DatabaseReadError({ operation: "Events.listBySubject" }),
+        ),
+        attempts: 3,
+      },
+      { name: "unanswered", read: Effect.never, attempts: 3 },
+      {
+        name: "undecodable",
+        read: Schema.decodeUnknownEffect(Schema.Array(EventWithParticipants))(
+          "invalid",
+        ),
+        attempts: 1,
+      },
+      {
+        name: "defective",
+        read: Effect.die(new Error("driver defect")),
+        attempts: 1,
+      },
+    ])(
+      "continues after a $name events read",
+      Effect.fnUntraced(function* ({ read, attempts }) {
+        const harness = makeHarness({
+          recipients,
+          listBySubject: (subjectId) =>
+            subjectId === first.subscription.subject.id
+              ? read
+              : Effect.succeed([makeEvent({ id: ids.eventB })]),
+        });
+
+        yield* run(harness);
+
+        expect(harness.eventQueries).toHaveLength(attempts + 1);
+        expect(harness.deliveries).toHaveLength(1);
+        expectOnlySecondMarked(harness);
+      }),
+    );
+
+    it.effect.each([
+      { name: "never answers", send: Effect.never },
+      { name: "dies", send: Effect.die(new Error("render defect")) },
+    ])(
+      "continues without resending when a send $name",
+      Effect.fnUntraced(function* ({ send }) {
+        const harness = makeHarness({
+          recipients,
+          eventsBySubject,
+          send: (notification) => (isFirst(notification) ? send : Effect.void),
+        });
+
+        yield* run(harness);
+
+        expect(harness.deliveries).toHaveLength(2);
+        expectOnlySecondMarked(harness);
+      }),
+    );
+
+    it.effect("continues when marking sent never answers", () => {
+      const harness = makeHarness({
+        recipients,
+        eventsBySubject,
+        markSent: (input) =>
+          input.subscriptionId === first.subscription.id
+            ? Effect.never
+            : Effect.void,
+      });
+
+      return Effect.gen(function* () {
+        yield* run(harness);
+
+        expect(harness.deliveries).toHaveLength(2);
+        expect(harness.markSentCalls).toHaveLength(2);
+      });
+    });
+
+    it.effect("stops the run when interrupted", () =>
+      Effect.gen(function* () {
+        const sending = yield* Deferred.make<true>();
+        const harness = makeHarness({
+          recipients,
+          eventsBySubject,
+          send: () =>
+            Deferred.succeed(sending, true).pipe(Effect.andThen(Effect.never)),
+        });
+        const fiber = yield* Effect.forkChild(
+          notify({ now }).pipe(Effect.provide(harness.layer)),
+        );
+
+        yield* Deferred.await(sending);
+        yield* Fiber.interrupt(fiber);
+        const exit = yield* Fiber.await(fiber);
+
+        expect(Exit.hasInterrupts(exit)).toBe(true);
+        expect(harness.deliveries).toHaveLength(1);
+        expect(harness.markSentCalls).toHaveLength(0);
+      }),
+    );
+  });
+
+  it.effect("retries loading recipients before failing the run", () => {
+    let attempts = 0;
+    const harness = makeHarness({ recipients: [] });
+    const failure = new DatabaseReadError({
+      operation: "Subscriptions.listNotificationRecipients",
+    });
+    const FailingSubscriptions = Layer.effect(
+      Subscriptions,
+      Effect.gen(function* () {
+        const subscriptions = yield* Subscriptions;
+
+        return Subscriptions.of({
+          ...subscriptions,
+          listNotificationRecipients: () =>
+            Effect.suspend(() => {
+              attempts += 1;
+              return Effect.fail(failure);
+            }),
+        });
+      }),
+    ).pipe(Layer.provideMerge(harness.layer));
+
+    return Effect.gen(function* () {
+      const fiber = yield* Effect.forkChild(
+        notify({ now }).pipe(Effect.provide(FailingSubscriptions), Effect.flip),
+      );
+      yield* TestClock.adjust("5 seconds");
+
+      expect(yield* Fiber.join(fiber)).toBe(failure);
+      expect(attempts).toBe(3);
+    });
+  });
+
+  it.effect("reports not-due recipients as a count, not a log each", () => {
+    const logs: unknown[] = [];
+    const CaptureLogs = Logger.layer([
+      Logger.make((options) => logs.push(options.message)),
+    ]);
     const harness = makeHarness({
-      recipients: [first, second],
+      recipients: [
+        makeRecipient({ sendAtSecondsLocal: 10 * 60 * 60 }),
+        makeRecipient({ subscriptionId: ids.subscriptionB }),
+      ],
       eventsBySubject: new Map([
-        [first.subscription.subject.id, [makeEvent()]],
-        [second.subscription.subject.id, [makeEvent({ id: ids.eventB })]],
+        [makeRecipient().subscription.subject.id, [makeEvent()]],
       ]),
-      send: () => Effect.die(new Error("render defect")),
     });
 
     return Effect.gen(function* () {
-      const exit = yield* notify({ now }).pipe(
-        Effect.provide(harness.layer),
-        Effect.exit,
+      yield* notify({ now }).pipe(
+        Effect.provide(Layer.merge(harness.layer, CaptureLogs)),
       );
 
-      expect(Exit.isFailure(exit)).toBe(true);
-      expect(harness.deliveries).toHaveLength(1);
-      expect(harness.markSentCalls).toHaveLength(0);
+      expect(JSON.stringify(logs)).not.toContain("Skipping Recipient");
+      expect(logs.at(-1)).toEqual([
+        "notify: done",
+        {
+          processed: 2,
+          sent: 1,
+          failed: 0,
+          notDue: 1,
+          alreadySent: 0,
+          noEvents: 0,
+        },
+      ]);
     });
   });
 });
