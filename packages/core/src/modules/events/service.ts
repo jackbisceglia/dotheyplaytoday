@@ -30,8 +30,7 @@ import {
   eventsTable,
 } from "./schema.js";
 import { SubscriptionTiming, type Range } from "../subscriptions/time.js";
-import type { SubscriptionWithEvents } from "../subscriptions/schema.js";
-import { Subscriptions } from "../subscriptions/service.js";
+import { SubscriptionWithEvents } from "../subscriptions/schema.js";
 import type { UserId } from "../users/schema.js";
 import { Users, type UserNotFound } from "../users/service.js";
 
@@ -106,6 +105,9 @@ const decodeEvents = Schema.decodeUnknownEffect(Schema.Array(Event));
 const decodeEventWithParticipants = Schema.decodeUnknownEffect(
   Schema.Array(EventWithParticipants),
 );
+const decodeSchedule = Schema.decodeUnknownEffect(
+  Schema.Array(SubscriptionWithEvents),
+);
 const encodeEvent = Schema.encodeEffect(EventInsert);
 const encodeParticipant = Schema.encodeEffect(ParticipantInsert);
 const encodeDateTimeUtc = Schema.encodeEffect(Schema.DateTimeUtcFromString);
@@ -116,7 +118,6 @@ export const EventsLayer = Layer.effect(
     const database = yield* Database;
     const id = yield* Id;
     const users = yield* Users;
-    const subscriptions = yield* Subscriptions;
 
     const get: Events["Service"]["get"] = Effect.fn("Events.get")(
       function* (eventId) {
@@ -210,43 +211,15 @@ export const EventsLayer = Layer.effect(
         ),
       );
 
-      const picks = yield* subscriptions.listForUser(userId);
-
-      if (Array.isReadonlyArrayEmpty(picks)) return [];
-
-      const query = yield* eventQuery({ range });
-      const subjectEvents = {
-        subjectId: { in: picks.map((pick) => pick.subjectId) },
-      };
-      const rows = yield* database.query.eventsTable
+      const rows = yield* database.query.subscriptionsTable
         .findMany({
-          ...query,
-          where: { ...query.where, subjectEvents },
-          with: {
-            ...query.with,
-            subjectEvents: {
-              columns: { subjectId: true },
-              where: subjectEvents,
-            },
-          },
+          where: { userId },
+          with: { subject: true, events: yield* eventQuery({ range }) },
+          orderBy: { id: "asc" },
         })
         .pipe(mapToReadError("Events.listForUser", { userId, opts }));
 
-      // Decode each event once, then keep it in every matching feed in query order.
-      const events = yield* decodeEventWithParticipants(rows);
-      const bySubject = new Map<string, EventWithParticipants[]>();
-      for (const [row, event] of Array.zip(rows, events)) {
-        for (const { subjectId } of row.subjectEvents) {
-          const feed = bySubject.get(subjectId);
-          if (feed) feed.push(event);
-          else bySubject.set(subjectId, [event]);
-        }
-      }
-
-      return picks.map((pick) => ({
-        ...pick,
-        events: bySubject.get(pick.subjectId) ?? [],
-      }));
+      return yield* decodeSchedule(rows);
     });
 
     const upsert: Events["Service"]["upsert"] = Effect.fn("Events.upsert")(

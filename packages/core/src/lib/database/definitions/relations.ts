@@ -36,6 +36,12 @@ export const relations = defineRelations(schema, (d) => ({
     }),
   },
   subscriptionsTable: {
+    events: d.many.eventsTable({
+      from: d.subscriptionsTable.subjectId.through(
+        d.subjectEventsTable.subjectId,
+      ),
+      to: d.eventsTable.id.through(d.subjectEventsTable.eventId),
+    }),
     subject: d.one.subjectsTable({
       from: d.subscriptionsTable.subjectId,
       to: d.subjectsTable.id,
