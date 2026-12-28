@@ -8,8 +8,9 @@ type Fighter = Subject & { readonly details: MmaFighterSubject };
 export function getVisibleUfcFighters(
   subjects: readonly Subject[],
   search: string,
+  transliterate?: (text: string) => string,
 ) {
-  const query = searchKey(search);
+  const query = searchKey(search, transliterate);
   return subjects
     .filter(
       (subject): subject is Fighter =>

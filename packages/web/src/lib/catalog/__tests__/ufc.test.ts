@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { Schema } from "effect";
 import { Subject } from "@dtpt/core/modules/subjects/schema";
 import { all } from "@dtpt/core/modules/mma/__tests__/fixtures";
+import { ufcCollection } from "@dtpt/data/mma/ufc/index";
+import {
+  loadTransliteration,
+  needsTransliteration,
+  searchKey,
+} from "../../search.js";
 import { getVisibleUfcFighters } from "../ufc.js";
 import { getSubjectAbbreviation } from "../index.js";
 
@@ -53,6 +59,45 @@ describe("UFC fighter browsing", () => {
     expect(getVisibleUfcFighters(catalog, display.normalize("NFD"))).toEqual([
       pick,
     ]);
+  });
+  it("finds every catalog fighter by an ASCII spelling", () => {
+    const names = ufcCollection.subjects.map(
+      (subject) => subject.details.display,
+    );
+    expect(names.filter(needsTransliteration)).toEqual([]);
+  });
+  it.each([
+    ["Søren Bjørn", "Soren Bjorn"],
+    ["ĐORĐE ÐAÐI", "Dorde Dadi"],
+    ["Þór Weiß", "Thor Weiss"],
+    ["ÆŒ æœ", "aeoe aeoe"],
+    ["Işık IŞIK İlhan", "Isik Isik Ilhan"],
+    ["Ħamrun Ŧŧ Ŋŋ ĸ", "Hamrun Tt Ngng k"],
+    ["Ɓala Ɗanjuma Ƙwari Ƴar", "Bala Danjuma Kwari Yar"],
+    ["Ɔfori Ɛdem Ƒafa Ɣ Ʋ", "Ofori Edem Fafa G V"],
+    ["Ǿ Ǽ Ǆ ŉ ſ ﬁ", "O Ae Dz n s fi"],
+    ["Ｊｏｎｅｓ", "Jones"],
+    ["Lone’er Loneʼer Loneʻer Lone'er", "Loneer Loneer Loneer Loneer"],
+  ])("folds %s to the same search key as %s", (text, ascii) => {
+    expect(needsTransliteration(text)).toBe(false);
+    expect(searchKey(text)).toBe(searchKey(ascii));
+  });
+  it.each([
+    ["Чимаев", "Khamzat Chimaev"],
+    ["张伟立", "Zhang Weili"],
+    ["タイラ", "Tatsuro Taira"],
+    ["დვალიშვილი", "Merab Dvalishvili"],
+  ])("finds %s as %s once transliteration loads", async (query, display) => {
+    const { transliterate } = await loadTransliteration();
+    const pick = fighter("21", display, null);
+    const catalog = [...subjects, pick];
+    expect(needsTransliteration(query)).toBe(true);
+    expect(getVisibleUfcFighters(catalog, query, transliterate)).toEqual([
+      pick,
+    ]);
+    expect(getVisibleUfcFighters(catalog, query)).toEqual(
+      getVisibleUfcFighters(catalog, ""),
+    );
   });
   it("searches all fighters regardless of rank, alphabetically and ignoring case", () => {
     expect(getVisibleUfcFighters(subjects, "  RANKED ")).toEqual([
