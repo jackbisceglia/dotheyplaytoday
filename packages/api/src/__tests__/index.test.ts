@@ -702,6 +702,43 @@ describe("assembled HTTP API", () => {
     }
   });
 
+  it("times uncached reads without timing writes or the shared catalog", async () => {
+    const f = await makeFixture();
+    f.subjects.mockReturnValue(
+      Effect.succeed([subject]).pipe(Effect.delay("25 millis")),
+    );
+
+    const first = await f.request("/ping");
+    expect(first.headers.get("server-timing")).toMatch(
+      /^isolate;desc=cold, app;dur=\d+$/,
+    );
+
+    const uncached = await f.request("/subjects?extra=1");
+    const timing = uncached.headers.get("server-timing");
+    expect(timing).toMatch(/^isolate;desc=warm, app;dur=\d+$/);
+    expect(Number(timing?.split("dur=")[1])).toBeGreaterThanOrEqual(20);
+    expect(uncached.headers.get("timing-allow-origin")).toBeNull();
+
+    f.subjects.mockReturnValueOnce(
+      Effect.fail(new DatabaseReadError({ operation: "Subjects.list" })),
+    );
+    const failed = await f.request("/subjects?extra=1");
+    expect(failed.status).toBe(500);
+    expect(failed.headers.get("server-timing")).toMatch(
+      /^isolate;desc=warm, app;dur=\d+$/,
+    );
+
+    for (const response of [
+      await f.request("/subjects"),
+      await f.request("/user", signup),
+      await f.request("/auth/sign-in/magic-link", { email: user.email }),
+    ]) {
+      expect(response.status).toBe(200);
+      expect(response.headers.get("server-timing")).toBeNull();
+    }
+    await Promise.all(f.pending);
+  });
+
   it("removes legacy routes while retaining ping and subjects", async () => {
     const f = await makeFixture();
     expect((await f.request("/signup", signup)).status).toBe(404);

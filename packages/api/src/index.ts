@@ -1,6 +1,6 @@
 import { Api } from "@dtpt/core/contracts/api";
 import { WebUrl } from "@dtpt/core/lib/config/web";
-import { Effect, Layer } from "effect";
+import { Clock, Effect, Layer } from "effect";
 import { HttpEffect, HttpRouter, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 
@@ -13,12 +13,41 @@ import { UserGroupLayer } from "./handlers/user.js";
 import { SubscriptionGroupLayer } from "./handlers/subscription.js";
 
 // Workers Cache can assign heuristic freshness to responses without a policy.
-const NoStoreLayer = HttpRouter.middleware(
-  HttpEffect.withPreResponseHandler((_request, response) =>
-    Effect.succeed(
-      HttpServerResponse.setHeader(response, "cache-control", "no-store"),
-    ),
-  ),
+// Server-Timing covers only GETs: exact durations on sign-in or unsubscribe
+// POSTs would help probe which accounts exist. Worker clocks advance only across
+// I/O, so `app` is time spent waiting, without CPU or isolate startup.
+const UncachedResponseLayer = HttpRouter.middleware(
+  Effect.sync(() => {
+    let isolate = "cold";
+
+    return (httpEffect) =>
+      Effect.gen(function* () {
+        const state = isolate;
+        isolate = "warm";
+        const startedAt = yield* Clock.currentTimeMillis;
+
+        return yield* HttpEffect.withPreResponseHandler(
+          httpEffect,
+          Effect.fnUntraced(function* (request, response) {
+            const uncached = HttpServerResponse.setHeader(
+              response,
+              "cache-control",
+              "no-store",
+            );
+
+            if (request.method !== "GET") return uncached;
+
+            const elapsed = (yield* Clock.currentTimeMillis) - startedAt;
+
+            return HttpServerResponse.setHeader(
+              uncached,
+              "server-timing",
+              `isolate;desc=${state}, app;dur=${String(elapsed)}`,
+            );
+          }),
+        );
+      });
+  }),
   { global: true },
 );
 
@@ -46,6 +75,6 @@ export const HttpApiLayer = Layer.mergeAll(
       SubjectsGroupLayer,
     ]),
   ),
-  NoStoreLayer,
+  UncachedResponseLayer,
   CorsLayer,
 );
