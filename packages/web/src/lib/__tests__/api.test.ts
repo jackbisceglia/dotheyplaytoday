@@ -74,6 +74,17 @@ it("sends the typed user operations to their new URLs with browser credentials",
       ["https://api.example.com/api/user", "POST", "include"],
       ["https://api.example.com/api/user/unsubscribe", "POST", "include"],
     ]);
+    const corsSafelisted = ["accept", "accept-language", "content-language"];
+    for (const [, init] of fetch.mock.calls) {
+      const headers = [...new Headers(init?.headers).keys()];
+      expect(headers).not.toContain("b3");
+      expect(headers).not.toContain("traceparent");
+      if (init?.method === "GET") {
+        expect(
+          headers.filter((name) => !corsSafelisted.includes(name)),
+        ).toEqual([]);
+      }
+    }
     fetch.mockResolvedValueOnce(
       Response.json({ _tag: "DuplicateSignup" }, { status: 409 }),
     );

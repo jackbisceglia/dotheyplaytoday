@@ -16,7 +16,12 @@ const RuntimeHttpClient = Effect.gen(function* () {
     return CloudflareBindingHttpClient;
   }
 
-  return yield* HttpClient.HttpClient;
+  // Trace headers are not CORS-safelisted, so they would preflight every GET.
+  return (yield* HttpClient.HttpClient).pipe(
+    HttpClient.transformResponse(
+      Effect.provideService(HttpClient.TracerPropagationEnabled, false),
+    ),
+  );
 });
 
 export type Client = typeof Client;
