@@ -39,7 +39,7 @@ function FormError(props: { readonly message: string | undefined }) {
   );
 }
 
-export function Login() {
+export function Login(props: { readonly onSignedIn: () => void }) {
   const navigate = useNavigate();
   const [, setSearch] = useSearchParams();
   const landingHref = useApplicationPath("landing");
@@ -127,6 +127,7 @@ export function Login() {
             },
             { replace: true },
           );
+          props.onSignedIn();
         },
       },
     );
