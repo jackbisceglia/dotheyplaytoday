@@ -1,12 +1,21 @@
+import * as PgClient from "@effect/sql-pg/PgClient";
+import * as Drizzle from "drizzle-orm/effect-postgres";
+import { Reactivity } from "effect/reactivity";
+import type { Connection } from "effect/sql/SqlConnection";
+import { makeTestPgClient } from "../../../lib/database/__tests__/fixtures.js";
+import { relations } from "../../../lib/database/definitions/relations.js";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "@effect/vitest";
-import { DateTime, Effect, Layer, Schema } from "effect";
+import { DateTime, Effect, Layer, Schema, Stream } from "effect";
 import { SecureRandom } from "effect/crypto";
 import { vi } from "vitest";
 
 import { Subject } from "../../subjects/schema.js";
-import { SubscriptionWithSubject } from "../../subscriptions/schema.js";
-import { Subscriptions } from "../../subscriptions/service.js";
+import {
+  SubscriptionWithSubject,
+  SubscriptionWithEvents,
+} from "../../subscriptions/schema.js";
+
 import { Users } from "../../users/service.js";
 import { User } from "../../users/schema.js";
 import { EventId } from "../schema.js";
@@ -68,8 +77,53 @@ const game = (id: string, startsAt: string) =>
 const utc = Schema.decodeUnknownSync(Schema.DateTimeUtcFromString);
 
 describe("user schedule", () => {
+  const fixture = (rows: readonly SubscriptionWithEvents[]) => {
+    const encoded = Schema.encodeSync(Schema.Array(SubscriptionWithEvents))(
+      rows,
+    );
+    // Let Drizzle compile the relation and decode the driver's positional rows.
+    const execute = vi.fn<Connection["executeValues"]>(() =>
+      Effect.succeed(
+        encoded.map((row) => [
+          row.id,
+          row.userId,
+          row.subjectId,
+          row.schedule,
+          row.lastSentAt,
+          row.subject,
+          row.events,
+        ]),
+      ),
+    );
+    const database = Layer.effect(
+      Database,
+      Effect.gen(function* () {
+        const client = yield* makeTestPgClient({
+          execute: () => Effect.die("Unexpected object query"),
+          executeValues: execute,
+          executeValuesUnprepared: () =>
+            Effect.die("Unexpected unprepared array query"),
+          executeRaw: () => Effect.die("Unexpected raw query"),
+          executeUnprepared: () => Effect.die("Unexpected unprepared query"),
+          executeStream: () => Stream.die("Unexpected stream"),
+        });
+        return yield* Drizzle.makeWithDefaults({ relations }).pipe(
+          Effect.provideService(PgClient.PgClient, client),
+        );
+      }).pipe(Effect.provide(Reactivity.layer)),
+    );
+    const layer = EventsLayer.pipe(
+      Layer.provide([
+        database,
+        Layer.mock(Id, {}),
+        Layer.mock(Users, { get: () => Effect.succeed(user) }),
+      ]),
+    );
+    return { execute, layer };
+  };
+
   it.effect(
-    "queries two local calendar weeks across DST and preserves each subscription's events and participants",
+    "reads the whole roster once across DST and preserves shared events, order and empty feeds",
     () => {
       const shared = game(
         "00000000-0000-4000-8000-000000000010",
@@ -79,100 +133,45 @@ describe("user schedule", () => {
         "00000000-0000-4000-8000-000000000020",
         "2026-03-08T06:00:00.000Z",
       );
+      const idle = team("00000000-0000-4000-8000-000000000005", "Idle");
+      const rows = [
+        { ...pick(celtics), events: [earlier, shared] },
+        { ...pick(idle), events: [] },
+        { ...pick(knicks), events: [shared] },
+      ];
+      const { execute, layer } = fixture(rows);
       return Effect.gen(function* () {
         yield* TestClock.setTime(
           DateTime.toEpochMillis(utc("2026-03-08T12:00:00.000Z")),
         );
         const events = yield* Events;
-        const result = yield* events.listForUser(user.id);
-        expect(result).toEqual([
-          { ...pick(celtics), events: [shared, earlier] },
-          { ...pick(knicks), events: [shared] },
-        ]);
-      }).pipe(
-        Effect.provide(EventsLayer),
-        Effect.provide([
-          Layer.mock(Users, {
-            get: (id) => {
-              expect(id).toBe(user.id);
-              return Effect.succeed(user);
-            },
-          }),
-          Layer.mock(Subscriptions, {
-            listForUser: (id) => {
-              expect(id).toBe(user.id);
-              return Effect.succeed([pick(celtics), pick(knicks)]);
-            },
-          }),
-          Layer.mock(Id, {}),
-          // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes query.eventsTable.findMany; other database members are never accessed.
-          // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.
-          Layer.succeed(Database, {
-            query: {
-              eventsTable: {
-                findMany: (options: {
-                  where: {
-                    availability: string;
-                    startsAt: { gte: string; lt: string };
-                    subjectEvents: { subjectId: string };
-                  };
-                }) => {
-                  expect(options.where.availability).toBe("active");
-                  expect(options.where.startsAt).toEqual({
-                    gte: "2026-03-08T05:00:00.000Z",
-                    lt: "2026-03-22T04:00:00.000Z",
-                  });
-                  const games =
-                    options.where.subjectEvents.subjectId === celtics.id
-                      ? [shared, earlier]
-                      : [shared];
-                  return Effect.succeed(
-                    games.map((game) =>
-                      Schema.encodeSync(EventWithParticipants)(game),
-                    ),
-                  );
-                },
-              },
-            },
-          } as unknown as Database),
-        ]),
-      );
+        expect(yield* events.listForUser(user.id)).toEqual(rows);
+        expect(execute).toHaveBeenCalledOnce();
+        const [sql, params] = execute.mock.calls[0] ?? [];
+        expect(sql).toContain('from "subscriptions"');
+        expect(sql).toContain('join "subject_events"');
+        expect(sql).toContain('from "participants"');
+        expect(sql).toMatch(/order by "\w+"\."starts_at" asc, "\w+"\."id" asc/);
+        expect(params).toEqual(
+          expect.arrayContaining([
+            user.id,
+            "active",
+            "2026-03-08T05:00:00.000Z",
+            "2026-03-22T04:00:00.000Z",
+          ]),
+        );
+      }).pipe(Effect.provide(layer));
     },
   );
 
-  it.effect(
-    "returns an empty schedule without event lookups for an empty roster",
-    () =>
-      Effect.gen(function* () {
-        yield* TestClock.setTime(
-          DateTime.toEpochMillis(utc("2026-02-10T04:00:00.000Z")),
-        );
-        const events = yield* Events;
-        const result = yield* events.listForUser(user.id);
-        expect(result).toEqual([]);
-      }).pipe(
-        Effect.provide(EventsLayer),
-        Effect.provide([
-          Layer.mock(Users, {
-            get: (id) => {
-              expect(id).toBe(user.id);
-              return Effect.succeed(user);
-            },
-          }),
-          Layer.mock(Subscriptions, { listForUser: () => Effect.succeed([]) }),
-          Layer.mock(Id, {}),
-          // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes query.eventsTable.findMany; other database members are never accessed.
-          // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.
-          Layer.succeed(Database, {
-            query: {
-              eventsTable: {
-                findMany: () => Effect.die("Unexpected event lookup"),
-              },
-            },
-          } as unknown as Database),
-        ]),
-      ),
-  );
+  it.effect("returns an empty schedule for an empty roster", () => {
+    const { execute, layer } = fixture([]);
+    return Effect.gen(function* () {
+      const events = yield* Events;
+      expect(yield* events.listForUser(user.id)).toEqual([]);
+      expect(execute).toHaveBeenCalledOnce();
+    }).pipe(Effect.provide(layer));
+  });
 });
 
 describe("batched event writes", () => {
@@ -208,7 +207,6 @@ describe("batched event writes", () => {
       const layer = EventsLayer.pipe(
         Layer.provide([
           Layer.mock(Users, {}),
-          Layer.mock(Subscriptions, {}),
           Layer.mock(Id, {}),
           // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes insert on Database; other Drizzle methods are never accessed.
           // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.
@@ -252,7 +250,6 @@ describe("batched event writes", () => {
         const layer = EventsLayer.pipe(
           Layer.provide([
             Layer.mock(Users, {}),
-            Layer.mock(Subscriptions, {}),
             IdLayer.pipe(Layer.provide(SecureRandom.layerWebCrypto)),
             // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes transaction, delete, and insert on Database; other Drizzle methods are never accessed.
             // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.

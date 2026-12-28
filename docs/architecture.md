@@ -348,9 +348,12 @@ Its schedule is a separate `getEvents` router query backed by authenticated
 `GET /api/user/events`. The endpoint takes identity from the session and
 timezone from the stored user, returns each subscription with its events and
 participants, and sets `Cache-Control: no-store`. Core `Events.listForUser`
-accepts the session's user ID and composes `Users.get`,
-`Subscriptions.listForUser`, and concurrent `Events.listBySubject` calls,
-querying active events from today's local midnight through the exclusive
+uses `Users.get` for the timezone, then reads subscriptions, subjects,
+active events and participants in one query. Drizzle follows the
+`subject_events` join table from each subscription's subject ID to its
+events. A shared event appears in every matching subscription, and a
+subscription with no matching events retains an empty event list.
+The default range runs from today's local midnight through the exclusive
 midnight fourteen calendar days later. The endpoint instead reads a block of
 `EventsBlockWeeks` (four) local weeks via `SubscriptionTiming.localWeeksUtcRange`:
 the current Monday-to-Sunday week onward, or with `?week=YYYY-MM-DD` the weeks

@@ -30,8 +30,7 @@ import {
   eventsTable,
 } from "./schema.js";
 import { SubscriptionTiming, type Range } from "../subscriptions/time.js";
-import type { SubscriptionWithEvents } from "../subscriptions/schema.js";
-import { Subscriptions } from "../subscriptions/service.js";
+import { SubscriptionWithEvents } from "../subscriptions/schema.js";
 import type { UserId } from "../users/schema.js";
 import { Users, type UserNotFound } from "../users/service.js";
 
@@ -106,6 +105,9 @@ const decodeEvents = Schema.decodeUnknownEffect(Schema.Array(Event));
 const decodeEventWithParticipants = Schema.decodeUnknownEffect(
   Schema.Array(EventWithParticipants),
 );
+const decodeSchedule = Schema.decodeUnknownEffect(
+  Schema.Array(SubscriptionWithEvents),
+);
 const encodeEvent = Schema.encodeEffect(EventInsert);
 const encodeParticipant = Schema.encodeEffect(ParticipantInsert);
 const encodeDateTimeUtc = Schema.encodeEffect(Schema.DateTimeUtcFromString);
@@ -116,7 +118,6 @@ export const EventsLayer = Layer.effect(
     const database = yield* Database;
     const id = yield* Id;
     const users = yield* Users;
-    const subscriptions = yield* Subscriptions;
 
     const get: Events["Service"]["get"] = Effect.fn("Events.get")(
       function* (eventId) {
@@ -136,9 +137,9 @@ export const EventsLayer = Layer.effect(
       },
     );
 
-    const listBySubject: Events["Service"]["listBySubject"] = Effect.fn(
-      "Events.listBySubject",
-    )(function* (subjectId, opts) {
+    const eventQuery = Effect.fn("Events.eventQuery")(function* (
+      opts?: ListBySubjectOptions,
+    ) {
       const availabilityFilter = Match.value(opts?.availability).pipe(
         Match.when(undefined, () => "active" as const),
         // undefined means no availability filter.
@@ -158,21 +159,26 @@ export const EventsLayer = Layer.effect(
         ),
       );
 
+      return {
+        where: {
+          ...exactOptional(availabilityFilter, (availability) => ({
+            availability,
+          })),
+          ...exactOptional(startsAt, (startsAt) => ({ startsAt })),
+        },
+        with: { participants: { orderBy: { id: "asc" } } },
+        orderBy: { startsAt: "asc", id: "asc" },
+      } as const;
+    });
+
+    const listBySubject: Events["Service"]["listBySubject"] = Effect.fn(
+      "Events.listBySubject",
+    )(function* (subjectId, opts) {
+      const query = yield* eventQuery(opts);
       const rows = yield* database.query.eventsTable
         .findMany({
-          where: {
-            ...exactOptional(availabilityFilter, (availability) => ({
-              availability,
-            })),
-            ...exactOptional(startsAt, (startsAt) => ({ startsAt })),
-            subjectEvents: { subjectId },
-          },
-          with: {
-            participants: {
-              orderBy: { id: "asc" },
-            },
-          },
-          orderBy: { startsAt: "asc", id: "asc" },
+          ...query,
+          where: { ...query.where, subjectEvents: { subjectId } },
         })
         .pipe(mapToReadError("Events.listBySubject", { subjectId, opts }));
 
@@ -205,18 +211,15 @@ export const EventsLayer = Layer.effect(
         ),
       );
 
-      const picks = yield* subscriptions.listForUser(userId);
+      const rows = yield* database.query.subscriptionsTable
+        .findMany({
+          where: { userId },
+          with: { subject: true, events: yield* eventQuery({ range }) },
+          orderBy: { id: "asc" },
+        })
+        .pipe(mapToReadError("Events.listForUser", { userId, opts }));
 
-      return yield* Effect.forEach(
-        picks,
-        Effect.fn(function* (pick) {
-          return {
-            ...pick,
-            events: yield* listBySubject(pick.subjectId, { range }),
-          };
-        }),
-        { concurrency: 4 },
-      );
+      return yield* decodeSchedule(rows);
     });
 
     const upsert: Events["Service"]["upsert"] = Effect.fn("Events.upsert")(
