@@ -136,9 +136,9 @@ export const EventsLayer = Layer.effect(
       },
     );
 
-    const listBySubject: Events["Service"]["listBySubject"] = Effect.fn(
-      "Events.listBySubject",
-    )(function* (subjectId, opts) {
+    const eventQuery = Effect.fn("Events.eventQuery")(function* (
+      opts?: ListBySubjectOptions,
+    ) {
       const availabilityFilter = Match.value(opts?.availability).pipe(
         Match.when(undefined, () => "active" as const),
         // undefined means no availability filter.
@@ -158,21 +158,26 @@ export const EventsLayer = Layer.effect(
         ),
       );
 
+      return {
+        where: {
+          ...exactOptional(availabilityFilter, (availability) => ({
+            availability,
+          })),
+          ...exactOptional(startsAt, (startsAt) => ({ startsAt })),
+        },
+        with: { participants: { orderBy: { id: "asc" } } },
+        orderBy: { startsAt: "asc", id: "asc" },
+      } as const;
+    });
+
+    const listBySubject: Events["Service"]["listBySubject"] = Effect.fn(
+      "Events.listBySubject",
+    )(function* (subjectId, opts) {
+      const query = yield* eventQuery(opts);
       const rows = yield* database.query.eventsTable
         .findMany({
-          where: {
-            ...exactOptional(availabilityFilter, (availability) => ({
-              availability,
-            })),
-            ...exactOptional(startsAt, (startsAt) => ({ startsAt })),
-            subjectEvents: { subjectId },
-          },
-          with: {
-            participants: {
-              orderBy: { id: "asc" },
-            },
-          },
-          orderBy: { startsAt: "asc", id: "asc" },
+          ...query,
+          where: { ...query.where, subjectEvents: { subjectId } },
         })
         .pipe(mapToReadError("Events.listBySubject", { subjectId, opts }));
 
@@ -207,16 +212,41 @@ export const EventsLayer = Layer.effect(
 
       const picks = yield* subscriptions.listForUser(userId);
 
-      return yield* Effect.forEach(
-        picks,
-        Effect.fn(function* (pick) {
-          return {
-            ...pick,
-            events: yield* listBySubject(pick.subjectId, { range }),
-          };
-        }),
-        { concurrency: 4 },
-      );
+      if (Array.isReadonlyArrayEmpty(picks)) return [];
+
+      const query = yield* eventQuery({ range });
+      const subjectEvents = {
+        subjectId: { in: picks.map((pick) => pick.subjectId) },
+      };
+      const rows = yield* database.query.eventsTable
+        .findMany({
+          ...query,
+          where: { ...query.where, subjectEvents },
+          with: {
+            ...query.with,
+            subjectEvents: {
+              columns: { subjectId: true },
+              where: subjectEvents,
+            },
+          },
+        })
+        .pipe(mapToReadError("Events.listForUser", { userId, opts }));
+
+      // Decode each event once, then keep it in every matching feed in query order.
+      const events = yield* decodeEventWithParticipants(rows);
+      const bySubject = new Map<string, EventWithParticipants[]>();
+      for (const [row, event] of Array.zip(rows, events)) {
+        for (const { subjectId } of row.subjectEvents) {
+          const feed = bySubject.get(subjectId);
+          if (feed) feed.push(event);
+          else bySubject.set(subjectId, [event]);
+        }
+      }
+
+      return picks.map((pick) => ({
+        ...pick,
+        events: bySubject.get(pick.subjectId) ?? [],
+      }));
     });
 
     const upsert: Events["Service"]["upsert"] = Effect.fn("Events.upsert")(

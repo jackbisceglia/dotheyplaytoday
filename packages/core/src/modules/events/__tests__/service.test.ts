@@ -69,7 +69,7 @@ const utc = Schema.decodeUnknownSync(Schema.DateTimeUtcFromString);
 
 describe("user schedule", () => {
   it.effect(
-    "queries two local calendar weeks across DST and preserves each subscription's events and participants",
+    "reads the whole roster once across DST and preserves shared events, order and empty feeds",
     () => {
       const shared = game(
         "00000000-0000-4000-8000-000000000010",
@@ -79,14 +79,50 @@ describe("user schedule", () => {
         "00000000-0000-4000-8000-000000000020",
         "2026-03-08T06:00:00.000Z",
       );
+      const idle = team("00000000-0000-4000-8000-000000000005", "Idle");
+      const encode = Schema.encodeSync(EventWithParticipants);
+      const findMany = vi.fn(() =>
+        Effect.succeed([
+          { ...encode(earlier), subjectEvents: [{ subjectId: celtics.id }] },
+          {
+            ...encode(shared),
+            subjectEvents: [
+              { subjectId: celtics.id },
+              { subjectId: knicks.id },
+            ],
+          },
+        ]),
+      );
       return Effect.gen(function* () {
         yield* TestClock.setTime(
           DateTime.toEpochMillis(utc("2026-03-08T12:00:00.000Z")),
         );
         const events = yield* Events;
         const result = yield* events.listForUser(user.id);
+        const subjectEvents = {
+          subjectId: { in: [celtics.id, idle.id, knicks.id] },
+        };
+        expect(findMany).toHaveBeenCalledExactlyOnceWith({
+          where: {
+            availability: "active",
+            startsAt: {
+              gte: "2026-03-08T05:00:00.000Z",
+              lt: "2026-03-22T04:00:00.000Z",
+            },
+            subjectEvents,
+          },
+          with: {
+            participants: { orderBy: { id: "asc" } },
+            subjectEvents: {
+              columns: { subjectId: true },
+              where: subjectEvents,
+            },
+          },
+          orderBy: { startsAt: "asc", id: "asc" },
+        });
         expect(result).toEqual([
-          { ...pick(celtics), events: [shared, earlier] },
+          { ...pick(celtics), events: [earlier, shared] },
+          { ...pick(idle), events: [] },
           { ...pick(knicks), events: [shared] },
         ]);
       }).pipe(
@@ -101,39 +137,14 @@ describe("user schedule", () => {
           Layer.mock(Subscriptions, {
             listForUser: (id) => {
               expect(id).toBe(user.id);
-              return Effect.succeed([pick(celtics), pick(knicks)]);
+              return Effect.succeed([pick(celtics), pick(idle), pick(knicks)]);
             },
           }),
           Layer.mock(Id, {}),
           // lint(anti-slop/require-safety-comment-for-type-assertion): This test only invokes query.eventsTable.findMany; other database members are never accessed.
           // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- This fixture intentionally omits unused Drizzle methods.
           Layer.succeed(Database, {
-            query: {
-              eventsTable: {
-                findMany: (options: {
-                  where: {
-                    availability: string;
-                    startsAt: { gte: string; lt: string };
-                    subjectEvents: { subjectId: string };
-                  };
-                }) => {
-                  expect(options.where.availability).toBe("active");
-                  expect(options.where.startsAt).toEqual({
-                    gte: "2026-03-08T05:00:00.000Z",
-                    lt: "2026-03-22T04:00:00.000Z",
-                  });
-                  const games =
-                    options.where.subjectEvents.subjectId === celtics.id
-                      ? [shared, earlier]
-                      : [shared];
-                  return Effect.succeed(
-                    games.map((game) =>
-                      Schema.encodeSync(EventWithParticipants)(game),
-                    ),
-                  );
-                },
-              },
-            },
+            query: { eventsTable: { findMany } },
           } as unknown as Database),
         ]),
       );
