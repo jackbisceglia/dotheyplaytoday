@@ -2266,6 +2266,10 @@ select.form-input {
   background: var(--bg);
 }
 
+html:not([data-splash-shown-at]) .splash-booting {
+  display: none;
+}
+
 .splash-mark {
   width: 72px;
   height: 72px;
