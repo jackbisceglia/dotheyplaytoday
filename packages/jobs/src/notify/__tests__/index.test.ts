@@ -661,6 +661,102 @@ describe("notify orchestration", () => {
     });
   });
 
+  describe("when recipients share a subject", () => {
+    const share = (index: number, timezone: string) =>
+      makeRecipient({
+        userId: `00000000-0000-4000-8000-00000000011${index.toString()}`,
+        email: `fan${index.toString()}@example.com`,
+        subscriptionId: `00000000-0000-4000-8000-00000000041${index.toString()}`,
+        timezone,
+      });
+
+    it.effect("reads its events once per local day", () => {
+      const harness = makeHarness({
+        recipients: [
+          share(1, "America/New_York"),
+          share(2, "America/New_York"),
+          share(3, "America/Los_Angeles"),
+          share(4, "America/Toronto"),
+        ],
+        listBySubject: () => Effect.succeed([makeEvent()]),
+      });
+
+      return Effect.gen(function* () {
+        yield* notify({ force: true, now }).pipe(Effect.provide(harness.layer));
+
+        expect(harness.deliveries).toHaveLength(4);
+        expect(
+          harness.eventQueries.map(
+            ({ opts }) => opts?.range && DateTime.formatIso(opts.range.from),
+          ),
+        ).toEqual(["2026-05-24T04:00:00.000Z", "2026-05-24T07:00:00.000Z"]);
+      });
+    });
+
+    it.effect("reads again for the next recipient after a failed read", () => {
+      let reads = 0;
+      const harness = makeHarness({
+        recipients: [
+          share(1, "America/New_York"),
+          share(2, "America/New_York"),
+        ],
+        listBySubject: () =>
+          Effect.suspend(() => {
+            reads += 1;
+            return reads <= 3
+              ? Effect.fail(
+                  new DatabaseReadError({ operation: "Events.listBySubject" }),
+                )
+              : Effect.succeed([makeEvent()]);
+          }),
+      });
+
+      return Effect.gen(function* () {
+        const fiber = yield* Effect.forkChild(
+          notify({ now }).pipe(Effect.provide(harness.layer)),
+        );
+        yield* TestClock.adjust("5 minutes");
+        yield* Fiber.join(fiber);
+
+        expect(harness.eventQueries).toHaveLength(4);
+        expect(harness.deliveries.map(({ user }) => user.email)).toEqual([
+          "fan2@example.com",
+        ]);
+      });
+    });
+
+    it.effect("decides due per timezone and send time", () => {
+      const at = (hour: number) => ({ sendAtSecondsLocal: hour * 60 * 60 });
+      const recipients = [
+        makeRecipient({ email: "due-ny@example.com", ...at(9) }),
+        makeRecipient({ email: "late-ny@example.com", ...at(6) }),
+        makeRecipient({
+          email: "due-la@example.com",
+          timezone: "America/Los_Angeles",
+          ...at(6),
+        }),
+        makeRecipient({
+          email: "early-la@example.com",
+          timezone: "America/Los_Angeles",
+          ...at(9),
+        }),
+      ];
+      const harness = makeHarness({
+        recipients,
+        listBySubject: () => Effect.succeed([makeEvent()]),
+      });
+
+      return Effect.gen(function* () {
+        yield* notify({ now }).pipe(Effect.provide(harness.layer));
+
+        expect(harness.deliveries.map(({ user }) => user.email)).toEqual([
+          "due-ny@example.com",
+          "due-la@example.com",
+        ]);
+      });
+    });
+  });
+
   it.effect("reports not-due recipients as a count, not a log each", () => {
     const logs: unknown[] = [];
     const CaptureLogs = Logger.layer([

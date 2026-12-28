@@ -58,15 +58,69 @@ class NotifyFailed extends Data.TaggedError("NotifyJobFailed")<
   NotifyContext & { readonly step: WorkflowStep; readonly error: unknown }
 > {}
 
+/** Shares work between the recipients of one tick. Timezone math is slow. */
+const makeTick = (nowUtc: DateTime.Utc) => {
+  const due = new Map<string, boolean>();
+  const localDays = new Map<
+    string,
+    ReturnType<typeof SubscriptionTiming.localDayUtcRange>
+  >();
+  const eventsToday = new Map<string, readonly EventWithParticipants[]>();
+
+  const localDay = (timezone: User["timezone"]) => {
+    const key = DateTime.zoneToString(timezone);
+    const range =
+      localDays.get(key) ??
+      SubscriptionTiming.localDayUtcRange({ nowUtc, timezone });
+    localDays.set(key, range);
+
+    return range;
+  };
+
+  return {
+    nowUtc,
+    isDue: (
+      subscription: Pick<Subscription, "schedule">,
+      user: Pick<User, "timezone">,
+    ) => {
+      const key = `${DateTime.zoneToString(user.timezone)}|${subscription.schedule.sendAtSecondsLocal.toString()}`;
+      const isDue =
+        due.get(key) ??
+        SubscriptionTiming.isDue({ nowUtc, subscription, user });
+      due.set(key, isDue);
+
+      return isDue;
+    },
+    listEventsToday: Effect.fn("Notify.listEventsToday")(function* (
+      subjectId: Subscription["subjectId"],
+      timezone: User["timezone"],
+    ) {
+      const range = localDay(timezone);
+      const key = `${subjectId}|${DateTime.toEpochMillis(range.from).toString()}|${DateTime.toEpochMillis(range.to).toString()}`;
+      const known = eventsToday.get(key);
+
+      if (known) return known;
+
+      const events = yield* Events;
+      const loaded = yield* events
+        .listBySubject(subjectId, { range })
+        .pipe(Effect.timeout(timeouts.loadEvents), Effect.retry(readRetry));
+      eventsToday.set(key, loaded);
+
+      return loaded;
+    }),
+  };
+};
+
+type Tick = ReturnType<typeof makeTick>;
+
 const assertIsDueNow = Effect.fn("assertIsDueNow")(function* (
   subscription: Subscription,
   user: User,
-  nowUtc: DateTime.Utc,
+  tick: Tick,
   context: NotifyContext,
 ) {
-  const isDue = SubscriptionTiming.isDue({ nowUtc, subscription, user });
-
-  if (!isDue) {
+  if (!tick.isDue(subscription, user)) {
     return yield* new NotifySkipped({ ...context, reason: "not-due" });
   }
 });
@@ -104,14 +158,14 @@ const requireHasEventsToday = Effect.fn("assertHasEventsToday")(function* (
 const notifyOneRecipient = Effect.fn("Notify.notifyOneRecipient")(
   function* (
     recipient: NotificationRecipient,
-    now: DateTime.Utc,
+    tick: Tick,
     opts: { readonly dryRun: boolean; readonly force: boolean },
   ) {
     const subscriptions = yield* Subscriptions;
-    const events = yield* Events;
     const notifier = yield* Notifier;
 
     const { subscription, user } = recipient;
+    const now = tick.nowUtc;
 
     const ctx: NotifyContext = {
       subscription: subscription.id,
@@ -120,20 +174,13 @@ const notifyOneRecipient = Effect.fn("Notify.notifyOneRecipient")(
     };
 
     if (!opts.force) {
-      yield* assertIsDueNow(subscription, user, now, ctx);
+      yield* assertIsDueNow(subscription, user, tick, ctx);
       yield* assertNotSentToday(subscription, user, now, ctx);
     }
 
-    const range = SubscriptionTiming.localDayUtcRange({
-      nowUtc: now,
-      timezone: user.timezone,
-    });
-
-    const eventsToday = yield* events
-      .listBySubject(subscription.subject.id, { range })
+    const eventsToday = yield* tick
+      .listEventsToday(subscription.subject.id, user.timezone)
       .pipe(
-        Effect.timeout(timeouts.loadEvents),
-        Effect.retry(readRetry),
         Effect.mapError(
           (error) => new NotifyFailed({ ...ctx, error, step: "load-events" }),
         ),
@@ -281,8 +328,9 @@ export const notify = Effect.fn("Notify")(function* (opts: NotifyOptions) {
     });
   }
 
+  const tick = makeTick(now);
   const outcomes = yield* Effect.forEach(toProcess, (recipient) =>
-    notifyOneRecipient(recipient, now, {
+    notifyOneRecipient(recipient, tick, {
       dryRun: opts.dryRun ?? false,
       force: opts.force ?? false,
     }),

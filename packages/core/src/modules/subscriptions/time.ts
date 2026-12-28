@@ -113,8 +113,8 @@ const computeScheduleSendAtUtc = (input: {
  * Checks whether `nowUtc` is inside the accepted send window for a subscription.
  */
 const isDue = (input: {
-  readonly subscription: Subscription;
-  readonly user: User;
+  readonly subscription: Pick<Subscription, "schedule">;
+  readonly user: Pick<User, "timezone">;
   readonly nowUtc: DateTime.Utc;
 }) => {
   const zonedNow = DateTime.setZone(input.nowUtc, input.user.timezone);
