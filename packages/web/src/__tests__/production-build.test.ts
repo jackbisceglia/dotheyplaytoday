@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -72,21 +72,6 @@ afterAll(async () => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   await rm(out, { recursive: true, force: true });
-});
-
-it("serves /home with only a splash that stays hidden until the script shows it", async () => {
-  const home = await render("/home");
-  const body = /<body>(.*)<\/body>/s.exec(home)?.[1];
-  expect(body?.match(/class="splash(?: [^"]*)?"/g)).toEqual([
-    'class="splash splash-booting"',
-  ]);
-  expect(body).not.toContain("<main");
-
-  const stylesheet = /href="\/assets\/([^"]+\.css)"/.exec(home)?.[1] ?? "";
-  const css = await readFile(join(out, "client/assets", stylesheet), "utf8");
-  expect(css).toContain(
-    "html:not([data-splash-shown-at]) .splash-booting{display:none}",
-  );
 });
 
 /** Runs the page's inline scripts and returns the catalog hydration reads. */

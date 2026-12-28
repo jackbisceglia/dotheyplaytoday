@@ -5,12 +5,7 @@ import { createEffect, createSignal } from "solid-js";
 const pendingMs = 200;
 const pendingMinMs = 400;
 
-// `takeOver` reports when an indicator already on screen first appeared, so the
-// hook can adopt it.
-export function usePendingIndicator(
-  pending: () => boolean,
-  takeOver?: () => number | undefined,
-): () => boolean {
+export function usePendingIndicator(pending: () => boolean): () => boolean {
   const [visible, setVisible] = createSignal(false);
 
   // When the indicator appeared, or undefined while it is hidden. Survives
@@ -23,13 +18,8 @@ export function usePendingIndicator(
   };
 
   createEffect(pending, (isPending) => {
-    shownAt ??= takeOver?.();
-
     if (isPending) {
-      if (shownAt !== undefined) {
-        setVisible(true);
-        return;
-      }
+      if (shownAt !== undefined) return;
 
       const timer = window.setTimeout(() => {
         shownAt = Date.now();
