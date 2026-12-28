@@ -157,7 +157,8 @@ mailbox ownership or create sessions. Grandfathered users still request and
 redeem a magic link to sign in. Keep `email_verified` false by default for new
 users, and never rewrite shipped migrations.
 
-`Subscriptions.listNotificationRecipients()` selects only users with
+`Subscriptions.listNotificationRecipients()` and
+`Subscriptions.listDueNotificationRecipients()` select only users with
 `emailVerified: true`, including forced and dry runs. Force cannot bypass this
 restriction. Confirmation makes saved subscriptions eligible under ordinary
 scheduling and last-sent rules; it must not send an immediate notification or
