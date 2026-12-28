@@ -5,7 +5,7 @@ import { Dashboard } from "../../lib/dashboard/Dashboard.jsx";
 import { getEvents } from "../../lib/dashboard/events.js";
 import { getPreferences } from "../../lib/dashboard/preferences.js";
 
-import { auth } from "../../lib/auth.js";
+import { signOut as endSession } from "../../lib/auth.js";
 import { Layout } from "../../layouts/Layout.jsx";
 import { usePageMetadata } from "../../lib/metadata.js";
 import { useApplicationPath } from "../../lib/paths.js";
@@ -32,7 +32,7 @@ export function Home() {
     setSignOutError(undefined);
 
     try {
-      const result = await auth.signOut();
+      const result = await endSession();
 
       if (result.error) {
         setSignOutError("We couldn't sign you out. Try again.");
