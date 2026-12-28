@@ -165,7 +165,11 @@ const makeFixture = async () => {
     );
     const url = fixture.sendConfirmationLink.mock.calls[0]?.[1];
     if (!url) throw new Error("Missing magic link");
-    const response = await fixture.auth.client.handler(new Request(url));
+    // Verification is rate limited per client IP.
+    const { headers } = fixture.request("");
+    const response = await fixture.auth.client.handler(
+      new Request(url, { headers }),
+    );
     const cookie = response.headers.get("set-cookie")?.split(";", 1)[0];
     if (!cookie) throw new Error("Missing session cookie");
     return cookie;
@@ -369,7 +373,7 @@ describe("assembled HTTP API", () => {
     expect(await subscriptions.json()).toEqual([
       Schema.encodeSync(SubscriptionWithSubject)(subscription),
     ]);
-    expect(f.get.mock.calls).toEqual([[user.id], [user.id]]);
+    expect(f.get).not.toHaveBeenCalled();
     expect(f.list).toHaveBeenCalledExactlyOnceWith(user.id);
 
     f.list.mockReturnValue(Effect.succeed([]));
@@ -381,28 +385,60 @@ describe("assembled HTTP API", () => {
       expect((await f.request(path, undefined, cookie)).status).toBe(401);
   });
 
-  it("maps missing users and persistence failures and keeps errors uncached", async () => {
+  it.each([
+    ["revoked", "DELETE FROM auth_sessions"],
+    ["expired", "UPDATE auth_sessions SET expires_at = '2000-01-01'"],
+    ["deleted user's", "DELETE FROM users"],
+  ])("refuses every read with a %s session", async (_, invalidate) => {
     const f = await makeFixture();
     const cookie = await f.signIn();
-    for (const [error, status] of [
-      [new UserNotFound({ key: "id", value: user.id }), 401],
-      [new DatabaseReadError({ operation: "Users.get" }), 500],
-    ] as const) {
-      f.get.mockReturnValue(Effect.fail(error));
-      f.listEvents.mockReturnValue(Effect.fail(error));
-      for (const path of reads) {
-        const response = await f.request(path, undefined, cookie);
-        expect(response.status).toBe(status);
-        expect(response.headers.get("cache-control")).toBe("no-store");
-      }
+    for (const path of reads)
+      expect((await f.request(path, undefined, cookie)).status).toBe(200);
+    f.list.mockClear();
+    f.listEvents.mockClear();
+
+    await f.database.exec(invalidate);
+    for (const path of reads) {
+      const response = await f.request(path, undefined, cookie);
+      expect(response.status).toBe(401);
+      expect(response.headers.get("cache-control")).toBe("no-store");
     }
     expect(f.list).not.toHaveBeenCalled();
-    f.get.mockReturnValue(Effect.succeed(user));
+    expect(f.listEvents).not.toHaveBeenCalled();
+  });
+
+  it("reads the user's current profile on every request", async () => {
+    const f = await makeFixture();
+    const cookie = await f.signIn();
+    await f.database.exec(
+      "UPDATE users SET email = 'new@example.com', timezone = 'Asia/Tokyo'",
+    );
+    expect(await (await f.request("/user", undefined, cookie)).json()).toEqual({
+      email: "new@example.com",
+      timezone: "Asia/Tokyo",
+    });
+
+    await f.database.exec("UPDATE users SET timezone = 'Not/AZone'");
+    expect((await f.request("/user", undefined, cookie)).status).toBe(500);
+  });
+
+  it("maps persistence failures and keeps errors uncached", async () => {
+    const f = await makeFixture();
+    const cookie = await f.signIn();
     f.list.mockReturnValue(
       Effect.fail(
         new DatabaseReadError({ operation: "Subscriptions.listForUser" }),
       ),
     );
+    for (const [error, status] of [
+      [new UserNotFound({ key: "id", value: user.id }), 401],
+      [new DatabaseReadError({ operation: "Users.get" }), 500],
+    ] as const) {
+      f.listEvents.mockReturnValue(Effect.fail(error));
+      const response = await f.request("/user/events", undefined, cookie);
+      expect(response.status).toBe(status);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    }
     const response = await f.request("/user/subscription", undefined, cookie);
     expect(response.status).toBe(500);
     expect(response.headers.get("cache-control")).toBe("no-store");

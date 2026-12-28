@@ -6,22 +6,21 @@ import {
 } from "@dtpt/core/contracts/user";
 import { mapToTransactionError } from "@dtpt/core/lib/database/errors";
 import { Database } from "@dtpt/core/lib/database/service";
-import { whenSchemaIssue } from "@dtpt/core/lib/effect/index";
 import { Subscriptions } from "@dtpt/core/modules/subscriptions/service";
-import { type EmailAddress, UserId } from "@dtpt/core/modules/users/schema";
+import {
+  type EmailAddress,
+  User,
+  UserId,
+} from "@dtpt/core/modules/users/schema";
 import { Users } from "@dtpt/core/modules/users/service";
-import { Effect, Match, Option, SchemaIssue } from "effect";
+import { Effect, Match, Option, Schema, Struct } from "effect";
 import { type Headers } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 
 import { Auth } from "../auth/auth.js";
 import { getRateLimitKey, RateLimiter } from "../rate-limit/service.js";
 
-const ReadErrorTags = [
-  "AuthRequestError",
-  "DatabaseReadError",
-  "SchemaError",
-] as const;
+const ReadErrorTags = ["AuthRequestError", "SchemaError"] as const;
 
 const UnsubscribeErrorTags = [
   "AuthRequestError",
@@ -37,6 +36,10 @@ const CreateErrorTags = [
   "DatabaseWriteError",
   "SchemaError",
 ] as const;
+
+const decodeSessionUser = Schema.decodeUnknownEffect(
+  User.mapFields(Struct.pick(["id", "email", "timezone"])),
+);
 
 export const UserGroupLayer = HttpApiBuilder.group(Api, "user", (handlers) =>
   Effect.gen(function* () {
@@ -123,32 +126,16 @@ export const UserGroupLayer = HttpApiBuilder.group(Api, "user", (handlers) =>
               return yield* new HttpApiError.Unauthorized({});
             }
 
-            const userId = yield* UserId.makeEffect(session.user.id);
-
-            const user = yield* users.get(userId);
+            const user = yield* decodeSessionUser(session.user);
 
             return { email: user.email, timezone: user.timezone };
           },
-          Effect.tapError(
-            whenSchemaIssue((error) =>
-              Effect.logError("user: unexpected failure", { error }),
-            ),
-          ),
           Effect.tapErrorTag(ReadErrorTags, (error) =>
             Effect.logError("user: unexpected failure", { error }),
           ),
-          Effect.catchIf(SchemaIssue.isIssue, () =>
+          Effect.catchTag(ReadErrorTags, () =>
             Effect.fail(new HttpApiError.InternalServerError({})),
           ),
-          Effect.catchTags({
-            UserNotFound: () => Effect.fail(new HttpApiError.Unauthorized({})),
-            AuthRequestError: () =>
-              Effect.fail(new HttpApiError.InternalServerError({})),
-            DatabaseReadError: () =>
-              Effect.fail(new HttpApiError.InternalServerError({})),
-            SchemaError: () =>
-              Effect.fail(new HttpApiError.InternalServerError({})),
-          }),
         ),
       )
       .handle(
