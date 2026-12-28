@@ -1,6 +1,11 @@
 import "./styles/global.css";
 
-import { createRouter, defineRoute, defineRoutes } from "@solidjs/router";
+import {
+  createRouter,
+  defineRoute,
+  defineRoutes,
+  intentPreload,
+} from "@solidjs/router";
 
 import { paths } from "./lib/paths.js";
 import { AuthenticatedShell } from "./pages/(authenticated)/shell.jsx";
@@ -44,7 +49,7 @@ const routes = defineRoutes([
   }),
 ]);
 
-const Router = createRouter({ routes });
+const Router = createRouter({ routes, preloadLinks: intentPreload() });
 
 export default function App() {
   return <Router />;

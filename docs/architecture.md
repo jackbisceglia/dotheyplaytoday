@@ -296,6 +296,12 @@ Alchemy's workerd runner cannot safely reload an SSR program during an
 in-flight request; native ESM dependencies are transformed without
 prebundling.
 
+Values that `query` loads on the server reach the browser with only their own
+properties. An Effect `Result` or `Option` keeps its tag on its prototype, so a
+failure arrives looking like a success and hydration halts the page. Return
+plain values from those queries: `getSubjects` resolves to `null` when the
+catalog fails to load.
+
 Local production deploys load `.env.production` through
 `--env-file .env.production`. Pushes to `main` run the same exact `production`
 stage through GitHub Actions, with the production GitHub environment injecting
