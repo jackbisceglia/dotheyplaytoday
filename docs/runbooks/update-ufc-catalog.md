@@ -206,7 +206,11 @@ cancels a card.
 
 ## Validation and rollout
 
-Run `pnpm build`, `pnpm test`, `pnpm lint`, and `pnpm typecheck`. For the real
+For catalog-only changes, run `pnpm check:catalog` once: backend builds, data
+tests, workspace lint and workspace typecheck. No test outside `packages/data`
+reads the catalog, and the production workflow runs the full suite before
+deploying. If the change touches code outside `packages/data`, run `pnpm build`,
+`pnpm test`, `pnpm lint`, and `pnpm typecheck` instead. For the real
 PostgreSQL import/selection test, create an empty local database named
 `dtpt_ufc_test` and run:
 

@@ -62,11 +62,12 @@ notes on other leagues are at the end.
 6. Verify:
 
    ```sh
-   pnpm --filter @dtpt/core build
-   pnpm --filter @dtpt/data typecheck
-   pnpm --filter @dtpt/data test
-   pnpm lint && pnpm typecheck
+   pnpm check:catalog
    ```
+
+   This builds the backend packages, then runs the data tests, workspace lint
+   and workspace typecheck. The builds come first because typecheck reads their
+   output, which a fresh checkout lacks. Don't run the individual steps as well.
 
    `git diff --stat` should show only the league's `events.ts`, `subjects.ts`,
    and `index.ts` (plus its `schedule.test.ts` if applicable).
