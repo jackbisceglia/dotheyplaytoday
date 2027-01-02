@@ -4,7 +4,7 @@ import { subjects } from "./subjects.js";
 
 export const ncaafCollection = SportsCatalogSeedEncoded.make({
   id: "sports.ncaaf",
-  revision: "2026-12-20.1",
+  revision: "2027-01-02.1",
   subjects,
   events,
 });

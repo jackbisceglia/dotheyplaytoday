@@ -30,6 +30,8 @@ and official sources for sport-specific differences:
 
 ## Schedule snapshot and refresh
 
+The [January 2 ledger](./college-football-2027-01-02.md) corrects three bowl starts and adds Notre Dame–Utah in the Sugar Bowl, bringing the catalog to 810 games. Orange Bowl and final opponents remain incomplete.
+
 The [December 20 ledger](./college-football-2026-12-20.md) adds the three remaining confirmed CFP quarterfinals, bringing the catalog to 809 games. Semifinal and final opponents remain unresolved.
 
 The [December 19 ledger](./college-football-2026-12-19.md) adds confirmed BYU–Georgia in the Peach Bowl, bringing the catalog to 806 games. Other unresolved CFP opponents remain excluded.
